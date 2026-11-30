@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  app.R (app Distribuições normal e t)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-11-27
+# Atualizado: 2026-11-30
 #
 # Entrada:
 #   - _app_scripts/apps/comum/utilitarios.R
@@ -16,15 +16,17 @@
 options(scipen = 999)
 
 pasta_comum <- if (dir.exists("comum")) "comum" else file.path("..", "comum")
+modulos <- sort(list.files("modulos", pattern = "\\.R$", full.names = TRUE))
+modulos <- c(modulos[basename(modulos) == "dados.R"], modulos[basename(modulos) != "dados.R"])
 c(
   list.files(pasta_comum, pattern = "\\.R$", full.names = TRUE),
-  sort(list.files("modulos", pattern = "\\.R$", full.names = TRUE))
+  modulos
 ) |>
   purrr::walk(source)
 
 ui <- pagina_tema(
   titulo = tr("Distribuições normal e t", "Normal and t distributions"),
-  versao = tr("0.4 (novembro de 2026)", "0.4 (November 2026)"),
+  versao = tr("0.5 (novembro de 2026)", "0.5 (November 2026)"),
   descricao = tr(
     paste(
       "Como calcular áreas, quantis e valores críticos na normal, tanto numa escala qualquer N(μ, σ²) quanto na",
@@ -56,7 +58,6 @@ ui <- pagina_tema(
   ),
   bslib::nav_panel(
     tr("Normal (Z) e t de Student", "Normal (Z) and Student's t"), value = "normal",
-    shiny::tags$style(".tabela-app th { text-transform: none; }"),
     mod_normal_ui("normal")
   ),
   bslib::nav_menu(

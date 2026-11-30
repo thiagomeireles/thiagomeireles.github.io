@@ -2,7 +2,7 @@
 # Script:  mod_origem_t.R (módulo Para ir além: construção formal T = Z / √(U/ν),
 #          independência entre X̄ e S² na normal e cobertura em amostra pequena)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-11-27
+# Atualizado: 2026-11-30
 #
 # Entrada:
 #   - funções de modulos/dados.R (carregado por _app_scripts/apps/probabilidade/app.R)
@@ -93,6 +93,41 @@ texto_origem_t <- function() {
   )
 }
 
+cuidados_origem_t <- function() {
+  tr(
+    c(
+      "Independência exclusiva da normal" = paste(
+        "X̄ e S² só são independentes quando a população é normal (Lukacs, 1942). Sob assimetria, como na",
+        "exponencial, Z e S/σ ficam positivamente correlacionados, e o corte da t também perde cobertura em",
+        "amostras pequenas."
+      ),
+      "E(S²) = σ², mas E(S) < σ" = paste(
+        "S² é não viesado para σ², porém a raiz quadrada puxa a média para baixo pela desigualdade de Jensen.",
+        "Essa oscilação de S/σ abaixo de 1 é o que joga |T| para as caudas."
+      ),
+      "Recorte do histograma e momentos" = paste(
+        "as barras param em [−6; 6], mas as amostras fora do intervalo continuam no denominador da densidade;",
+        "com gl pequenos, caudas extremas ficam fora da janela."
+      )
+    ),
+    c(
+      "Independence holds only for the normal" = paste(
+        "X̄ and S² are independent only when the parent population is normal (Lukacs, 1942). Under skewness,",
+        "as in the exponential, Z and S/σ become positively correlated, so even the t cutoff loses coverage in",
+        "small samples."
+      ),
+      "E(S²) = σ², yet E(S) < σ" = paste(
+        "S² is unbiased for σ², but taking the square root pulls the mean down by Jensen's inequality. Those",
+        "low draws of S/σ are what push |T| out into the tails."
+      ),
+      "Histogram window and tails" = paste(
+        "the bars stop at [−6, 6], while samples outside that window remain in the density denominator; for",
+        "small df, extreme tail draws fall off the plot."
+      )
+    )
+  )
+}
+
 mod_origem_t_ui <- function(id) {
   ns <- shiny::NS(id)
 
@@ -139,19 +174,33 @@ mod_origem_t_ui <- function(id) {
       bslib::card(full_screen = TRUE, bslib::card_body(shiny::plotOutput(ns("grafico_hist"), height = "420px"))),
       bslib::card(full_screen = TRUE, bslib::card_body(shiny::plotOutput(ns("grafico_disp"), height = "420px")))
     ),
-    bslib::card(bslib::card_header(rotulo_entenda()), bslib::card_body(texto_origem_t()))
+    bslib::layout_columns(
+      col_widths = bslib::breakpoints(sm = 12, lg = c(7, 5)),
+      bslib::card(
+        bslib::card_header(rotulo_entenda()),
+        bslib::card_body(texto_origem_t())
+      ),
+      cartao_cuidados(tr("Cuidados", "Watch out"), cuidados_origem_t())
+    )
   )
 }
 
 mod_origem_t_server <- function(id, modo = shiny::reactive("light")) {
   shiny::moduleServer(id, function(input, output, session) {
 
-    nu <- shiny::reactive(input$n - 1L)
+    n_deb <- shiny::debounce(shiny::reactive(input$n), 250)
+    k_deb <- shiny::debounce(shiny::reactive(input$k_rep), 250)
+
+    nu <- shiny::reactive({
+      shiny::req(n_deb())
+      n_deb() - 1L
+    })
     corte_t <- shiny::reactive(stats::qt(0.975, df = nu()))
 
     sim <- shiny::reactive({
       input$sortear
-      simular_pivote_t(input$n, input$k_rep, input$pop)
+      shiny::req(n_deb(), k_deb(), input$pop)
+      simular_pivote_t(n_deb(), k_deb(), input$pop)
     })
 
     output$cob_z <- shiny::renderText(fmt_pct(mean(abs(sim()$t) <= stats::qnorm(0.975)), 1))
@@ -199,7 +248,7 @@ mod_origem_t_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = tr("Distribuição simulada de T = (X̄ − μ) / (S/√n)", "Simulated distribution of T = (X̄ − μ) / (S/√n)"),
-          subtitle = sprintf(tr("n = %d (ν = %d gl) | %s amostras", "n = %d (ν = %d df) | %s samples"), input$n, nu(), fmt_num(input$k_rep, 0)),
+          subtitle = sprintf(tr("n = %d (ν = %d gl) | %s amostras", "n = %d (ν = %d df) | %s samples"), n_deb(), nu(), fmt_num(k_deb(), 0)),
           x = "T", y = tr("Densidade", "Density"),
           caption = tr(
             "Barras: valores simulados em [−6; 6]; a densidade usa todas as amostras, inclusive as que caem fora",
@@ -208,7 +257,15 @@ mod_origem_t_server <- function(id, modo = shiny::reactive("light")) {
         ) +
         tema_grafico(modo()) +
         ggplot2::theme(legend.position = "top", legend.justification = "left")
-    })
+    }, alt = shiny::reactive({
+      sprintf(
+        tr(
+          "Histograma da estatística T simulada com n = %d (%d gl) comparado às curvas teóricas t e normal padrão Z.",
+          "Histogram of simulated T statistic with n = %d (%d df) compared with theoretical t and standard normal Z curves."
+        ),
+        n_deb(), nu()
+      )
+    }))
 
     output$grafico_disp <- shiny::renderPlot({
       pal <- paleta_modo(modo())
@@ -241,6 +298,11 @@ mod_origem_t_server <- function(id, modo = shiny::reactive("light")) {
         ) +
         tema_grafico(modo()) +
         ggplot2::theme(legend.position = "top", legend.justification = "left")
-    })
+    }, alt = shiny::reactive({
+      tr(
+        "Gráfico de dispersão entre o numerador Z e o denominador S/σ, destacando os pontos com |T| > 1,96 abaixo do V pontilhado.",
+        "Scatterplot of numerator Z against denominator S/σ, highlighting points with |T| > 1.96 below the dotted V."
+      )
+    }))
   })
 }

@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  dados.R (funções de cálculo e simulação do app Distribuições normal e t)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-11-27
+# Atualizado: 2026-11-30
 #
 # Entrada:
 #   - nenhuma (carregado por _app_scripts/apps/probabilidade/app.R)

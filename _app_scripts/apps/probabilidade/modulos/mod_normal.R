@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  mod_normal.R (módulo: distribuições Normal N(μ, σ²), Z e t de Student)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-11-27
+# Atualizado: 2026-11-30
 #
 # Entrada:
 #   - funções de modulos/dados.R (carregado por _app_scripts/apps/probabilidade/app.R)
@@ -194,6 +194,8 @@ mod_normal_server <- function(id, modo = shiny::reactive("light")) {
 
     # Ajusta os pontos iniciais a e b ao trocar entre escala padrão (0, 1) e N(μ, σ²)
     shiny::observeEvent(input$dist, {
+      shiny::freezeReactiveValue(input, "a")
+      shiny::freezeReactiveValue(input, "b")
       if (identical(input$dist, "normal_geral")) {
         mu <- if (is.numeric(input$mu) && is.finite(input$mu)) input$mu else 100
         sg <- if (is.numeric(input$sigma) && is.finite(input$sigma) && input$sigma > 0) input$sigma else 15
@@ -219,6 +221,8 @@ mod_normal_server <- function(id, modo = shiny::reactive("light")) {
     shiny::observeEvent(list(input$mu, input$sigma), {
       if (!identical(input$dist, "normal_geral") || !escala_valida()) return()
       z <- z_cortes()
+      shiny::freezeReactiveValue(input, "a")
+      shiny::freezeReactiveValue(input, "b")
       shiny::updateNumericInput(session, "a", value = round(input$mu + z[["a"]] * input$sigma, 4))
       shiny::updateNumericInput(session, "b", value = round(input$mu + z[["b"]] * input$sigma, 4))
     }, ignoreInit = TRUE)
@@ -262,6 +266,7 @@ mod_normal_server <- function(id, modo = shiny::reactive("light")) {
 
     output$critico <- shiny::renderText({
       p <- parametros()
+      shiny::req(is.numeric(input$nivel), is.finite(input$nivel), input$nivel > 0, input$nivel < 100)
       p_sup <- 1 - (1 - input$nivel / 100) / 2
       q_sup <- quant_dist(p_sup, p$dist, p$gl, p$mu, p$sigma)
       if (p$dist == "normal_geral") {
@@ -273,6 +278,7 @@ mod_normal_server <- function(id, modo = shiny::reactive("light")) {
 
     output$critico_desc <- shiny::renderText({
       p <- parametros()
+      shiny::req(is.numeric(input$nivel), is.finite(input$nivel), input$nivel > 0, input$nivel < 100)
       p_sup <- 1 - (1 - input$nivel / 100) / 2
       base <- sprintf(tr("Para %s%% de confiança", "For %s%% confidence"), fmt_num(input$nivel, 1))
       if (p$dist == "z") return(base)
@@ -349,6 +355,15 @@ mod_normal_server <- function(id, modo = shiny::reactive("light")) {
           caption  = if (comparar) paste(legenda_area, tr("| Tracejado vermelho: normal padrão Z", "| Red dashed: standard normal Z")) else legenda_area
         ) +
         tema_grafico(modo())
-    })
+    }, alt = shiny::reactive({
+      p <- parametros()
+      sprintf(
+        tr(
+          "Curva de densidade com área destacada representando %s = %s.",
+          "Density curve with shaded area representing %s = %s."
+        ),
+        p$rotulo, fmt_num(p$prob, 4)
+      )
+    }))
   })
 }
