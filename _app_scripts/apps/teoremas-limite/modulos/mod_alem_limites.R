@@ -257,7 +257,7 @@ mod_alem_limites_server <- function(id, modo = shiny::reactive("light")) {
     output$grafico_traj <- shiny::renderPlot({
       pal <- paleta_modo(modo())
       d <- traj_sim()
-      nomes <- tr(c("Média acumulada (X̄ₙ)", "Mediana acumulada"), c("Running mean (X̄ₙ)", "Running median"))
+      nomes <- tr(c("Média acumulada (X̄)", "Mediana acumulada"), c("Running mean (X̄)", "Running median"))
       df <- data.frame(
         n = rep(d$pts, 2),
         valor = c(d$media_acum, d$mediana_acum),
@@ -274,7 +274,7 @@ mod_alem_limites_server <- function(id, modo = shiny::reactive("light")) {
           title = tr("Trajetória da média contra a da mediana", "Running mean versus running median"),
           subtitle = reg()$rotulo,
           x = "n", y = tr("Valor acumulado", "Running value"),
-          caption = tr("Na Cauchy, um único sorteio extremo faz X̄ₙ saltar em qualquer n", "Under Cauchy, a single extreme draw makes X̄ₙ jump at any n")
+          caption = tr("Na Cauchy, um único sorteio extremo faz X̄ saltar em qualquer n", "Under Cauchy, a single extreme draw makes X̄ jump at any n")
         ) +
         tema_grafico(modo()) +
         ggplot2::theme(legend.position = "top", legend.justification = "left")
@@ -304,9 +304,9 @@ mod_alem_limites_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
-          title = tr("A distribuição de X̄ₙ estreita com n?", "Does the distribution of X̄ₙ narrow with n?"),
+          title = tr("A distribuição de X̄ estreita com n?", "Does the distribution of X̄ narrow with n?"),
           subtitle = tr("Comparação entre n = 5 e o n escolhido (1.000 amostras)", "Comparison between n = 5 and the chosen n (1,000 samples)"),
-          x = tr("Média amostral (X̄ₙ)", "Sample mean (X̄ₙ)"), y = tr("Densidade empírica", "Empirical density"),
+          x = tr("Média amostral (X̄)", "Sample mean (X̄)"), y = tr("Densidade empírica", "Empirical density"),
           caption = tr("Na normal e na t(2) a curva afunila em 0; na Cauchy ela não sai do lugar", "Under normal and t(2) the curve concentrates at 0; under Cauchy it stays put")
         ) +
         tema_grafico(modo()) +
