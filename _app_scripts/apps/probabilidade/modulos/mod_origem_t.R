@@ -23,8 +23,7 @@ texto_origem_t <- function() {
         "Morettin e Bussab enunciam os mesmos resultados, sem demonstração, no Teorema 12.1, escrito para a amostra",
         "padronizada, e no Corolário 12.1 (seção 12.9). A independência é a parte delicada, uma vez que só vale na",
         "normal. Lukacs (1942) mostrou que, numa população não degenerada com variância finita, \\(\\bar{X}\\) e",
-        "\\(S^2\\) são independentes se e somente se a população é normal, e trabalhos posteriores retiraram a",
-        "exigência de variância finita."
+        "\\(S^2\\) são independentes se e somente se a população é normal."
       ),
       shiny::p(
         "Dividindo o numerador e o denominador da estatística \\(t\\) por \\(\\sigma\\), o parâmetro desconhecido",
@@ -69,8 +68,7 @@ texto_origem_t <- function() {
         "freedom. Morettin and Bussab state the same results, without proof, in Theorem 12.1, written for the",
         "standardized sample, and in Corollary 12.1 (section 12.9). Independence is the delicate part, since it",
         "holds only under the normal. Lukacs (1942) showed that, for a non-degenerate population with finite",
-        "variance, \\(\\bar{X}\\) and \\(S^2\\) are independent if and only if the population is normal, and later",
-        "work removed the finite-variance condition."
+        "variance, \\(\\bar{X}\\) and \\(S^2\\) are independent if and only if the population is normal."
       ),
       shiny::p(
         "Dividing numerator and denominator of the \\(t\\)-statistic by \\(\\sigma\\) cancels the unknown parameter",
