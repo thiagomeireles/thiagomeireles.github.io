@@ -22,14 +22,14 @@ quadro_convergencias <- function() {
     ),
     tr(
       c(
-        "Lei Forte dos Grandes Números (Casella e Berger, Teo. 5.5.9): cada trajetória inteira se fixa em μ",
+        "Lei Forte dos Grandes Números (Casella e Berger, Teo. 5.5.9): quase toda trajetória converge para μ (as exceções têm probabilidade 0)",
         "Lei Fraca (Teo. 5.5.2) e consistência de estimadores (Wooldridge, ap. C.3)",
-        "Teorema Central do Limite (Teo. 5.5.15): converge a função de distribuição acumulada, não os valores para uma constante"
+        "Teorema Central do Limite (Teo. 5.5.15; Wooldridge, ap. C.3, eq. C.12): converge a função de distribuição acumulada, não os valores para uma constante"
       ),
       c(
-        "Strong Law of Large Numbers (Casella and Berger, Thm. 5.5.9): entire sample paths settle at μ",
+        "Strong Law of Large Numbers (Casella and Berger, Thm. 5.5.9): almost every sample path converges to μ (exceptions have probability 0)",
         "Weak Law (Thm. 5.5.2) and consistency of estimators (Wooldridge, app. C.3)",
-        "Central Limit Theorem (Thm. 5.5.15): the CDFs converge, not the random variables to a constant"
+        "Central Limit Theorem (Thm. 5.5.15; Wooldridge, app. C.3, eq. C.12): the CDFs converge, not the random variables to a constant"
       )
     ),
     stringsAsFactors = FALSE
@@ -46,70 +46,77 @@ texto_alem_limites <- function() {
     shiny::withMathJax(
       shiny::p(
         "Dizer que uma sequência de estatísticas \"converge quando \\(n \\to \\infty\\)\" reúne três conceitos",
-        "distintos (Casella e Berger, seção 5.5; Wooldridge, apêndice C). Na Lei dos Grandes Números,",
+        "distintos (Casella e Berger, seção 5.5; Wooldridge, apêndice C.3, trata de plim e da normalidade",
+        "assintótica). Na Lei dos Grandes Números,",
         "\\(\\bar{X}_n\\) aproxima-se de um número fixo \\(\\mu\\) — tanto em probabilidade (Lei Fraca,",
         "\\(P(|\\bar{X}_n - \\mu| \\ge \\varepsilon) \\to 0\\), Teo. 5.5.2) quanto quase certamente (Lei Forte,",
         "\\(P(\\lim \\bar{X}_n = \\mu) = 1\\), Teo. 5.5.9). Já no Teorema Central do Limite,",
         "\\(Z_n = \\sqrt{n}(\\bar{X}_n - \\mu)/\\sigma\\) não estaciona em número algum: continua variando de amostra",
         "para amostra, e o que converge é a sua função de distribuição acumulada \\(F_{Z_n}(z) \\to \\Phi(z)\\)",
-        "(convergência em distribuição). A hierarquia sempre segue: quase certa \\(\\Rightarrow\\) em probabilidade",
-        "\\(\\Rightarrow\\) em distribuição (Teo. 5.5.12); a volta da última para a segunda só vale quando o limite",
-        "é uma constante (Teo. 5.5.13)."
+        "(convergência em distribuição). A hierarquia segue: quase certa \\(\\Rightarrow\\) em probabilidade",
+        "(seção 5.5.2; o Ex. 5.5.8 mostra que a recíproca falha) \\(\\Rightarrow\\) em distribuição (Teo. 5.5.12).",
+        "A volta da última para a segunda vale quando o limite é uma constante (Teo. 5.5.13)."
       ),
       shiny::p(
         "Ambos os teoremas dependem da existência de momentos finitos na população. Na distribuição de Cauchy",
         "padrão (igual à \\(t\\) com 1 grau de liberdade, densidade \\(\\frac{1}{\\pi(1 + x^2)}\\)), as caudas",
-        "decaem tão devagar que \\(E|X| = \\infty\\). Pela função característica, a média de \\(n\\) observações",
-        "independentes de Cauchy tem exatamente a mesma distribuição Cauchy padrão de uma única observação:",
-        "\\(\\bar{X}_n \\sim \\text{Cauchy}(0, 1)\\) para todo \\(n\\)! Em outras palavras, acumular mil observações",
-        "não traz ganho algum de precisão para a média amostral — vez após vez surge um salto extremo da ordem de",
-        "\\(n\\) que desfaz toda a estabilização anterior (ao passo que a mediana amostral, por depender apenas das",
-        "estatísticas de ordem centrais, converge normalmente para 0)."
+        "decaem tão devagar que \\(E|X| = \\infty\\). Pela convolução (Casella e Berger, Ex. 5.2.10), a média de",
+        "\\(n\\) observações independentes de Cauchy tem exatamente a mesma distribuição Cauchy padrão de uma única",
+        "observação: \\(\\bar{X}_n \\sim \\text{Cauchy}(0, 1)\\) para todo \\(n\\). Acumular mil observações não",
+        "traz ganho algum de precisão para a média amostral: de tempos em tempos surge uma observação de magnitude",
+        "da ordem de \\(n\\), que desloca \\(\\bar{X}_n\\) em uma quantidade da ordem de 1, e isso se repete",
+        "indefinidamente. Já a mediana amostral \\(M_n\\) converge para 0, com",
+        "\\(\\sqrt{n}\\,M_n \\xrightarrow{d} N(0, \\pi^2/4)\\) (Casella e Berger, Ex. 10.2.3, com \\(f(0) = 1/\\pi\\))."
       ),
       shiny::p(
         "Num caso intermediário, a \\(t\\) com 2 graus de liberdade tem \\(E(X) = 0\\) finito, mas \\(\\text{Var}(X) = \\infty\\):",
-        "a Lei dos Grandes Números continua valendo (\\(\\bar{X}_n \\xrightarrow{p} 0\\)), porém o reescalonamento",
-        "clássico por \\(\\sqrt{n}\\) do TCL falha e mantém caudas pesadas."
+        "a Lei dos Grandes Números continua valendo (\\(\\bar{X}_n \\xrightarrow{p} 0\\)), mas o TCL do Teo. 5.5.15",
+        "não se aplica. \\(\\sqrt{n}\\,\\bar{X}_n\\) não converge em distribuição, porque sua dispersão cresce como",
+        "\\(\\sqrt{\\log n}\\); a forma normal só reaparece com a normalização \\(\\sqrt{n \\log n}\\)."
       ),
       shiny::p(
         shiny::strong("Experimente:"),
-        "selecione a Cauchy padrão: na trajetória acumulada da esquerda, veja os saltos abruptos mesmo perto de",
-        "\\(n = 2.000\\), enquanto a mediana acumulada (linha azul-esverdeada) crava em 0; à direita, confirme que",
-        "a distância interquartil de \\(\\bar{X}_n\\) fica perto de 2,0 tanto em \\(n = 5\\) quanto em \\(n = 200\\)."
+        "selecione a Cauchy padrão: na trajetória acumulada da esquerda, veja os saltos abruptos mesmo perto do",
+        "fim da trajetória, enquanto a mediana acumulada (linha verde) se aproxima de 0 e oscila cada vez menos;",
+        "à direita, confirme que a distância interquartil de \\(\\bar{X}_n\\) fica perto de 2,0 tanto em",
+        "\\(n = 5\\) quanto em \\(n = 200\\)."
       )
     ),
     shiny::withMathJax(
       shiny::p(
         "Saying that a sequence of statistics \"converges as \\(n \\to \\infty\\)\" covers three distinct notions",
-        "(Casella and Berger, section 5.5; Wooldridge, appendix C). In the Law of Large Numbers, \\(\\bar{X}_n\\)",
+        "(Casella and Berger, section 5.5; Wooldridge, appendix C.3, covers plim and asymptotic normality).",
+        "In the Law of Large Numbers, \\(\\bar{X}_n\\)",
         "approaches a fixed constant \\(\\mu\\) — both in probability (Weak Law,",
         "\\(P(|\\bar{X}_n - \\mu| \\ge \\varepsilon) \\to 0\\), Thm. 5.5.2) and almost surely (Strong Law,",
         "\\(P(\\lim \\bar{X}_n = \\mu) = 1\\), Thm. 5.5.9). In the Central Limit Theorem, by contrast,",
         "\\(Z_n = \\sqrt{n}(\\bar{X}_n - \\mu)/\\sigma\\) never settles at a number: it keeps fluctuating from sample",
         "to sample, and what converges is its cumulative distribution function \\(F_{Z_n}(z) \\to \\Phi(z)\\)",
-        "(convergence in distribution). The hierarchy always runs: almost sure \\(\\Rightarrow\\) in probability",
-        "\\(\\Rightarrow\\) in distribution (Thm. 5.5.12), with the last arrow reversing only when the limit is a",
-        "constant (Thm. 5.5.13)."
+        "(convergence in distribution). The hierarchy runs: almost sure \\(\\Rightarrow\\) in probability",
+        "(section 5.5.2; Ex. 5.5.8 shows the converse fails) \\(\\Rightarrow\\) in distribution (Thm. 5.5.12).",
+        "The last arrow reverses when the limit is a constant (Thm. 5.5.13)."
       ),
       shiny::p(
         "Both theorems rest on moment assumptions rather than holding unconditionally. Under the standard Cauchy",
         "distribution (Student's \\(t\\) with 1 df, density \\(\\frac{1}{\\pi(1 + x^2)}\\)), the tails decay so",
-        "slowly that \\(E|X| = \\infty\\). Via characteristic functions, the sample mean of \\(n\\) independent",
-        "Cauchy draws has the exact same standard Cauchy distribution as a single observation:",
-        "\\(\\bar{X}_n \\sim \\text{Cauchy}(0, 1)\\) for every \\(n\\)! Put differently, averaging a thousand",
-        "observations buys zero precision for the sample mean — occasional spikes of order \\(n\\) abruptly reset the",
-        "running average (whereas the sample median, relying only on middle order statistics, converges smoothly to 0)."
+        "slowly that \\(E|X| = \\infty\\). By convolution (Casella and Berger, Ex. 5.2.10), the sample mean of",
+        "\\(n\\) independent Cauchy draws has the exact same standard Cauchy distribution as a single observation:",
+        "\\(\\bar{X}_n \\sim \\text{Cauchy}(0, 1)\\) for every \\(n\\). Averaging a thousand observations buys zero",
+        "precision for the sample mean: every so often a draw of magnitude of order \\(n\\) shifts \\(\\bar{X}_n\\)",
+        "by an amount of order 1, and this recurs forever. The sample median \\(M_n\\), by contrast, converges to 0,",
+        "with \\(\\sqrt{n}\\,M_n \\xrightarrow{d} N(0, \\pi^2/4)\\) (Casella and Berger, Ex. 10.2.3, with \\(f(0) = 1/\\pi\\))."
       ),
       shiny::p(
         "As an intermediate case, Student's \\(t\\) with 2 df has finite \\(E(X) = 0\\) but \\(\\text{Var}(X) = \\infty\\):",
-        "the Law of Large Numbers still holds (\\(\\bar{X}_n \\xrightarrow{p} 0\\)), yet the classical \\(\\sqrt{n}\\)",
-        "scaling of the CLT fails and leaves heavy tails."
+        "the Law of Large Numbers still holds (\\(\\bar{X}_n \\xrightarrow{p} 0\\)), but the CLT of Thm. 5.5.15 does",
+        "not apply. \\(\\sqrt{n}\\,\\bar{X}_n\\) has no limiting distribution, since its spread grows like",
+        "\\(\\sqrt{\\log n}\\); the normal shape returns only under \\(\\sqrt{n \\log n}\\) scaling."
       ),
       shiny::p(
         shiny::strong("Try it:"),
-        "choose the standard Cauchy: on the left, watch the running mean jump abruptly even near \\(n = 2{,}000\\)",
-        "while the running median (teal curve) locks onto 0; on the right, confirm that the IQR of \\(\\bar{X}_n\\)",
-        "stays near 2.0 whether \\(n = 5\\) or \\(n = 200\\)."
+        "choose the standard Cauchy: on the left, watch the running mean jump abruptly even near the end of the",
+        "path while the running median (green curve) approaches 0 and fluctuates less and less; on the right,",
+        "confirm that the IQR of \\(\\bar{X}_n\\) stays near 2.0 whether \\(n = 5\\) or \\(n = 200\\)."
       )
     )
   )
@@ -118,14 +125,14 @@ texto_alem_limites <- function() {
 cuidados_alem_limites <- function() {
   tr(
     c(
-      "Convergência em probabilidade não basta para o TCL" = "na t(2), X̄ₙ converge em probabilidade para 0 (Teo. 5.5.2 generalizado), mas √n X̄ₙ não converge para N(0, 1) porque Var(X) = ∞.",
-      "Não confundir plim com distribuição limite" = "plim(X̄ₙ) = μ descreve um ponto; o TCL descreve a forma assintótica de √n(X̄ₙ − μ) após reescalar por √n (Wooldridge, apêndice C.3).",
-      "Mapeamento contínuo (Teo. 5.5.4) e Slutsky (Teo. 5.5.17)" = "se θ̂ₙ → p θ e g é contínua, g(θ̂ₙ) → p g(θ); se Yₙ → p a e Zₙ → d Z, então YₙZₙ → d aZ, permitindo trocar σ por Sₙ no TCL."
+      "Convergência em probabilidade não basta para o TCL" = "na t(2), X̄ₙ converge em probabilidade para 0 pela lei fraca de Khinchin, que só exige E|X| < ∞ (o Teo. 5.5.2 do livro supõe variância finita), mas √n X̄ₙ não converge para N(0, 1) porque Var(X) = ∞.",
+      "Não confundir plim com distribuição limite" = "plim(X̄ₙ) = μ descreve um ponto; o TCL dá a distribuição assintótica de √n(X̄ₙ − μ)/σ, que é N(0, 1) (Wooldridge, apêndice C.3, eqs. C.8 e C.12).",
+      "Mapeamento contínuo (Teo. 5.5.4) e Slutsky (Teo. 5.5.17)" = "se θ̂ₙ → p θ e g é contínua, g(θ̂ₙ) → p g(θ); se Yₙ → p a e Zₙ → d Z, então YₙZₙ → d aZ. Como σ/Sₙ → p 1, isso permite trocar σ por Sₙ no TCL (Ex. 5.5.18; em Wooldridge, PLIM.1, PLIM.2 e eq. C.13)."
     ),
     c(
-      "Convergence in probability does not imply CLT" = "for t(2), X̄ₙ converges in probability to 0, yet √n X̄ₙ does not converge to N(0, 1) because Var(X) = ∞.",
-      "Do not confuse plim with limiting distribution" = "plim(X̄ₙ) = μ pins down a point; the CLT describes the asymptotic shape of √n(X̄ₙ − μ) after rescaling by √n (Wooldridge, appendix C.3).",
-      "Continuous mapping (Thm. 5.5.4) and Slutsky (Thm. 5.5.17)" = "if θ̂ₙ → p θ and g is continuous, g(θ̂ₙ) → p g(θ); if Yₙ → p a and Zₙ → d Z, then YₙZₙ → d aZ, letting us replace σ with Sₙ in the CLT."
+      "Convergence in probability does not imply CLT" = "for t(2), X̄ₙ converges in probability to 0 by Khinchin's weak law, which needs only E|X| < ∞ (the book's Thm. 5.5.2 assumes finite variance), yet √n X̄ₙ does not converge to N(0, 1) because Var(X) = ∞.",
+      "Do not confuse plim with limiting distribution" = "plim(X̄ₙ) = μ pins down a point; the CLT gives the asymptotic distribution of √n(X̄ₙ − μ)/σ, which is N(0, 1) (Wooldridge, appendix C.3, eqs. C.8 and C.12).",
+      "Continuous mapping (Thm. 5.5.4) and Slutsky (Thm. 5.5.17)" = "if θ̂ₙ → p θ and g is continuous, g(θ̂ₙ) → p g(θ); if Yₙ → p a and Zₙ → d Z, then YₙZₙ → d aZ. Since σ/Sₙ → p 1, this lets us replace σ with Sₙ in the CLT (Ex. 5.5.18; in Wooldridge, PLIM.1, PLIM.2, and eq. C.13)."
     )
   )
 }
@@ -185,16 +192,27 @@ mod_alem_limites_server <- function(id, modo = shiny::reactive("light")) {
       regimes_cauda[[input$regime]]
     })
 
-    traj_sim <- shiny::reactive({
+    # Sorteia a trajetória no máximo do slider; mudar n_max só recorta a mesma sequência.
+    x_base <- shiny::reactive({
       input$sortear
+      reg()$gerar(3000L)
+    })
+
+    traj_sim <- shiny::reactive({
       shiny::req(is.finite(input$n_max))
-      r <- reg()
       n_max <- as.integer(input$n_max)
-      x <- r$gerar(n_max)
+      x <- x_base()[seq_len(n_max)]
       pts <- unique(round(seq(1, n_max, length.out = 300L)))
       media_acum <- (cumsum(x) / seq_along(x))[pts]
       mediana_acum <- purrr::map_dbl(pts, \(m) stats::median(x[seq_len(m)]))
       list(pts = pts, n_max = n_max, media_acum = media_acum, mediana_acum = mediana_acum)
+    })
+
+    # A referência n = 5 só muda com o regime ou com o botão, para que a comparação com o
+    # n escolhido não mude a cada movimento do slider n_comp.
+    ref_n5 <- shiny::reactive({
+      input$sortear
+      rowMeans(matrix(reg()$gerar(5L * 1000L), nrow = 1000L))
     })
 
     dist_sim <- shiny::reactive({
@@ -205,7 +223,7 @@ mod_alem_limites_server <- function(id, modo = shiny::reactive("light")) {
       k <- 1000L
       list(
         n_comp = n_comp,
-        medias_n5 = rowMeans(matrix(r$gerar(5L * k), nrow = k)),
+        medias_n5 = ref_n5(),
         medias_n = rowMeans(matrix(r$gerar(n_comp * k), nrow = k))
       )
     })
@@ -227,7 +245,7 @@ mod_alem_limites_server <- function(id, modo = shiny::reactive("light")) {
       iqr5 <- diff(stats::quantile(d$medias_n5, c(0.25, 0.75), names = FALSE))
       iqrn <- diff(stats::quantile(d$medias_n, c(0.25, 0.75), names = FALSE))
       sprintf(
-        tr("d_q de X̄: %s (n = 5) → %s (n = %d)", "IQR of X̄: %s (n = 5) → %s (n = %d)"),
+        tr("Distância interquartil (d_q) de X̄: %s (n = 5) → %s (n = %d)", "IQR of X̄: %s (n = 5) → %s (n = %d)"),
         fmt_num(iqr5, 2), fmt_num(iqrn, 2), d$n_comp
       )
     })
@@ -245,7 +263,7 @@ mod_alem_limites_server <- function(id, modo = shiny::reactive("light")) {
       ggplot2::ggplot(df, ggplot2::aes(x = n, y = valor, colour = serie)) +
         ggplot2::geom_hline(yintercept = 0, colour = pal$linha, linetype = "dashed") +
         ggplot2::geom_line(linewidth = 0.95) +
-        ggplot2::scale_colour_manual(values = c(cores_app$referencia, "#2fb380"), name = NULL) +
+        ggplot2::scale_colour_manual(values = c(cores_app$referencia, cor_mediana(modo())), name = NULL) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
@@ -256,7 +274,10 @@ mod_alem_limites_server <- function(id, modo = shiny::reactive("light")) {
         ) +
         tema_grafico(modo()) +
         ggplot2::theme(legend.position = "top", legend.justification = "left")
-    })
+    }, alt = shiny::reactive(tr(
+      "Trajetórias da média acumulada e da mediana acumulada em torno de 0",
+      "Running mean and running median paths around 0"
+    )))
 
     output$grafico_dist <- shiny::renderPlot({
       pal <- paleta_modo(modo())
@@ -286,6 +307,9 @@ mod_alem_limites_server <- function(id, modo = shiny::reactive("light")) {
         ) +
         tema_grafico(modo()) +
         ggplot2::theme(legend.position = "top", legend.justification = "left")
-    })
+    }, alt = shiny::reactive(tr(
+      "Densidades empíricas da média amostral para n = 5 e para o n escolhido",
+      "Empirical densities of the sample mean for n = 5 and for the chosen n"
+    )))
   })
 }

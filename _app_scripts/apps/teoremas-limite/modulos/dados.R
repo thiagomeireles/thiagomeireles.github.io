@@ -111,7 +111,7 @@ regimes_cauda <- list(
   t2 = list(
     rotulo = tr("t de Student com 2 gl — E(X) = 0, mas Var(X) = ∞", "Student's t with 2 df — E(X) = 0, but Var(X) = ∞"),
     lgn = tr("Vale (X̄ₙ → 0, mais devagar)", "Holds (X̄ₙ → 0, more slowly)"),
-    tcl = tr("Falha na escala √n (caudas pesadas)", "Fails at √n scale (heavy tails)"),
+    tcl = tr("Falha na escala √n (dispersão cresce como √log n)", "Fails at √n scale (spread grows like √log n)"),
     gerar = function(n) stats::rt(n, df = 2)
   ),
   cauchy = list(
@@ -121,6 +121,9 @@ regimes_cauda <- list(
     gerar = function(n) stats::rcauchy(n)
   )
 )
+
+# Verde da mediana acumulada com contraste ≥ 3:1 contra o fundo em cada modo.
+cor_mediana <- function(modo = "light") if (identical(modo, "dark")) "#2fb380" else "#1f8a5f"
 
 # Calcula densidade sobre toda a amostra x, avaliada na janela [-lim, lim],
 # sem renormalizar a massa restante para 1 dentro da janela.

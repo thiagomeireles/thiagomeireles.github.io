@@ -15,8 +15,10 @@ texto_lgn <- function() {
       shiny::p(
         "Quando um experimento é repetido sob as mesmas condições, de forma independente e com valor esperado finito",
         "\\(\\mu\\), a média acumulada \\(\\bar{X}_n = \\frac{1}{n}\\sum_{i=1}^{n} X_i\\) aproxima-se de \\(\\mu\\) à",
-        "medida que \\(n\\) cresce (Casella e Berger, Teos. 5.5.2 e 5.5.9; Morettin e Bussab, cap. 10, seção 10.7;",
-        "Wooldridge, apêndice C.3). Essa é a propriedade de consistência que garante que frequências relativas e",
+        "medida que \\(n\\) cresce (Morettin e Bussab, cap. 11, seção 11.2 e Problema 34; Wooldridge, apêndice C.3,",
+        "eq. C.8; Casella e Berger, Teos. 5.5.2 e 5.5.9). Casella e Berger enunciam os dois teoremas com variância",
+        "finita, mas observam que, para a Lei Forte, basta a média finita (Miscellanea 5.8.4).",
+        "Essa é a propriedade de consistência que garante que frequências relativas e",
         "médias observadas em uma amostra aleatória grande recuperam probabilidades e parâmetros da população."
       ),
       shiny::p(
@@ -37,8 +39,10 @@ texto_lgn <- function() {
       shiny::p(
         "When an experiment is repeated independently under identical conditions with finite expected value",
         "\\(\\mu\\), the running mean \\(\\bar{X}_n = \\frac{1}{n}\\sum_{i=1}^{n} X_i\\) settles toward \\(\\mu\\)",
-        "as \\(n\\) grows (Casella and Berger, Thms. 5.5.2 and 5.5.9; Morettin and Bussab, ch. 10, section 10.7;",
-        "Wooldridge, appendix C.3). That consistency property is why sample proportions and averages from large",
+        "as \\(n\\) grows (Morettin and Bussab, ch. 11, section 11.2 and Problem 34; Wooldridge, appendix C.3,",
+        "eq. C.8; Casella and Berger, Thms. 5.5.2 and 5.5.9). Casella and Berger state both theorems under finite",
+        "variance, but note that a finite mean is enough for the Strong Law (Miscellanea 5.8.4).",
+        "That consistency property is why sample proportions and averages from large",
         "random samples recover population probabilities and parameters."
       ),
       shiny::p(
@@ -120,16 +124,24 @@ mod_lgn_ui <- function(id) {
 mod_lgn_server <- function(id, modo = shiny::reactive("light")) {
   shiny::moduleServer(id, function(input, output, session) {
 
-    sorteios <- shiny::reactive({
+    # Sorteia uma vez no máximo dos sliders; mudar n ou o número de trajetórias só recorta,
+    # de modo que as mesmas trajetórias se estendem ou encolhem em vez de serem trocadas.
+    base <- shiny::reactive({
       input$sortear
-      shiny::req(input$experimento, is.finite(input$n_max), is.finite(input$trajetorias))
+      shiny::req(input$experimento)
       experimento <- experimentos_lgn[[input$experimento]]
+      list(experimento = experimento, medias_lista = gerar_medias_acumuladas(experimento, 10000L, 20L))
+    })
+
+    sorteios <- shiny::reactive({
+      shiny::req(is.finite(input$n_max), is.finite(input$trajetorias))
+      b <- base()
       n_max <- as.integer(input$n_max)
       n_traj <- as.integer(input$trajetorias)
       list(
-        experimento = experimento,
+        experimento = b$experimento,
         n_max = n_max,
-        medias_lista = gerar_medias_acumuladas(experimento, n_max, n_traj)
+        medias_lista = purrr::map(b$medias_lista[seq_len(n_traj)], \(m) m[seq_len(n_max)])
       )
     })
 
@@ -188,7 +200,11 @@ mod_lgn_server <- function(id, modo = shiny::reactive("light")) {
           title    = tr("Média acumulada conforme as repetições aumentam", "Running mean as repetitions increase"),
           subtitle = s$experimento$rotulo,
           x = tr("Número de repetições (n)", "Number of repetitions (n)"), y = tr("Média acumulada", "Running mean"),
-          caption  = tr("Tracejado: valor esperado μ | Faixa: μ ± 1,96 σ/√n", "Dashed: expected value μ | Band: μ ± 1.96 σ/√n")
+          caption  = if (isTRUE(input$faixa)) {
+            tr("Tracejado: valor esperado μ | Faixa: μ ± 1,96 σ/√n", "Dashed: expected value μ | Band: μ ± 1.96 σ/√n")
+          } else {
+            tr("Tracejado: valor esperado μ", "Dashed: expected value μ")
+          }
         ) +
         tema_grafico(modo())
 
@@ -197,6 +213,9 @@ mod_lgn_server <- function(id, modo = shiny::reactive("light")) {
       } else {
         grafico + ggplot2::scale_x_continuous(labels = rotulos)
       }
-    })
+    }, alt = shiny::reactive(tr(
+      "Trajetórias da média acumulada aproximando-se do valor esperado μ à medida que n cresce",
+      "Running-mean paths approaching the expected value μ as n grows"
+    )))
   })
 }
