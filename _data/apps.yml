@@ -1,5 +1,5 @@
 # Apps do "Estatística na prática" (um app Shiny por tópico, no Space do Hugging Face)
-# Autor: Thiago Meireles | Atualizado: 2026-11-27
+# Autor: Thiago Meireles | Atualizado: 2026-11-30
 # Lido por _includes/busca-apps.html (busca e tags em /aplicativos/ e /en/apps/), por _layouts/apps-tema.html
 # (cartões dos tópicos com app, que levam à tela cheia), por _layouts/app-tela-cheia.html
 # (páginas apps/<slug>/ e apps/en/<slug_en ou slug>/) e por _app_scripts/hf-space/montar_apps.R,
@@ -10,6 +10,8 @@
 # atualizado (opcional): data da última atualização que vale anunciar; só conta se vier depois de vencido o "novo".
 # O app e o seu tema mostram "novo" ou "atualizado" por apps_novo_dias dias (_config.yml), via _includes/etiqueta-app.html.
 # Tags: termos que alguém digitaria para achar o app, em minúsculas (salvo nomes próprios, como os dos teoremas).
+# revisao: true (opcional): app em revisão, sem link no site. O tópico aparece como "em breve", o app sai da
+# busca, das contagens e das etiquetas, e a tela cheia ganha noindex. Para publicar, apague a linha.
 
 - slug: populacao-amostra
   slug_en: population-sample
@@ -122,6 +124,7 @@
   publicado: "2026-11-27"
 
 - slug: estimacao-ic
+  revisao: true
   slug_en: estimation-ci
   tema: inferencia
   titulo: Estimação e intervalos de confiança
@@ -133,6 +136,7 @@
   publicado: "2026-11-27"
 
 - slug: testes-hipoteses
+  revisao: true
   slug_en: hypothesis-testing
   tema: inferencia
   titulo: Testes de hipóteses
@@ -144,6 +148,7 @@
   publicado: "2026-11-27"
 
 - slug: duas-populacoes
+  revisao: true
   slug_en: two-populations
   tema: inferencia
   titulo: Comparação de duas populações
@@ -155,6 +160,7 @@
   publicado: "2026-11-27"
 
 - slug: qui-quadrado
+  revisao: true
   slug_en: chi-squared
   tema: inferencia
   titulo: Qui-quadrado de aderência e independência
@@ -166,6 +172,7 @@
   publicado: "2026-11-27"
 
 - slug: anova
+  revisao: true
   slug_en: anova
   tema: inferencia
   titulo: Análise de variância
@@ -177,6 +184,7 @@
   publicado: "2026-11-27"
 
 - slug: regressao-simples
+  revisao: true
   slug_en: simple-regression
   tema: inferencia
   titulo: Regressão linear simples
@@ -208,6 +216,7 @@
   publicado: "2026-11-19"
 
 - slug: simulacao-bootstrap
+  revisao: true
   slug_en: simulation-bootstrap
   tema: amostra-populacao
   titulo: Simulação e bootstrap

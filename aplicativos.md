@@ -20,14 +20,16 @@ Os aplicativos são demonstrações de conceitos de estatística, probabilidade 
 {% include busca-apps.html idioma="pt" %}
 
 <div class="columns is-multiline app-lista-temas">
+{%- assign apps_pub = site.data.apps | where_exp: "a", "a.revisao != true" | map: "slug" -%}
 {%- for tema in site.data.temas -%}
-  {%- assign com_app = tema.topicos | where_exp: "t", "t.app" -%}
+  {%- assign com_app = 0 -%}
+  {%- for t in tema.topicos -%}{%- if t.app and apps_pub contains t.app -%}{%- assign com_app = com_app | plus: 1 -%}{%- endif -%}{%- endfor -%}
   <div class="column is-one-third">
     <a class="card" href="{{ '/aplicativos/' | relative_url }}{{ tema.slug }}/">
       <div class="card-content">
         <p class="title is-5">{{ tema.titulo }}{% include etiqueta-app.html tema=tema idioma="pt" %}</p>
         <p class="content">{{ tema.descricao }}</p>
-        <p class="topicos">{{ tema.topicos.size }} {% if tema.topicos.size == 1 %}tópico{% else %}tópicos{% endif %} ({% if tema.topicos.size == 1 %}{% if com_app.size == 0 %}sem aplicativo ainda{% else %}com aplicativo{% endif %}{% elsif com_app.size == 0 %}nenhum com aplicativo ainda{% elsif com_app.size == tema.topicos.size %}todos com aplicativo{% else %}{{ com_app.size }} com aplicativo{% endif %}): {{ tema.topicos | map: "titulo" | join: "; " }}</p>
+        <p class="topicos">{{ tema.topicos.size }} {% if tema.topicos.size == 1 %}tópico{% else %}tópicos{% endif %} ({% if tema.topicos.size == 1 %}{% if com_app == 0 %}sem aplicativo ainda{% else %}com aplicativo{% endif %}{% elsif com_app == 0 %}nenhum com aplicativo ainda{% elsif com_app == tema.topicos.size %}todos com aplicativo{% else %}{{ com_app }} com aplicativo{% endif %}): {{ tema.topicos | map: "titulo" | join: "; " }}</p>
       </div>
     </a>
   </div>
@@ -39,7 +41,7 @@ Os aplicativos são demonstrações de conceitos de estatística, probabilidade 
   // Endereços antigos (/aplicativos/#<app>) vão direto para a tela cheia do app
   (function () {
     var slug = location.hash.slice(1);
-    var apps = [{% for app in site.data.apps %}{{ app.slug | jsonify }}{% unless forloop.last %}, {% endunless %}{% endfor %}];
+    var apps = [{% for app in site.data.apps %}{% if app.revisao %}{% continue %}{% endif %}{{ app.slug | jsonify }}{% unless forloop.last %}, {% endunless %}{% endfor %}];
     if (apps.indexOf(slug) >= 0) location.replace("{{ '/apps/' | relative_url }}" + slug + "/");
   })();
 </script>

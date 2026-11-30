@@ -1,10 +1,11 @@
 <!doctype html>
 {%- comment -%}
 Layout: app-tela-cheia (um app de tema ocupando a tela inteira)
-Autor: Thiago Meireles | Atualizado: 2026-11-25
+Autor: Thiago Meireles | Atualizado: 2026-11-30
 Entrada: page.slug (pasta do tema em _data/apps.yml), page.idioma ("pt" ou "en"),
          site.apps_servidor (endereço do Space no Hugging Face)
 Saída: página no domínio do site com o app do Space num iframe de tela cheia
+       (app com revisao: true ganha noindex; a página existe, mas o site não leva a ela)
 {%- endcomment -%}
 {%- assign tema = site.data.apps | where: "slug", page.slug | first -%}
 {%- if page.idioma == "en" -%}
@@ -25,6 +26,9 @@ Saída: página no domínio do site com o app do Space num iframe de tela cheia
   <meta name="author" content="Thiago Meireles">
   <title>{{ titulo }} | {{ familia }}</title>
   <link rel="canonical" href="{{ site.url }}{{ page.url }}">
+  {%- if tema.revisao %}
+  <meta name="robots" content="noindex, nofollow">
+  {%- endif %}
   <script>
     // Fundo da espera no tema escolhido no site (mesma regra de _includes/head-scripts.html)
     (function () {
