@@ -103,20 +103,20 @@ medias_amostrais <- function(pop, n, k) {
 
 regimes_cauda <- list(
   normal = list(
-    rotulo = tr("Normal padrão N(0, 1) — E|X| < ∞ e Var(X) = 1", "Standard normal N(0, 1) — E|X| < ∞ and Var(X) = 1"),
+    rotulo = tr("Normal padrão N(0, 1): E|X| < ∞ e Var(X) = 1", "Standard normal N(0, 1): E|X| < ∞ and Var(X) = 1"),
     lgn = tr("Vale (X̄ₙ → 0)", "Holds (X̄ₙ → 0)"),
     tcl = tr("Vale (√n X̄ₙ → N(0, 1))", "Holds (√n X̄ₙ → N(0, 1))"),
     gerar = function(n) stats::rnorm(n)
   ),
   t2 = list(
-    rotulo = tr("t de Student com 2 gl — E(X) = 0, mas Var(X) = ∞", "Student's t with 2 df — E(X) = 0, but Var(X) = ∞"),
+    rotulo = tr("t de Student com 2 gl: E(X) = 0, mas Var(X) = ∞", "Student's t with 2 df: E(X) = 0, but Var(X) = ∞"),
     lgn = tr("Vale (X̄ₙ → 0, mais devagar)", "Holds (X̄ₙ → 0, more slowly)"),
     tcl = tr("Falha na escala √n (dispersão cresce como √log n)", "Fails at √n scale (spread grows like √log n)"),
     gerar = function(n) stats::rt(n, df = 2)
   ),
   cauchy = list(
-    rotulo = tr("Cauchy padrão (t com 1 gl) — sem esperança nem variância", "Standard Cauchy (t with 1 df) — neither mean nor variance"),
-    lgn = tr("Falha: X̄ₙ tem a mesma distribuição de X₁!", "Fails: X̄ₙ has the exact same distribution as X₁!"),
+    rotulo = tr("Cauchy padrão (t com 1 gl): sem esperança nem variância", "Standard Cauchy (t with 1 df): no mean and no variance"),
+    lgn = tr("Falha: X̄ₙ tem a mesma distribuição de X₁", "Fails: X̄ₙ has the same distribution as X₁"),
     tcl = tr("Falha: √n X̄ₙ explode", "Fails: √n X̄ₙ blows up"),
     gerar = function(n) stats::rcauchy(n)
   )

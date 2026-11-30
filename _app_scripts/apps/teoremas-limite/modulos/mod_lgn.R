@@ -18,21 +18,21 @@ texto_lgn <- function() {
         "medida que \\(n\\) cresce (Morettin e Bussab, cap. 11, seção 11.2 e Problema 34; Wooldridge, apêndice C.3,",
         "eq. C.8; Casella e Berger, Teos. 5.5.2 e 5.5.9). Casella e Berger enunciam os dois teoremas com variância",
         "finita, mas observam que, para a Lei Forte, basta a média finita (Miscellanea 5.8.4).",
-        "Essa é a propriedade de consistência que garante que frequências relativas e",
-        "médias observadas em uma amostra aleatória grande recuperam probabilidades e parâmetros da população."
+        "É essa propriedade, a consistência, que garante que frequências relativas e médias de uma amostra",
+        "aleatória grande recuperem as probabilidades e os parâmetros da população."
       ),
       shiny::p(
         "A convergência, no entanto, ocorre por diluição e não por compensação: dez caras seguidas no início não",
         "tornam coroas mais prováveis nos lançamentos seguintes; elas apenas pesam cada vez menos no denominador",
-        "\\(n\\). Além disso, o estreitamento em torno de \\(\\mu\\) segue a escala \\(\\sigma / \\sqrt{n}\\),",
-        "ilustrada pela faixa \\(\\mu \\pm 1{,}96\\,\\sigma/\\sqrt{n}\\): para reduzir a incerteza pela metade é",
-        "preciso multiplicar o tamanho da amostra por quatro."
+        "\\(n\\). Já o estreitamento em torno de \\(\\mu\\) segue a escala \\(\\sigma / \\sqrt{n}\\), ilustrada",
+        "pela faixa \\(\\mu \\pm 1{,}96\\,\\sigma/\\sqrt{n}\\). Por isso, reduzir a incerteza pela metade exige",
+        "multiplicar o tamanho da amostra por quatro."
       ),
       shiny::p(
         shiny::strong("Experimente:"),
-        "observe as primeiras 10 ou 20 repetições com eixo logarítmico ativado: trajetórias curtas oscilam longe de",
-        "\\(\\mu\\) com frequência. Depois desative a escala logarítmica para ver as mesmas trajetórias na escala",
-        "linear e notar quão devagar a faixa afunila após as primeiras centenas de sorteios."
+        "com o eixo logarítmico ativado, observe as primeiras 10 ou 20 repetições, em que as trajetórias costumam",
+        "oscilar longe de \\(\\mu\\). Depois desative a escala logarítmica para ver as mesmas trajetórias na escala",
+        "linear e notar quão devagar a faixa afunila depois das primeiras centenas de sorteios."
       )
     ),
     shiny::withMathJax(
@@ -42,20 +42,20 @@ texto_lgn <- function() {
         "as \\(n\\) grows (Morettin and Bussab, ch. 11, section 11.2 and Problem 34; Wooldridge, appendix C.3,",
         "eq. C.8; Casella and Berger, Thms. 5.5.2 and 5.5.9). Casella and Berger state both theorems under finite",
         "variance, but note that a finite mean is enough for the Strong Law (Miscellanea 5.8.4).",
-        "That consistency property is why sample proportions and averages from large",
-        "random samples recover population probabilities and parameters."
+        "This property, consistency, is what ensures that relative frequencies and means from a large random",
+        "sample recover the population's probabilities and parameters."
       ),
       shiny::p(
-        "Convergence works by dilution rather than compensation, however: ten heads in a row at the start do not",
-        "make tails more likely next; they simply carry less weight as the denominator \\(n\\) grows. Moreover,",
-        "the band \\(\\mu \\pm 1.96\\,\\sigma/\\sqrt{n}\\) narrows at rate \\(1/\\sqrt{n}\\): halving the margin",
-        "of error requires quadrupling the sample size."
+        "Convergence, however, works by dilution, not compensation: ten heads in a row at the start do not make",
+        "tails more likely in later tosses; they just carry less weight as the denominator \\(n\\) grows. The",
+        "band \\(\\mu \\pm 1.96\\,\\sigma/\\sqrt{n}\\), in turn, narrows at rate \\(1/\\sqrt{n}\\), so halving the",
+        "margin of error requires quadrupling the sample size."
       ),
       shiny::p(
         shiny::strong("Try it:"),
-        "inspect the first 10 or 20 repetitions on the log axis: short paths stray far from \\(\\mu\\) routinely.",
-        "Then untick the logarithmic scale to view the exact same paths on a linear axis and see how slowly the",
-        "band narrows past the first few hundred draws."
+        "with the log axis on, look at the first 10 or 20 repetitions, where the paths often stray far from",
+        "\\(\\mu\\). Then turn off the logarithmic scale to see the same paths on a linear axis and notice how",
+        "slowly the band narrows after the first few hundred draws."
       )
     )
   )
@@ -66,12 +66,12 @@ cuidados_lgn <- function() {
     c(
       "Falácia do apostador" = "a moeda não tem memória. A média converge porque novos sorteios diluem o desvio inicial, não porque resultados opostos passem a ser \"devidos\".",
       "Amostra viciada não converge para μ" = "se o mecanismo de seleção exclui parte da população, X̄ₙ converge para a média do subgrupo amostrado, perpetuando o viés.",
-      "Esperança finita é obrigatória" = "distribuições de cauda extrema como a Cauchy não têm valor esperado; a aba \"Para ir além\" mostra a média acumulada saltar sem nunca estabilizar."
+      "A esperança precisa ser finita" = "distribuições de cauda extrema como a Cauchy não têm valor esperado; a aba \"Para ir além\" mostra a média acumulada saltando sem nunca se estabilizar."
     ),
     c(
-      "Gambler's fallacy" = "a fair coin has no memory. The mean converges because fresh draws dilute early swings, not because opposite outcomes become \"due\".",
-      "Biased sampling misses μ" = "if selection excludes part of the population, X̄ₙ converges to the sampled subgroup's mean rather than μ, locking in the bias.",
-      "Finite expectation is required" = "heavy-tailed distributions such as the Cauchy lack a finite mean; the \"Going further\" tab shows the running average jumping forever."
+      "Gambler's fallacy" = "the coin has no memory. The mean converges because new draws dilute the early deviation, not because opposite outcomes become \"due\".",
+      "A biased sample does not converge to μ" = "if the selection mechanism leaves out part of the population, X̄ₙ converges to the mean of the sampled subgroup, and the bias persists.",
+      "The expectation must be finite" = "heavy-tailed distributions such as the Cauchy have no expected value; the \"Going further\" tab shows the running mean jumping without ever settling."
     )
   )
 }
@@ -133,11 +133,14 @@ mod_lgn_server <- function(id, modo = shiny::reactive("light")) {
       list(experimento = experimento, medias_lista = gerar_medias_acumuladas(experimento, 10000L, 20L))
     })
 
+    n_max_d <- shiny::debounce(shiny::reactive(input$n_max), 250)
+    n_traj_d <- shiny::debounce(shiny::reactive(input$trajetorias), 250)
+
     sorteios <- shiny::reactive({
-      shiny::req(is.finite(input$n_max), is.finite(input$trajetorias))
+      shiny::req(is.finite(n_max_d()), is.finite(n_traj_d()))
       b <- base()
-      n_max <- as.integer(input$n_max)
-      n_traj <- as.integer(input$trajetorias)
+      n_max <- as.integer(n_max_d())
+      n_traj <- as.integer(n_traj_d())
       list(
         experimento = b$experimento,
         n_max = n_max,

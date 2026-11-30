@@ -15,7 +15,7 @@ texto_tcl <- function() {
       shiny::p(
         "Enquanto a Lei dos Grandes Números garante que \\(\\bar{X}_n\\) se aproxima de \\(\\mu\\), o Teorema Central",
         "do Limite (Morettin e Bussab, seção 10.8, Teorema 10.2 e Corolário 10.1; Casella e Berger, Teo. 5.5.15) descreve a distribuição",
-        "das flutuações antes de esse limite chegar: para observações independentes e identicamente distribuídas com",
+        "das flutuações de \\(\\bar{X}_n\\) ao longo dessa aproximação. Para observações independentes e identicamente distribuídas com",
         "variância finita \\(0 < \\sigma^2 < \\infty\\), a média padronizada",
         "\\(Z_n = \\frac{\\bar{X}_n - \\mu}{\\sigma / \\sqrt{n}}\\) converge em distribuição para \\(N(0, 1)\\).",
         "Em termos práticos, \\(\\bar{X}_n\\) comporta-se aproximadamente como \\(N(\\mu, \\sigma^2/n)\\), em que",
@@ -23,41 +23,42 @@ texto_tcl <- function() {
         "pelo erro padrão \\(S/\\sqrt{n}\\) (Wooldridge, apêndice C, eqs. C.6, C.12 e C.13)."
       ),
       shiny::p(
-        "O alcance do resultado vem do fato de a população não precisar ser normal: ela pode ser uniforme, bimodal",
-        "ou assimétrica à direita, e ainda assim o histograma das médias amostrais ganha forma de sino quando \\(n\\)",
-        "cresce. A velocidade dessa aproximação depende da simetria e do peso das caudas na população — simétrica",
-        "como a uniforme já fica próxima da normal com \\(n = 5\\), ao passo que a log-normal ainda exibe cauda",
-        "direita perceptível em amostras moderadas. Morettin e Bussab (seção 10.8) consideram a aproximação boa,",
-        "em geral, para amostras da ordem de 30 a 50 elementos."
+        "O resultado não exige que a população seja normal. Ela pode ser uniforme, bimodal ou assimétrica à",
+        "direita e, ainda assim, o histograma das médias amostrais ganha forma de sino quando \\(n\\) cresce. A",
+        "velocidade dessa aproximação, no entanto, depende da simetria e do peso das caudas da população: uma",
+        "população simétrica como a uniforme já fica próxima da normal com \\(n = 5\\), ao passo que a log-normal",
+        "ainda exibe cauda direita perceptível em amostras moderadas. Morettin e Bussab (seção 10.8) consideram a",
+        "aproximação boa, em geral, para amostras da ordem de 30 a 50 elementos."
       ),
       shiny::p(
         shiny::strong("Experimente:"),
-        "selecione a população log-normal com \\(n = 2\\) e suba \\(n\\) aos poucos até 80, acompanhando como o",
-        "histograma da direita perde a assimetria e encosta na curva vermelha, enquanto a população da esquerda",
-        "continua exatamente igual."
+        "selecione a população log-normal com \\(n = 2\\) e aumente \\(n\\) aos poucos até 80. O histograma da",
+        "direita perde a assimetria e se aproxima da curva vermelha, enquanto a população da esquerda continua",
+        "a mesma."
       )
     ),
     shiny::withMathJax(
       shiny::p(
         "Whereas the Law of Large Numbers says \\(\\bar{X}_n\\) settles at \\(\\mu\\), the Central Limit Theorem",
-        "(Morettin and Bussab, section 10.8, Theorem 10.2 and Corollary 10.1; Casella and Berger, Thm. 5.5.15) describes the shape of its",
-        "fluctuations along the way: for i.i.d. observations with finite variance \\(0 < \\sigma^2 < \\infty\\), the",
+        "(Morettin and Bussab, section 10.8, Theorem 10.2 and Corollary 10.1; Casella and Berger, Thm. 5.5.15) describes the distribution of its",
+        "fluctuations along the way. For i.i.d. observations with finite variance \\(0 < \\sigma^2 < \\infty\\), the",
         "standardized mean \\(Z_n = \\frac{\\bar{X}_n - \\mu}{\\sigma / \\sqrt{n}}\\) converges in distribution to",
         "\\(N(0, 1)\\). Equivalently, \\(\\bar{X}_n\\) is approximately \\(N(\\mu, \\sigma^2/n)\\), where",
         "\\(\\sigma/\\sqrt{n}\\) is the standard deviation of the sample mean (Morettin and Bussab, Theorem 10.1),",
         "estimated by the standard error \\(S/\\sqrt{n}\\) (Wooldridge, appendix C, eqs. C.6, C.12, and C.13)."
       ),
       shiny::p(
-        "What makes the theorem remarkable is that the parent population need not be normal: whether it is uniform,",
-        "bimodal, or right-skewed, the sampling distribution of the mean becomes bell-shaped as \\(n\\) increases.",
-        "How fast the normal approximation kicks in depends on skewness and tail weight — a symmetric uniform already",
-        "looks normal at \\(n = 5\\), whereas a skewed log-normal still shows a right tail at moderate sample sizes.",
-        "Morettin and Bussab (section 10.8) consider the approximation generally good for samples of 30 to 50."
+        "The result does not require a normal population. The population can be uniform, bimodal, or right-skewed,",
+        "and the histogram of the sample means still becomes bell-shaped as \\(n\\) grows. How fast this happens,",
+        "however, depends on the symmetry and tail weight of the population: a symmetric population such as the",
+        "uniform is already close to normal at \\(n = 5\\), whereas the log-normal still shows a noticeable right",
+        "tail at moderate sample sizes. Morettin and Bussab (section 10.8) consider the approximation generally",
+        "good for samples of around 30 to 50."
       ),
       shiny::p(
         shiny::strong("Try it:"),
-        "pick the log-normal population at \\(n = 2\\) and raise \\(n\\) gradually toward 80, watching the right-hand",
-        "histogram shed its skewness and match the red curve while the population on the left never changes."
+        "pick the log-normal population with \\(n = 2\\) and raise \\(n\\) gradually up to 80. The histogram on the",
+        "right loses its skewness and moves toward the red curve, while the population on the left stays the same."
       )
     )
   )
@@ -67,13 +68,13 @@ cuidados_tcl <- function() {
   tr(
     c(
       "A amostra individual não vira normal" = "aumentar n aproxima da normal a distribuição da média X̄ₙ entre amostras, não o histograma dos dados brutos de uma única amostra (que converge para a própria população).",
-      "Regra prática n ≥ 30" = "não é universal: em distribuições simétricas n = 10 já funciona bem, mas em rendas ou gastos muito concentrados n = 30 ainda pode manter assimetria relevante na média.",
+      "A regra prática n ≥ 30" = "não é universal. Em distribuições simétricas, n = 10 já funciona bem; em rendas ou gastos muito concentrados, a média pode manter assimetria relevante mesmo com n = 30.",
       "Amostragem sem reposição" = "numa população finita de tamanho N, a variância de X̄ é multiplicada pelo fator de correção (N − n)/(N − 1), e o desvio padrão, pela raiz desse fator. O fator fica perto de 1 quando n é muito menor que N (Morettin e Bussab, cap. 10, Problema 36).",
       "Com n = 1 o TCL ainda não age" = "o histograma das médias reproduz a própria população, e a curva normal não se ajusta a ele. É o ponto de partida para ver a forma mudar."
     ),
     c(
-      "Individual data do not turn normal" = "increasing n makes the distribution of the sample mean X̄ₙ across samples look normal, not the histogram of a single sample (which mirrors the parent population).",
-      "The n ≥ 30 rule of thumb" = "is not universal: for symmetric populations n = 10 is already close, whereas heavily skewed income data can retain noticeable skew in X̄ₙ past n = 30.",
+      "A single sample does not become normal" = "increasing n brings the distribution of the mean X̄ₙ across samples closer to the normal, not the histogram of the raw data in one sample (which converges to the population itself).",
+      "The n ≥ 30 rule of thumb" = "is not universal. For symmetric distributions, n = 10 already works well; for highly concentrated income or spending data, the mean can keep relevant skewness even at n = 30.",
       "Sampling without replacement" = "from a finite population of size N, the variance of X̄ is multiplied by the finite-population correction (N − n)/(N − 1), and its standard deviation by the square root of that factor. The factor is close to 1 when n is much smaller than N (Morettin and Bussab, ch. 10, Problem 36).",
       "At n = 1 the CLT has not kicked in" = "the histogram of the means is just the population, and the normal curve does not fit it. It is the starting point for watching the shape change."
     )
@@ -135,12 +136,15 @@ mod_tcl_server <- function(id, modo = shiny::reactive("light")) {
       list(pop = pop, valores = pop$gerar(20000L))
     })
 
+    n_d <- shiny::debounce(shiny::reactive(input$n), 250)
+    k_d <- shiny::debounce(shiny::reactive(input$k), 250)
+
     sorteio <- shiny::reactive({
       input$sortear
-      shiny::req(input$populacao, is.finite(input$n), is.finite(input$k))
+      shiny::req(input$populacao, is.finite(n_d()), is.finite(k_d()))
       pop <- populacoes_tcl[[input$populacao]]
-      n <- as.integer(input$n)
-      k <- as.integer(input$k)
+      n <- as.integer(n_d())
+      k <- as.integer(k_d())
       list(
         pop = pop,
         n = n,
