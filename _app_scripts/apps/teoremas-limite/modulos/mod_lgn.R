@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  mod_lgn.R (módulo: Lei dos Grandes Números)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-11-25
+# Atualizado: 2026-11-30
 #
 # Entrada:
 #   - nenhuma (carregado por _app_scripts/apps/teoremas-limite/app.R)
@@ -9,57 +9,15 @@
 #   - funções mod_lgn_ui() e mod_lgn_server()
 # =============================================================================
 
-experimentos_lgn <- list(
-  moeda = list(
-    rotulo = tr("Moeda honesta (proporção de caras)", "Fair coin (proportion of heads)"),
-    gerar  = \(n) stats::rbinom(n, size = 1, prob = 0.5),
-    media  = 0.5,
-    dp     = 0.5
-  ),
-  moeda_viciada = list(
-    rotulo = tr("Moeda viciada, p = 0,7 (proporção de caras)", "Biased coin, p = 0.7 (proportion of heads)"),
-    gerar  = \(n) stats::rbinom(n, size = 1, prob = 0.7),
-    media  = 0.7,
-    dp     = sqrt(0.7 * 0.3)
-  ),
-  dado = list(
-    rotulo = tr("Dado de seis faces (média das faces)", "Six-sided die (mean of the faces)"),
-    gerar  = \(n) sample(1:6, n, replace = TRUE),
-    media  = 3.5,
-    dp     = sqrt(35 / 12)
-  ),
-  exponencial = list(
-    rotulo = tr("Tempo de espera exponencial (média = 1)", "Exponential waiting time (mean = 1)"),
-    gerar  = \(n) stats::rexp(n, rate = 1),
-    media  = 1,
-    dp     = 1
-  )
-)
-
-# Pontos usados no gráfico (~600 por trajetória, para não pesar na renderização)
-pontos_grafico <- function(n_max, escala_log) {
-  pontos <- if (escala_log) exp(seq(0, log(n_max), length.out = 600)) else seq(1, n_max, length.out = 600)
-  unique(round(pontos))
-}
-
-simular_trajetoria <- function(id_trajetoria, experimento, n_max, pontos) {
-  media_acumulada <- cumsum(experimento$gerar(n_max)) / seq_len(n_max)
-  data.frame(
-    trajetoria = factor(id_trajetoria),
-    n          = pontos,
-    media      = media_acumulada[pontos]
-  )
-}
-
 texto_lgn <- function() {
   tr(
     shiny::withMathJax(
       shiny::p(
         "Quando um experimento é repetido sob as mesmas condições, de forma independente e com valor esperado finito",
         "\\(\\mu\\), a média acumulada \\(\\bar{X}_n = \\frac{1}{n}\\sum_{i=1}^{n} X_i\\) aproxima-se de \\(\\mu\\) à",
-        "medida que \\(n\\) cresce (Casella e Berger, Teo. 5.5.9 e 5.5.14; Morettin e Bussab, cap. 10). Essa é a",
-        "propriedade de consistência que garante que frequências relativas observadas numa amostra aleatória grande",
-        "recuperam probabilidades e médias da população."
+        "medida que \\(n\\) cresce (Casella e Berger, Teos. 5.5.2 e 5.5.9; Morettin e Bussab, cap. 10, seção 10.7;",
+        "Wooldridge, apêndice C.3). Essa é a propriedade de consistência que garante que frequências relativas e",
+        "médias observadas em uma amostra aleatória grande recuperam probabilidades e parâmetros da população."
       ),
       shiny::p(
         "A convergência, no entanto, ocorre por diluição e não por compensação: dez caras seguidas no início não",
@@ -71,17 +29,17 @@ texto_lgn <- function() {
       shiny::p(
         shiny::strong("Experimente:"),
         "observe as primeiras 10 ou 20 repetições com eixo logarítmico ativado: trajetórias curtas oscilam longe de",
-        "\\(\\mu\\) com frequência. Depois desative a escala logarítmica para ver quão devagar a faixa afunila",
-        "depois das primeiras centenas de sorteios."
+        "\\(\\mu\\) com frequência. Depois desative a escala logarítmica para ver as mesmas trajetórias na escala",
+        "linear e notar quão devagar a faixa afunila após as primeiras centenas de sorteios."
       )
     ),
     shiny::withMathJax(
       shiny::p(
         "When an experiment is repeated independently under identical conditions with finite expected value",
         "\\(\\mu\\), the running mean \\(\\bar{X}_n = \\frac{1}{n}\\sum_{i=1}^{n} X_i\\) settles toward \\(\\mu\\)",
-        "as \\(n\\) grows (Casella and Berger, Thms. 5.5.9 and 5.5.14; Morettin and Bussab, ch. 10). That",
-        "consistency property is why sample proportions and averages from large random samples recover population",
-        "probabilities and means."
+        "as \\(n\\) grows (Casella and Berger, Thms. 5.5.2 and 5.5.9; Morettin and Bussab, ch. 10, section 10.7;",
+        "Wooldridge, appendix C.3). That consistency property is why sample proportions and averages from large",
+        "random samples recover population probabilities and parameters."
       ),
       shiny::p(
         "Convergence works by dilution rather than compensation, however: ten heads in a row at the start do not",
@@ -92,7 +50,8 @@ texto_lgn <- function() {
       shiny::p(
         shiny::strong("Try it:"),
         "inspect the first 10 or 20 repetitions on the log axis: short paths stray far from \\(\\mu\\) routinely.",
-        "Then untick the logarithmic scale to see how slowly the band narrows past the first few hundred draws."
+        "Then untick the logarithmic scale to view the exact same paths on a linear axis and see how slowly the",
+        "band narrows past the first few hundred draws."
       )
     )
   )
@@ -102,25 +61,13 @@ cuidados_lgn <- function() {
   tr(
     c(
       "Falácia do apostador" = "a moeda não tem memória. A média converge porque novos sorteios diluem o desvio inicial, não porque resultados opostos passem a ser \"devidos\".",
-      "Amostra viciada não converge para μ" = "se o mecanismo de seleção exclui parte da população, x̄ₙ converge para a média do subgrupo amostrado, perpetuando o viés.",
+      "Amostra viciada não converge para μ" = "se o mecanismo de seleção exclui parte da população, X̄ₙ converge para a média do subgrupo amostrado, perpetuando o viés.",
       "Esperança finita é obrigatória" = "distribuições de cauda extrema como a Cauchy não têm valor esperado; a aba \"Para ir além\" mostra a média acumulada saltar sem nunca estabilizar."
     ),
     c(
       "Gambler's fallacy" = "a fair coin has no memory. The mean converges because fresh draws dilute early swings, not because opposite outcomes become \"due\".",
-      "Biased sampling misses μ" = "if selection excludes part of the population, x̄ₙ converges to the sampled subgroup's mean rather than μ, locking in the bias.",
+      "Biased sampling misses μ" = "if selection excludes part of the population, X̄ₙ converges to the sampled subgroup's mean rather than μ, locking in the bias.",
       "Finite expectation is required" = "heavy-tailed distributions such as the Cauchy lack a finite mean; the \"Going further\" tab shows the running average jumping forever."
-    )
-  )
-}
-
-cartao_cuidados_tl <- function(titulo, itens) {
-  bslib::card(
-    bslib::card_header(titulo),
-    bslib::card_body(
-      shiny::tags$ul(
-        class = "mb-0",
-        purrr::imap(itens, \(texto, nome) shiny::tags$li(shiny::strong(paste0(nome, ": ")), texto))
-      )
     )
   )
 }
@@ -165,7 +112,7 @@ mod_lgn_ui <- function(id) {
         bslib::card_header(rotulo_entenda()),
         bslib::card_body(texto_lgn())
       ),
-      cartao_cuidados_tl(tr("Cuidados", "Watch out"), cuidados_lgn())
+      cartao_cuidados(tr("Cuidados", "Watch out"), cuidados_lgn())
     )
   )
 }
@@ -173,47 +120,51 @@ mod_lgn_ui <- function(id) {
 mod_lgn_server <- function(id, modo = shiny::reactive("light")) {
   shiny::moduleServer(id, function(input, output, session) {
 
-    simulacao <- shiny::reactive({
+    sorteios <- shiny::reactive({
       input$sortear
+      shiny::req(input$experimento, is.finite(input$n_max), is.finite(input$trajetorias))
       experimento <- experimentos_lgn[[input$experimento]]
-      pontos <- pontos_grafico(input$n_max, input$escala_log)
-
-      trajetorias <- seq_len(input$trajetorias) |>
-        purrr::map(\(j) simular_trajetoria(j, experimento, input$n_max, pontos)) |>
-        purrr::list_rbind()
-
-      list(experimento = experimento, pontos = pontos, trajetorias = trajetorias, n_max = input$n_max)
+      n_max <- as.integer(input$n_max)
+      n_traj <- as.integer(input$trajetorias)
+      list(
+        experimento = experimento,
+        n_max = n_max,
+        medias_lista = gerar_medias_acumuladas(experimento, n_max, n_traj)
+      )
     })
 
     medias_finais <- shiny::reactive({
-      s <- simulacao()
-      s$trajetorias$media[s$trajetorias$n == max(s$pontos)]
+      s <- sorteios()
+      purrr::map_dbl(s$medias_lista, \(m) m[s$n_max])
     })
 
-    output$mu <- shiny::renderText(fmt_num(simulacao()$experimento$media, 3))
+    output$mu <- shiny::renderText(fmt_num(sorteios()$experimento$media, 3))
 
     output$finais <- shiny::renderText({
       f <- medias_finais()
-      if (length(f) == 1) return(fmt_num(f, 3))
+      if (length(f) == 1L) return(fmt_num(f, 3))
       sprintf(tr("%s a %s", "%s to %s"), fmt_num(min(f), 3), fmt_num(max(f), 3))
     })
 
     output$finais_desc <- shiny::renderText({
-      desvio <- max(abs(medias_finais() - simulacao()$experimento$media))
+      s <- sorteios()
+      desvio <- max(abs(medias_finais() - s$experimento$media))
       sprintf(
         tr("Maior distância de μ após %s repetições: %s", "Largest distance from μ after %s repetitions: %s"),
-        fmt_num(simulacao()$n_max, 0), fmt_num(desvio, 3)
+        fmt_num(s$n_max, 0), fmt_num(desvio, 3)
       )
     })
 
     output$grafico <- shiny::renderPlot({
-      s <- simulacao()
+      s <- sorteios()
+      pontos <- pontos_grafico(s$n_max, isTRUE(input$escala_log))
+      trajetorias <- extrair_trajetorias(s$medias_lista, pontos)
       mu <- s$experimento$media
       pal <- paleta_modo(modo())
       faixa <- data.frame(
-        n   = s$pontos,
-        inf = mu - 1.96 * s$experimento$dp / sqrt(s$pontos),
-        sup = mu + 1.96 * s$experimento$dp / sqrt(s$pontos)
+        n   = pontos,
+        inf = mu - 1.96 * s$experimento$dp / sqrt(pontos),
+        sup = mu + 1.96 * s$experimento$dp / sqrt(pontos)
       )
       rotulos <- rotulos_eixo()
 
@@ -227,7 +178,7 @@ mod_lgn_server <- function(id, modo = shiny::reactive("light")) {
       grafico <- grafico +
         ggplot2::geom_hline(yintercept = mu, linetype = "dashed", linewidth = 0.9, colour = pal$linha) +
         ggplot2::geom_line(
-          data = s$trajetorias,
+          data = trajetorias,
           ggplot2::aes(x = n, y = media, group = trajetoria, colour = trajetoria),
           linewidth = 0.7, alpha = 0.85
         ) +

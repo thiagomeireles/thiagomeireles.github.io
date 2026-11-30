@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  app.R (tema Teoremas limite: LGN, TCL e modos de convergência)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-11-25
+# Atualizado: 2026-11-30
 #
 # Entrada:
 #   - _app_scripts/apps/comum/utilitarios.R
@@ -16,15 +16,15 @@
 options(scipen = 999)
 
 pasta_comum <- if (dir.exists("comum")) "comum" else file.path("..", "comum")
-c(
-  list.files(pasta_comum, pattern = "\\.R$", full.names = TRUE),
-  sort(list.files("modulos", pattern = "\\.R$", full.names = TRUE))
-) |>
+modulos <- sort(list.files("modulos", pattern = "\\.R$", full.names = TRUE))
+modulos <- c(modulos[basename(modulos) == "dados.R"], modulos[basename(modulos) != "dados.R"])
+
+c(list.files(pasta_comum, pattern = "\\.R$", full.names = TRUE), modulos) |>
   purrr::walk(source)
 
 ui <- pagina_tema(
   titulo = tr("Teoremas limite", "Limit theorems"),
-  versao = tr("0.3 (novembro de 2026)", "0.3 (November 2026)"),
+  versao = tr("0.4 (novembro de 2026)", "0.4 (November 2026)"),
   descricao = tr(
     paste(
       "Demonstrações interativas dos dois resultados assintóticos que sustentam a inferência estatística: a Lei dos",
@@ -32,17 +32,17 @@ ui <- pagina_tema(
       "flutuação em torno de μ). A aba de aprofundamento distingue convergência quase certa, em probabilidade e em",
       "distribuição e mostra o que acontece quando a esperança ou a variância não existem, como na distribuição de",
       "Cauchy e na t com 2 graus de liberdade. O conteúdo segue Morettin e Bussab (Estatística Básica, cap. 10),",
-      "com Casella e Berger (Statistical Inference, seção 5.5) e Wooldridge (Introductory Econometrics, apêndice C)",
-      "nas definições formais."
+      "com Casella e Berger (Statistical Inference, seção 5.5) e Wooldridge (Introductory Econometrics, cap. 5 e",
+      "apêndice C) nas definições formais."
     ),
     paste(
       "Interactive demos of the two asymptotic results behind statistical inference: the Law of Large Numbers",
       "(where the sample mean converges) and the Central Limit Theorem (the normal shape of its fluctuation around",
-      "μ). The advanced tab distinguishes almost sure convergence, convergence in probability and convergence in",
+      "μ). The advanced tab distinguishes almost sure convergence, convergence in probability, and convergence in",
       "distribution, and shows what breaks down when the mean or variance fails to exist, as under the Cauchy and",
-      "t(2) distributions. The content follows Morettin and Bussab (Estatística Básica, ch. 10), with Casella and",
-      "Berger (Statistical Inference, section 5.5) and Wooldridge (Introductory Econometrics, appendix C) for the",
-      "formal theory."
+      "t(2) distributions. Content follows Morettin and Bussab (Estatística Básica, ch. 10), with Casella and",
+      "Berger (Statistical Inference, section 5.5) and Wooldridge (Introductory Econometrics, ch. 5 and appendix C)",
+      "for the formal theory."
     )
   ),
   referencias = list(

@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  mod_tcl.R (módulo: Teorema Central do Limite)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-11-25
+# Atualizado: 2026-11-30
 #
 # Entrada:
 #   - nenhuma (carregado por _app_scripts/apps/teoremas-limite/app.R)
@@ -9,50 +9,17 @@
 #   - funções mod_tcl_ui() e mod_tcl_server()
 # =============================================================================
 
-# Populações com média e desvio padrão teóricos conhecidos
-populacoes_tcl <- list(
-  uniforme = list(
-    rotulo = tr("Uniforme (0, 1)", "Uniform (0, 1)"),
-    gerar  = \(n) stats::runif(n),
-    media  = 0.5,
-    dp     = sqrt(1 / 12)
-  ),
-  exponencial = list(
-    rotulo = tr("Exponencial (média = 1), assimétrica", "Exponential (mean = 1), skewed"),
-    gerar  = \(n) stats::rexp(n, rate = 1),
-    media  = 1,
-    dp     = 1
-  ),
-  bimodal = list(
-    rotulo = tr("Bimodal (mistura de duas normais)", "Bimodal (mixture of two normals)"),
-    gerar  = \(n) stats::rnorm(n, mean = sample(c(-2, 2), n, replace = TRUE), sd = 0.7),
-    media  = 0,
-    dp     = sqrt(0.7^2 + 4)
-  ),
-  lognormal = list(
-    rotulo = tr("Log-normal, muito assimétrica", "Log-normal, highly skewed"),
-    gerar  = \(n) stats::rlnorm(n, meanlog = 0, sdlog = 0.75),
-    media  = exp(0.75^2 / 2),
-    dp     = sqrt((exp(0.75^2) - 1) * exp(0.75^2))
-  )
-)
-
-# k amostras de tamanho n de uma vez: cada linha da matriz é uma amostra
-medias_amostrais <- function(pop, n, k) {
-  matrix(pop$gerar(n * k), nrow = k) |> rowMeans()
-}
-
 texto_tcl <- function() {
   tr(
     shiny::withMathJax(
       shiny::p(
         "Enquanto a Lei dos Grandes Números garante que \\(\\bar{X}_n\\) se aproxima de \\(\\mu\\), o Teorema Central",
-        "do Limite (Morettin e Bussab, seção 10.8; Casella e Berger, Teo. 5.5.15) descreve a distribuição das",
-        "flutuações antes de esse limite chegar: para observações independentes e identicamente distribuídas com",
+        "do Limite (Morettin e Bussab, seção 10.8, Teorema 10.2; Casella e Berger, Teo. 5.5.15) descreve a distribuição",
+        "das flutuações antes de esse limite chegar: para observações independentes e identicamente distribuídas com",
         "variância finita \\(0 < \\sigma^2 < \\infty\\), a média padronizada",
         "\\(Z_n = \\frac{\\bar{X}_n - \\mu}{\\sigma / \\sqrt{n}}\\) converge em distribuição para \\(N(0, 1)\\).",
         "Em termos práticos, \\(\\bar{X}_n\\) comporta-se aproximadamente como \\(N(\\mu, \\sigma^2/n)\\), em que",
-        "\\(\\sigma/\\sqrt{n}\\) é o erro padrão da média."
+        "\\(\\sigma/\\sqrt{n}\\) é o erro padrão da média (Wooldridge, cap. 5, eq. 5.10)."
       ),
       shiny::p(
         "O alcance do resultado vem do fato de a população não precisar ser normal: ela pode ser uniforme, bimodal",
@@ -71,15 +38,15 @@ texto_tcl <- function() {
     shiny::withMathJax(
       shiny::p(
         "Whereas the Law of Large Numbers says \\(\\bar{X}_n\\) settles at \\(\\mu\\), the Central Limit Theorem",
-        "(Morettin and Bussab, section 10.8; Casella and Berger, Thm. 5.5.15) describes the shape of its fluctuations",
-        "along the way: for i.i.d. observations with finite variance \\(0 < \\sigma^2 < \\infty\\), the standardized",
-        "mean \\(Z_n = \\frac{\\bar{X}_n - \\mu}{\\sigma / \\sqrt{n}}\\) converges in distribution to \\(N(0, 1)\\).",
-        "Equivalently, \\(\\bar{X}_n\\) is approximately \\(N(\\mu, \\sigma^2/n)\\), where \\(\\sigma/\\sqrt{n}\\) is",
-        "the standard error of the mean."
+        "(Morettin and Bussab, section 10.8, Theorem 10.2; Casella and Berger, Thm. 5.5.15) describes the shape of its",
+        "fluctuations along the way: for i.i.d. observations with finite variance \\(0 < \\sigma^2 < \\infty\\), the",
+        "standardized mean \\(Z_n = \\frac{\\bar{X}_n - \\mu}{\\sigma / \\sqrt{n}}\\) converges in distribution to",
+        "\\(N(0, 1)\\). Equivalently, \\(\\bar{X}_n\\) is approximately \\(N(\\mu, \\sigma^2/n)\\), where",
+        "\\(\\sigma/\\sqrt{n}\\) is the standard error of the mean (Wooldridge, ch. 5, eq. 5.10)."
       ),
       shiny::p(
         "What makes the theorem remarkable is that the parent population need not be normal: whether it is uniform,",
-        "bimodal or right-skewed, the sampling distribution of the mean becomes bell-shaped as \\(n\\) increases.",
+        "bimodal, or right-skewed, the sampling distribution of the mean becomes bell-shaped as \\(n\\) increases.",
         "How fast the normal approximation kicks in depends on skewness and tail weight — a symmetric uniform already",
         "looks normal at \\(n = 5\\), whereas a skewed log-normal still shows a right tail at moderate sample sizes."
       ),
@@ -95,14 +62,14 @@ texto_tcl <- function() {
 cuidados_tcl <- function() {
   tr(
     c(
-      "A amostra individual não vira normal" = "aumentar n aproxima da normal a distribuição da média x̄ entre amostras, não o histograma dos dados brutos de uma única amostra (que converge para a própria população).",
-      "Regra de bolso n ≥ 30" = "não é universal: em distribuições simétricas n = 10 já funciona bem, mas em rendas ou gastos muito concentrados n = 30 ainda pode manter assimetria relevante na média.",
-      "Amostragem sem reposição" = "numa população finita de tamanho N, quando a fração amostrada n/N passa de ~5%, o erro padrão ganha o fator de correção √((N − n)/(N − 1)) (Morettin e Bussab, seção 10.7)."
+      "A amostra individual não vira normal" = "aumentar n aproxima da normal a distribuição da média X̄ₙ entre amostras, não o histograma dos dados brutos de uma única amostra (que converge para a própria população).",
+      "Regra prática n ≥ 30" = "não é universal: em distribuições simétricas n = 10 já funciona bem, mas em rendas ou gastos muito concentrados n = 30 ainda pode manter assimetria relevante na média.",
+      "Amostragem sem reposição" = "numa população finita de tamanho N, quando a fração amostrada n/N passa de ~5%, o erro padrão ganha o fator de correção √((N − n)/(N − 1)) (Morettin e Bussab, cap. 10, Problema 36)."
     ),
     c(
-      "Individual data do not turn normal" = "increasing n makes the distribution of the sample mean x̄ across samples look normal, not the histogram of a single sample (which mirrors the parent population).",
-      "The n ≥ 30 rule of thumb" = "is not universal: for symmetric populations n = 10 is already close, whereas heavily skewed income data can retain noticeable skew in x̄ past n = 30.",
-      "Sampling without replacement" = "from a finite population of size N, once n/N exceeds ~5%, the standard error shrinks by the finite-population factor √((N − n)/(N − 1)) (Morettin and Bussab, section 10.7)."
+      "Individual data do not turn normal" = "increasing n makes the distribution of the sample mean X̄ₙ across samples look normal, not the histogram of a single sample (which mirrors the parent population).",
+      "The n ≥ 30 rule of thumb" = "is not universal: for symmetric populations n = 10 is already close, whereas heavily skewed income data can retain noticeable skew in X̄ₙ past n = 30.",
+      "Sampling without replacement" = "from a finite population of size N, once n/N exceeds ~5%, the standard error shrinks by the finite-population factor √((N − n)/(N − 1)) (Morettin and Bussab, ch. 10, Problem 36)."
     )
   )
 }
@@ -147,7 +114,7 @@ mod_tcl_ui <- function(id) {
         bslib::card_header(rotulo_entenda()),
         bslib::card_body(texto_tcl())
       ),
-      cartao_cuidados_tl(tr("Cuidados", "Watch out"), cuidados_tcl())
+      cartao_cuidados(tr("Cuidados", "Watch out"), cuidados_tcl())
     )
   )
 }
@@ -155,43 +122,52 @@ mod_tcl_ui <- function(id) {
 mod_tcl_server <- function(id, modo = shiny::reactive("light")) {
   shiny::moduleServer(id, function(input, output, session) {
 
+    pop_amostra <- shiny::reactive({
+      input$sortear
+      shiny::req(input$populacao)
+      pop <- populacoes_tcl[[input$populacao]]
+      list(pop = pop, valores = pop$gerar(20000L))
+    })
+
     sorteio <- shiny::reactive({
       input$sortear
+      shiny::req(input$populacao, is.finite(input$n), is.finite(input$k))
       pop <- populacoes_tcl[[input$populacao]]
+      n <- as.integer(input$n)
+      k <- as.integer(input$k)
       list(
-        pop     = pop,
-        n       = input$n,
-        k       = input$k,
-        medias  = medias_amostrais(pop, input$n, input$k),
-        valores = pop$gerar(20000)
+        pop = pop,
+        n = n,
+        k = k,
+        medias = medias_amostrais(pop, n, k)
       )
     })
 
-    output$media      <- shiny::renderText(fmt_num(mean(sorteio()$medias), 3))
+    output$media <- shiny::renderText(fmt_num(mean(sorteio()$medias), 3))
     output$media_desc <- shiny::renderText({
       sprintf(tr("Média da população (μ): %s", "Population mean (μ): %s"), fmt_num(sorteio()$pop$media, 3))
     })
 
-    output$ep      <- shiny::renderText(fmt_num(stats::sd(sorteio()$medias), 3))
+    output$ep <- shiny::renderText(fmt_num(stats::sd(sorteio()$medias), 3))
     output$ep_desc <- shiny::renderText({
       s <- sorteio()
       sprintf(tr("Previsto pelo TCL (σ/√n): %s", "Predicted by the CLT (σ/√n): %s"), fmt_num(s$pop$dp / sqrt(s$n), 3))
     })
 
     output$grafico_pop <- shiny::renderPlot({
-      s <- sorteio()
+      pa <- pop_amostra()
       pal <- paleta_modo(modo())
-      limites <- stats::quantile(s$valores, c(0.001, 0.995))
+      limites <- stats::quantile(pa$valores, c(0.001, 0.995))
 
-      ggplot2::ggplot(data.frame(x = s$valores), ggplot2::aes(x = x)) +
+      ggplot2::ggplot(data.frame(x = pa$valores), ggplot2::aes(x = x)) +
         ggplot2::geom_histogram(ggplot2::aes(y = ggplot2::after_stat(density)), bins = 60, fill = cores_app$neutro, colour = pal$fundo) +
-        ggplot2::geom_vline(xintercept = s$pop$media, linetype = "dashed", colour = pal$linha) +
+        ggplot2::geom_vline(xintercept = pa$pop$media, linetype = "dashed", colour = pal$linha) +
         ggplot2::coord_cartesian(xlim = limites) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title    = tr("População", "Population"),
-          subtitle = sprintf("μ = %s | σ = %s", fmt_num(s$pop$media, 2), fmt_num(s$pop$dp, 2)),
+          subtitle = sprintf("μ = %s | σ = %s", fmt_num(pa$pop$media, 2), fmt_num(pa$pop$dp, 2)),
           x = tr("Valor", "Value"), y = tr("Densidade", "Density"),
           caption  = tr("Tracejado: média da população", "Dashed: population mean")
         ) +
