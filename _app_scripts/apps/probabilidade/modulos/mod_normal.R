@@ -25,7 +25,7 @@ texto_normal <- function() {
         "A \\(t\\) de Student (Morettin e Bussab, seção 7.7.3) entra na inferência quando \\(\\sigma\\) é",
         "desconhecido e precisa ser estimado pelo desvio padrão amostral \\(S\\). Numa população normal,",
         "\\(T = (\\bar{X} - \\mu)/(S/\\sqrt{n})\\) segue uma \\(t\\) com \\(\\nu = n - 1\\) graus de liberdade",
-        "(Morettin e Bussab, seção 12.10; Agresti e Finlay, seção 5.3). Estimar \\(\\sigma\\) acrescenta incerteza,",
+        "(Morettin e Bussab, seção 12.10; Agresti e Finlay, seções 5.3 e 6.2). Estimar \\(\\sigma\\) acrescenta incerteza,",
         "que é grande em amostras pequenas; por isso a \\(t\\) põe mais massa nas caudas do que a \\(Z\\) e pede",
         "valores críticos maiores para o mesmo nível de confiança. Com \\(\\nu\\) grande, \\(S\\) fica perto de",
         "\\(\\sigma\\) e a \\(t\\) se aproxima da normal padrão."
@@ -50,11 +50,11 @@ texto_normal <- function() {
       ),
       shiny::p(
         "Student's \\(t\\) (Morettin and Bussab, section 7.7.3) comes into inference when \\(\\sigma\\) is unknown and",
-        "has to be estimated by the sample standard deviation \\(s\\). In a normal population,",
-        "\\(t = (\\bar{y} - \\mu)/(s/\\sqrt{n})\\) follows a \\(t\\) distribution with \\(\\nu = n - 1\\) degrees of",
-        "freedom (Agresti and Finlay, section 5.3; Morettin and Bussab, section 12.10). Estimating \\(\\sigma\\) adds",
+        "has to be estimated by the sample standard deviation \\(S\\). In a normal population,",
+        "\\(T = (\\bar{X} - \\mu)/(S/\\sqrt{n})\\) follows a \\(t\\) distribution with \\(\\nu = n - 1\\) degrees of",
+        "freedom, or df (Morettin and Bussab, section 12.10; Agresti and Finlay, sections 5.3 and 6.2). Estimating \\(\\sigma\\) adds",
         "uncertainty, which is large in small samples, so \\(t\\) puts more mass in its tails than \\(Z\\) and calls",
-        "for larger critical values at the same confidence level. As \\(\\nu\\) grows, \\(s\\) settles near",
+        "for larger critical values at the same confidence level. As \\(\\nu\\) grows, \\(S\\) settles near",
         "\\(\\sigma\\) and \\(t\\) approaches the standard normal."
       ),
       shiny::p(
@@ -80,7 +80,7 @@ cuidados_normal <- function() {
       ),
       "Momentos da t com poucos graus de liberdade" = paste(
         "com gl = 1 a t coincide com a Cauchy padrão e não tem média nem variância; com gl = 2 a média",
-        "é 0, mas a variância é infinita; para gl ≥ 3, Var(T) = gl / (gl − 2) (Casella e Berger, eq. 5.3.7)."
+        "é 0, mas a variância é infinita; para gl > 2, Var(T) = gl / (gl − 2) (Casella e Berger, eq. 5.3.7)."
       ),
       "Densidade não é probabilidade" = "f(x) é altura (densidade por unidade de x) e pode passar de 1 quando σ é pequeno; só a área ∫ f(x) dx fica entre 0 e 1."
     ),
@@ -93,7 +93,7 @@ cuidados_normal <- function() {
       ),
       "Moments of t for small df" = paste(
         "at df = 1 Student's t is the standard Cauchy and has neither mean nor variance; at df = 2 the mean is 0",
-        "but the variance is infinite; for df ≥ 3, Var(T) = df / (df − 2) (Casella and Berger, eq. 5.3.7)."
+        "but the variance is infinite; for df > 2, Var(T) = df / (df − 2) (Casella and Berger, eq. 5.3.7)."
       ),
       "Density is not probability" = "f(x) is height per unit of x and can exceed 1 when σ is small; only the area ∫ f(x) dx lies between 0 and 1."
     )

@@ -16,13 +16,15 @@ texto_origem_t <- function() {
       shiny::p(
         "Por que trocar \\(\\sigma\\) por \\(S\\) leva da normal à \\(t\\) de Student, e não a outra curva",
         "qualquer? Numa amostra \\(X_1, \\dots, X_n\\) independente de uma população \\(N(\\mu, \\sigma^2)\\), o",
-        "Teorema 5.3.1 de Casella e Berger dá três resultados exatos: (1) \\(\\bar{X} \\sim N(\\mu, \\sigma^2/n)\\),",
-        "e a média padronizada \\(Z = \\frac{\\bar{X} - \\mu}{\\sigma/\\sqrt{n}}\\) segue \\(N(0, 1)\\); (2) a soma de",
-        "quadrados reescalada \\(U = \\frac{(n - 1)S^2}{\\sigma^2}\\) segue uma qui-quadrado com \\(\\nu = n - 1\\)",
-        "graus de liberdade; e (3) \\(\\bar{X}\\) e \\(S^2\\) são independentes. Morettin e Bussab enunciam os mesmos",
-        "resultados, sem demonstração, no Teorema 12.1 e no Corolário 12.1 (seção 12.9). A independência é a parte",
-        "delicada: numa população não degenerada com variância finita, a normal é a única distribuição em que ela",
-        "vale (Lukacs, 1942)."
+        "Teorema 5.3.1 de Casella e Berger reúne três resultados exatos: (1) \\(\\bar{X}\\) e \\(S^2\\) são",
+        "independentes; (2) \\(\\bar{X} \\sim N(\\mu, \\sigma^2/n)\\), de modo que a média padronizada",
+        "\\(Z = \\frac{\\bar{X} - \\mu}{\\sigma/\\sqrt{n}}\\) segue \\(N(0, 1)\\); e (3) a soma de quadrados reescalada",
+        "\\(U = \\frac{(n - 1)S^2}{\\sigma^2}\\) segue uma qui-quadrado com \\(\\nu = n - 1\\) graus de liberdade.",
+        "Morettin e Bussab enunciam os mesmos resultados, sem demonstração, no Teorema 12.1, escrito para a amostra",
+        "padronizada, e no Corolário 12.1 (seção 12.9). A independência é a parte delicada, uma vez que só vale na",
+        "normal. Lukacs (1942) mostrou que, numa população não degenerada com variância finita, \\(\\bar{X}\\) e",
+        "\\(S^2\\) são independentes se e somente se a população é normal, e trabalhos posteriores retiraram a",
+        "exigência de variância finita."
       ),
       shiny::p(
         "Dividindo o numerador e o denominador da estatística \\(t\\) por \\(\\sigma\\), o parâmetro desconhecido",
@@ -35,15 +37,17 @@ texto_origem_t <- function() {
         "um intervalo de 95% que cobre menos do que promete em amostras pequenas."
       ),
       shiny::p(
-        "A mesma construção explica outras propriedades da \\(t_\\nu\\) (Casella e Berger, seção 5.3.2): a",
+        "A mesma construção explica outras propriedades da \\(t_\\nu\\) (Casella e Berger, seção 5.3.2). A",
         "densidade cai como potência, \\((1 + t^2/\\nu)^{-(\\nu+1)/2}\\), e não de forma exponencial como",
-        "\\(e^{-z^2/2}\\). Por isso \\(E(|T|^r) < \\infty\\) só para \\(r < \\nu\\), e a função geradora de momentos",
-        "não existe para nenhum \\(\\nu\\) finito. E se a população não for normal, como a exponencial? Aí",
-        "\\(\\bar{X}\\) e \\(S^2\\) passam a ter correlação positiva (amostras com valores na cauda direita têm",
-        "média alta e desvio padrão alto ao mesmo tempo), e essa correlação não some com \\(n\\): na exponencial,",
-        "fica perto de 0,71. Em amostras pequenas, isso deixa \\(T\\) assimétrica. Com \\(n\\) grande, o que some é",
-        "o efeito: \\(S/\\sigma\\) se concentra em 1, e o Teorema Central do Limite com o Teorema de Slutsky",
-        "recupera a aproximação normal (Casella e Berger, Teoremas 5.5.15 e 5.5.17 e Exemplo 5.5.18)."
+        "\\(e^{-z^2/2}\\); por isso \\(E(|T|^r) < \\infty\\) só para \\(r < \\nu\\), e a função geradora de momentos",
+        "não existe para nenhum \\(\\nu\\) finito. O livro enuncia a versão para momentos inteiros, em que a",
+        "\\(t_\\nu\\) tem só \\(\\nu - 1\\) momentos. E se a população não for normal, como a exponencial? Nesse caso,",
+        "\\(\\bar{X}\\) e \\(S^2\\) passam a ter correlação positiva, já que amostras com valores na cauda direita têm",
+        "média alta e desvio padrão alto ao mesmo tempo, e essa correlação não some com \\(n\\) (na exponencial, fica",
+        "perto de 0,71). Em amostras pequenas, ela deixa \\(T\\) assimétrica. Com \\(n\\) grande, no entanto, o que",
+        "some é o efeito da correlação, e não ela própria: \\(S/\\sigma\\) se concentra em 1, e o Teorema Central do",
+        "Limite, junto com o Teorema de Slutsky, recupera a aproximação normal (Casella e Berger, Teoremas 5.5.15 e",
+        "5.5.17 e Exemplo 5.5.18)."
       ),
       shiny::p(
         shiny::strong("Experimente:"),
@@ -58,13 +62,15 @@ texto_origem_t <- function() {
       shiny::p(
         "Why does replacing \\(\\sigma\\) with \\(S\\) turn the normal into Student's \\(t\\) rather than some other",
         "curve? For an i.i.d. sample \\(X_1, \\dots, X_n\\) from \\(N(\\mu, \\sigma^2)\\), Casella and Berger's",
-        "Theorem 5.3.1 gives three exact results: (1) \\(\\bar{X} \\sim N(\\mu, \\sigma^2/n)\\), so the standardized",
-        "mean \\(Z = \\frac{\\bar{X} - \\mu}{\\sigma/\\sqrt{n}}\\) follows \\(N(0, 1)\\); (2) the rescaled sum of",
-        "squares \\(U = \\frac{(n - 1)S^2}{\\sigma^2}\\) follows a chi-squared distribution with \\(\\nu = n - 1\\)",
-        "degrees of freedom; and (3) \\(\\bar{X}\\) and \\(S^2\\) are independent. Morettin and Bussab state the same",
-        "results, without proof, in Theorem 12.1 and Corollary 12.1 (section 12.9). Independence is the delicate",
-        "part: for a non-degenerate population with finite variance, the normal is the only distribution for which",
-        "it holds (Lukacs, 1942)."
+        "Theorem 5.3.1 brings together three exact results: (1) \\(\\bar{X}\\) and \\(S^2\\) are independent;",
+        "(2) \\(\\bar{X} \\sim N(\\mu, \\sigma^2/n)\\), so the standardized mean",
+        "\\(Z = \\frac{\\bar{X} - \\mu}{\\sigma/\\sqrt{n}}\\) follows \\(N(0, 1)\\); and (3) the rescaled sum of squares",
+        "\\(U = \\frac{(n - 1)S^2}{\\sigma^2}\\) follows a chi-squared distribution with \\(\\nu = n - 1\\) degrees of",
+        "freedom. Morettin and Bussab state the same results, without proof, in Theorem 12.1, written for the",
+        "standardized sample, and in Corollary 12.1 (section 12.9). Independence is the delicate part, since it",
+        "holds only under the normal. Lukacs (1942) showed that, for a non-degenerate population with finite",
+        "variance, \\(\\bar{X}\\) and \\(S^2\\) are independent if and only if the population is normal, and later",
+        "work removed the finite-variance condition."
       ),
       shiny::p(
         "Dividing numerator and denominator of the \\(t\\)-statistic by \\(\\sigma\\) cancels the unknown parameter",
@@ -77,15 +83,17 @@ texto_origem_t <- function() {
         "less than it promises in small samples."
       ),
       shiny::p(
-        "The same construction explains other traits of \\(t_\\nu\\) (Casella and Berger, section 5.3.2): its",
+        "The same construction explains other traits of \\(t_\\nu\\) (Casella and Berger, section 5.3.2). Its",
         "density decays as a power, \\((1 + t^2/\\nu)^{-(\\nu+1)/2}\\), rather than exponentially like",
-        "\\(e^{-z^2/2}\\). So \\(E(|T|^r) < \\infty\\) only for \\(r < \\nu\\), and the moment generating function",
-        "does not exist for any finite \\(\\nu\\). What if the population is not normal, such as an exponential?",
-        "Then \\(\\bar{X}\\) and \\(S^2\\) become positively correlated (samples with draws in the right tail have a",
-        "high mean and a high spread at once), and that correlation does not vanish as \\(n\\) grows: for the",
-        "exponential it stays near 0.71. In small samples this makes \\(T\\) skewed. For large \\(n\\), what vanishes",
-        "is the effect: \\(S/\\sigma\\) concentrates at 1, and the Central Limit Theorem together with Slutsky's",
-        "theorem restores the normal approximation (Casella and Berger, Theorems 5.5.15 and 5.5.17 and Example 5.5.18)."
+        "\\(e^{-z^2/2}\\); that is why \\(E(|T|^r) < \\infty\\) only for \\(r < \\nu\\), and the moment generating",
+        "function does not exist for any finite \\(\\nu\\). The book states the integer-moment version, in which",
+        "\\(t_\\nu\\) has only \\(\\nu - 1\\) moments. What if the population is not normal, such as an exponential?",
+        "In that case \\(\\bar{X}\\) and \\(S^2\\) become positively correlated, since samples with draws in the right",
+        "tail have a high mean and a high spread at once, and that correlation does not vanish as \\(n\\) grows (for",
+        "the exponential it stays near 0.71). In small samples it makes \\(T\\) skewed. For large \\(n\\), however,",
+        "what vanishes is the effect of the correlation, not the correlation itself: \\(S/\\sigma\\) concentrates at",
+        "1, and the Central Limit Theorem, together with Slutsky's theorem, restores the normal approximation",
+        "(Casella and Berger, Theorems 5.5.15 and 5.5.17 and Example 5.5.18)."
       ),
       shiny::p(
         shiny::strong("Try it:"),
