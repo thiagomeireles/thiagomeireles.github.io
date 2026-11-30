@@ -25,7 +25,7 @@ c(list.files(pasta_comum, pattern = "\\.R$", full.names = TRUE), modulos) |>
 
 ui <- pagina_tema(
   titulo = tr("Amostragem", "Sampling"),
-  versao = tr("0.2 (novembro de 2026)", "0.2 (November 2026)"),
+  versao = tr("0.3 (novembro de 2026)", "0.3 (November 2026)"),
   descricao = tr(
     paste(
       "Como selecionar uma amostra probabilística e dimensionar o tamanho n: comparação entre amostragem",
@@ -35,8 +35,9 @@ ui <- pagina_tema(
       "contrasta mecanismos de não resposta ignoráveis dado X (corrigidos por pós-estratificação) e",
       "mecanismos não ignoráveis dependentes do próprio Y. O conteúdo segue Morettin e Bussab (Estatística",
       "Básica, cap. 10) e Agresti e Finlay (Statistical Methods for the Social Sciences, caps. 2 e 5), com",
-      "Casella e Berger (Statistical Inference, cap. 5) e Gelman et al. (Bayesian Data Analysis, cap. 8)",
-      "no aprofundamento."
+      "Bolfarine e Bussab (Elementos de Amostragem, caps. 3, 4 e 7) e Lohr (Sampling, caps. 7 e 8) nos",
+      "desenhos amostrais e Casella e Berger (Statistical Inference, cap. 5) e Gelman et al. (Bayesian Data",
+      "Analysis, caps. 8 e 18) no aprofundamento."
     ),
     paste(
       "How to select a probability sample and determine sample size n: comparing simple random sampling",
@@ -46,14 +47,18 @@ ui <- pagina_tema(
       "nonresponse mechanisms that are ignorable given X (corrected via post-stratification) against",
       "nonignorable mechanisms that depend on Y itself. Content follows Morettin and Bussab (Estatística",
       "Básica, ch. 10) and Agresti and Finlay (Statistical Methods for the Social Sciences, chs. 2 and 5),",
-      "with Casella and Berger (Statistical Inference, ch. 5) and Gelman et al. (Bayesian Data Analysis,",
-      "ch. 8) in the advanced tab."
+      "with Bolfarine and Bussab (Elementos de Amostragem, chs. 3, 4, and 7) and Lohr (Sampling, chs. 7",
+      "and 8) on sampling designs, and Casella and Berger (Statistical Inference, ch. 5) and Gelman et al.",
+      "(Bayesian Data Analysis, chs. 8 and 18) in the Going further menu."
     )
   ),
   referencias = list(
     referencia_livro("Agresti, A., & Finlay, B.", 2009, "Statistical methods for the social sciences", "Pearson Prentice Hall", edicao = 4),
+    referencia_livro("Bolfarine, H., & Bussab, W. O.", 2004, "Elementos de amostragem", "Edgard Blücher"),
     referencia_livro("Casella, G., & Berger, R. L.", 2002, "Statistical inference", "Duxbury", edicao = 2),
     referencia_livro("Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A., & Rubin, D. B.", 2013, "Bayesian data analysis", "Chapman & Hall/CRC", edicao = 3),
+    referencia_artigo("Hansen, M. H., & Hurwitz, W. N.", 1946, "The problem of non-response in sample surveys", "Journal of the American Statistical Association", 41, "517–529", numero = 236, doi = "10.1080/01621459.1946.10501894"),
+    referencia_livro("Lohr, S. L.", 1999, "Sampling: Design and analysis", "Duxbury Press"),
     referencia_livro("Morettin, P. A., & Bussab, W. O.", 2010, "Estatística básica", "Saraiva", edicao = 6)
   ),
   bslib::nav_panel(

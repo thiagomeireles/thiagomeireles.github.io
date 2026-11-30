@@ -8,7 +8,7 @@
 #     tamanho amostral inicial n, intensidade da perda e botão de simulação
 # Saída:
 #   - Comparação de AAS completa, média bruta dos respondentes e estimador
-#     pós-estratificado por X (Gelman et al., Cap. 8)
+#     pós-estratificado por X (Gelman et al., seções 8.2–8.3 e 18.1)
 # =============================================================================
 
 mod_alem_amostragem_ui <- function(id) {
@@ -69,8 +69,8 @@ mod_alem_amostragem_ui <- function(id) {
       ),
       bslib::card(
         bslib::card_header(tr(
-          "Viés, erro quadrático médio e taxa de resposta",
-          "Bias, root mean squared error, and response rate"
+          "Viés e raiz do erro quadrático médio (REQM)",
+          "Bias and root mean squared error (RMSE)"
         )),
         bslib::card_body(
           shiny::uiOutput(ns("tabela_nr")),
@@ -85,19 +85,19 @@ mod_alem_amostragem_ui <- function(id) {
         bslib::card_header(rotulo_entenda()),
         bslib::card_body(
           shiny::p(tr(
-            "Gelman et al. (cap. 8, seções 8.1 e 8.2, eq. 8.1) tratam amostragem e não resposta no mesmo arcabouço: escreve-se a população completa como y = (y_obs, y_mis) e modela-se o indicador de inclusão I junto com as covariáveis de desenho X. O mecanismo de coleta é ignorável — isto é, p(ω | X, y_obs, I) = p(ω | X, y_obs) (eq. 8.3) — quando I depende apenas de X e y_obs (condição MAR) e os parâmetros de inclusão φ são distintos de ω.",
-            "Gelman et al. (ch. 8, sections 8.1 and 8.2, eq. 8.1) unify sampling and nonresponse in one framework: write complete data as y = (y_obs, y_mis) and model the inclusion indicator I alongside design covariates X. Collection is ignorable — meaning p(ω | X, y_obs, I) = p(ω | X, y_obs) (eq. 8.3) — when I depends only on X and y_obs (MAR) and inclusion parameters φ are distinct from ω."
+            "Gelman et al. (cap. 8, seção 8.2, pp. 199–200, eq. 8.1) tratam amostragem e não resposta no mesmo arcabouço: escreve-se a população completa como y = (y_obs, y_mis) e modela-se o indicador de inclusão I junto com as covariáveis de desenho X. O mecanismo de coleta é ignorável quando p(θ | X, y_obs, I) = p(θ | X, y_obs), isto é, quando a posteriori que ignora I (eq. 8.3) coincide com a completa (eq. 8.2). Para isso bastam duas condições: I depende apenas de X e y_obs (MAR), e os parâmetros de inclusão φ são distintos de θ.",
+            "Gelman et al. (ch. 8, section 8.2, pp. 199–200, eq. 8.1) treat sampling and nonresponse in one framework: write the complete data as y = (y_obs, y_mis) and model the inclusion indicator I together with the design covariates X. Collection is ignorable when p(θ | X, y_obs, I) = p(θ | X, y_obs), that is, when the posterior that ignores I (eq. 8.3) matches the full one (eq. 8.2). Two conditions suffice: I depends only on X and y_obs (MAR), and the inclusion parameters φ are distinct from θ."
           )),
           shiny::p(tr(
-            "Essa condição esclarece quando ajustar por X resolve o problema. Se o grupo G2 (média 60) responde menos, mas dentro de cada grupo a recusa independe de Y (MAR), a média bruta ȳ_obs subestima μ porque ignora X; no entanto, condicionar em X e pós-estratificar por ȳ_pos = (N₁/N)ȳ₁ + (N₂/N)ȳ₂ (seção 8.3, eq. 8.7) elimina o viés. Por outro lado, se quem tem Y > 55 recusa justamente por ter Y alto (não ignorável, seção 8.7), nem pós-estratificar em X nem aumentar n corrigem o deslocamento.",
-            "This condition clarifies when adjusting for X solves the problem. If group G2 (mean 60) responds less often, yet within each group refusal is unrelated to Y (MAR), the raw mean ȳ_obs underestimates μ because it ignores X; however, conditioning on X and post-stratifying via ȳ_post = (N₁/N)ȳ₁ + (N₂/N)ȳ₂ (section 8.3, eq. 8.7) removes the bias. Conversely, if units with Y > 55 refuse precisely because Y is high (nonignorable, section 8.7), neither post-stratifying on X nor increasing n removes the shift."
+            "Essa condição diz quando ajustar por X resolve o problema. Se o grupo G2 (média 60) responde menos, mas dentro de cada grupo a recusa independe de Y, a média bruta ȳ_obs subestima μ porque ignora X. Condicionar em X e pós-estratificar por ȳ_pos = (N₁/N)ȳ₁ + (N₂/N)ȳ₂ (seção 8.3, p. 207) elimina o viés. Já se quem tem Y > 55 recusa justamente por ter Y alto (mecanismo não ignorável; seção 8.2, pp. 203–205), pós-estratificar em X reduz o viés só em parte, e aumentar n não o reduz: apenas estreita a distribuição em torno do valor errado.",
+            "This condition tells when adjusting for X solves the problem. If group G2 (mean 60) responds less often, yet within each group refusal is unrelated to Y, the raw mean ȳ_obs underestimates μ because it ignores X. Conditioning on X and post-stratifying via ȳ_post = (N₁/N)ȳ₁ + (N₂/N)ȳ₂ (section 8.3, p. 207) removes the bias. If instead units with Y > 55 refuse precisely because Y is high (a nonignorable mechanism; section 8.2, pp. 203–205), post-stratifying on X only partly reduces the bias, and increasing n does not reduce it at all: it merely narrows the distribution around the wrong value."
           )),
           shiny::p(
             class = "mb-0",
             shiny::strong(tr("Experimente:", "Try this:")),
             tr(
               " no modo não ignorável, suba n de 60 para 600: as curvas vermelha e laranja ficam mais estreitas, concentrando-se com falsa precisão em um valor abaixo de μ = 50. Depois troque para \"Ignorável dado X (MAR)\" e veja a curva laranja (pós-estratificada) voltar a centrar em μ = 50.",
-              " in nonignorable mode, raise n from 60 to 600: both the red and amber curves narrow around a value below μ = 50, projecting false precision. Then switch to \"Ignorable given X (MAR)\" and watch the amber post-stratified curve recenter right on μ = 50."
+              " in nonignorable mode, raise n from 60 to 600: both the red and orange curves narrow around a value below μ = 50, projecting false precision. Then switch to \"Ignorable given X (MAR)\" and watch the orange post-stratified curve recenter right on μ = 50."
             )
           )
         )
@@ -107,16 +107,16 @@ mod_alem_amostragem_ui <- function(id) {
         stats::setNames(
           list(
             tr(
-              "amostra gigantesca não protege contra viés de seleção ou de não resposta: em 1936, a revista Literary Digest ouviu mais de 2 milhões de leitores de um cadastro enviesado de 10 milhões e errou feio a eleição presidencial que George Gallup acertou com uma amostra probabilística muito menor (Agresti e Finlay, seção 2.3; Morettin e Bussab, seção 10.4).",
-              "massive sample size offers zero protection against selection or nonresponse bias: in 1936, the Literary Digest polled over 2 million respondents from a biased 10-million frame and badly missed the presidential election that George Gallup called with a far smaller probability sample (Agresti & Finlay, section 2.3; Morettin & Bussab, section 10.4)."
+              "amostra gigantesca não protege contra viés de seleção ou de não resposta. Em 1936, a revista Literary Digest enviou mais de 10 milhões de questionários a um segmento relativamente rico (donos de carro ou telefone); menos de 25% voltaram, e a revista previu vitória folgada de Landon. George Gallup, com amostra muito menor, previu a vitória de Roosevelt (Agresti e Finlay, seção 2.3, pp. 19-20; sobre viés de seleção em geral, Morettin e Bussab, seção 10.4).",
+              "a huge sample offers no protection against selection or nonresponse bias. In 1936, the Literary Digest mailed over 10 million questionnaires to a relatively wealthy segment (car or telephone owners); fewer than 25% were returned, and the magazine predicted a Landon landslide. George Gallup, with a far smaller sample, predicted Roosevelt's win (Agresti & Finlay, section 2.3, pp. 19-20; on selection bias in general, Morettin & Bussab, section 10.4)."
             ),
             tr(
-              "taxas de não resposta acima de ~20% já exigem atenção redobrada (Agresti e Finlay, seção 2.3), e amostras de resposta voluntária — em que o próprio indivíduo decide participar — violam a ignorabilidade na origem.",
-              "nonresponse rates exceeding roughly 20% already warrant serious scrutiny (Agresti & Finlay, section 2.3), and volunteer samples — where individuals self-select into the study — violate ignorability from the outset."
+              "com não resposta substancial, digamos acima de 20%, os resultados ficam questionáveis mesmo com amostra aleatória (Agresti e Finlay, seção 2.3, pp. 20-21). Amostras de resposta voluntária, em que o próprio indivíduo decide participar, violam a ignorabilidade já na origem.",
+              "with substantial nonresponse, say over 20%, results are questionable even under random sampling (Agresti & Finlay, section 2.3, pp. 20-21). Volunteer samples, in which individuals decide for themselves to take part, violate ignorability from the outset."
             ),
             tr(
-              "quando o mecanismo é não ignorável, corrigir o viés exige informação externa (como subamostragem intensiva de não respondentes) ou especificar explicitamente um modelo p(I | X, Y, φ) sujeito a análise de sensibilidade (Gelman et al., seção 8.7).",
-              "under a nonignorable mechanism, bias correction requires external information (such as intensive follow-up subsampling of nonrespondents) or explicitly modeling p(I | X, Y, φ) alongside sensitivity analysis (Gelman et al., section 8.7)."
+              "quando o mecanismo é não ignorável, corrigir o viés exige informação externa, como a subamostragem intensiva de não respondentes em duas fases (Hansen e Hurwitz, 1946; Lohr, seção 8.3), ou um modelo explícito p(I | X, Y, φ) com análise de sensibilidade (Gelman et al., seções 8.2 e 18.1; censura e truncamento, seção 8.7, são casos particulares).",
+              "under a nonignorable mechanism, correcting the bias requires external information, such as two-phase follow-up subsampling of nonrespondents (Hansen & Hurwitz, 1946; Lohr, section 8.3), or an explicit model p(I | X, Y, φ) with sensitivity analysis (Gelman et al., sections 8.2 and 18.1; censoring and truncation, section 8.7, are special cases)."
             )
           ),
           c(
@@ -190,7 +190,7 @@ mod_alem_amostragem_server <- function(id, modo) {
         Estimador = c(
           tr("AAS completa (sem perda)", "Full SRS (no loss)"),
           tr("Média bruta (ȳ_obs)", "Raw mean (ȳ_obs)"),
-          tr("Pós-estratificada (eq. 8.7)", "Post-stratified (eq. 8.7)")
+          tr("Pós-estratificada (pesos N_j/N)", "Post-stratified (N_j/N weights)")
         ),
         Media = c(m_aas[1], m_bru[1], m_pos[1]),
         Vies = c(m_aas[2], m_bru[2], m_pos[2]),
@@ -210,13 +210,13 @@ mod_alem_amostragem_server <- function(id, modo) {
       s <- sim()
       msg <- if (identical(s$mecanismo, "mnar")) {
         tr(
-          "Aqui p(I = 1 | X, Y) depende do próprio Y não observado: dentro de G1 e também dentro de G2 faltam os valores acima de 55. Por isso, reponderar pelos tamanhos dos grupos G1 e G2 corrige só uma parte da perda e deixa um viés estrutural que não desaparece quando n cresce.",
+          "Aqui p(I = 1 | X, Y) depende do próprio Y não observado: dentro de G1 e também dentro de G2 faltam sobretudo os valores acima de 55. Por isso, reponderar pelos tamanhos de G1 e G2 corrige só uma parte da perda e deixa um viés que não desaparece quando n cresce.",
           "Here p(I = 1 | X, Y) depends on unobserved Y itself: values above 55 are disproportionately missing inside both G1 and G2. Reweighting by group shares therefore removes only part of the distortion, leaving a structural bias that does not vanish as n grows."
         )
       } else {
         tr(
-          "Aqui p(I = 1 | X, Y) = p(I = 1 | X): o grupo G2 responde menos, mas quem responde dentro de G2 representa fielmente o grupo. Condicionar em X torna a coleta ignorável, e a pós-estratificação zera o viés (ao custo de erro padrão maior pela amostra efetiva menor em G2).",
-          "Here p(I = 1 | X, Y) = p(I = 1 | X): group G2 responds less often, yet respondents within G2 remain representative of G2. Conditioning on X makes collection ignorable, so post-stratification eliminates the bias (at the cost of a slightly larger SE from fewer respondents in G2)."
+          "Aqui p(I = 1 | X, Y) = p(I = 1 | X): o grupo G2 responde menos, mas quem responde dentro de G2 representa o grupo. É o caso que Gelman et al. chamam de fortemente ignorável (seção 8.2, p. 203): condicionar em X basta, e a pós-estratificação zera o viés, ao custo de um erro padrão um pouco maior pela amostra menor em G2.",
+          "Here p(I = 1 | X, Y) = p(I = 1 | X): group G2 responds less often, yet respondents within G2 represent G2. Gelman et al. call this strongly ignorable (section 8.2, p. 203): conditioning on X is enough, and post-stratification removes the bias, at the cost of a slightly larger SE from fewer respondents in G2."
         )
       }
       shiny::p(class = "mb-0 small", msg)

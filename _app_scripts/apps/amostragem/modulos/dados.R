@@ -140,7 +140,23 @@ rotulos_estrutura_desenhos <- function() {
   )
 }
 
-criar_pop_desenhos <- function(estrutura = c("padrao", "congl_mistos", "ciclo_periodico")) {
+# Quantis normais em ordem embaralhada fixa: ruído reprodutível que não depende
+# nem altera o gerador aleatório da sessão
+quantis_permutados <- function(n, semente) {
+  q <- stats::qnorm((seq_len(n) - 0.5) / n)
+  perm <- withr::with_seed(
+    semente,
+    sample.int(n),
+    .rng_kind = "Mersenne-Twister",
+    .rng_normal_kind = "Inversion",
+    .rng_sample_kind = "Rejection"
+  )
+  q[perm]
+}
+
+# A semente 2123 deixa a sistemática perto da AAS nos dois cenários sem ciclo
+# (DEFF exato entre 0,7 e 1,3), como se espera de um cadastro em ordem arbitrária
+criar_pop_desenhos <- function(estrutura = c("padrao", "congl_mistos", "ciclo_periodico"), semente = 2123L) {
   estrutura <- match.arg(estrutura)
   n_tot <- 720L
   idx <- seq_len(n_tot)
@@ -151,84 +167,123 @@ criar_pop_desenhos <- function(estrutura = c("padrao", "congl_mistos", "ciclo_pe
     rep(seq_len(48L), each = 15L)
   }
 
-  ruido_fino <- 3.2 * sin(idx * 1.7) + 2.1 * cos(idx * 2.9)
+  z_ind <- quantis_permutados(n_tot, semente)
+  z_congl <- quantis_permutados(48L, semente + 1L)
 
   y <- switch(estrutura,
-    padrao = {
-      efeito_est <- c(E1 = 30, E2 = 50, E3 = 70)[estrato]
-      desv_congl <- rep(seq(-8, 8, length.out = 16L), times = 3L)[congl]
-      ciclo_leve <- 3.6 * cos(2 * pi * (idx - 1L) / 6)
-      unname(efeito_est) + desv_congl + ciclo_leve + ruido_fino
-    },
-    congl_mistos = {
-      efeito_est <- c(E1 = 30, E2 = 50, E3 = 70)[estrato]
-      desv_congl <- 1.5 * sin(congl * 1.3)
-      unname(efeito_est) + desv_congl + ruido_fino
-    },
-    ciclo_periodico = {
-      efeito_est <- c(E1 = 44, E2 = 50, E3 = 56)[estrato]
-      onda_12 <- ifelse(idx %% 12L == 1L, 26, -26 / 11) + 9 * cos(2 * pi * (idx - 1L) / 12)
-      unname(efeito_est) + onda_12 + ruido_fino
-    }
+    padrao = c(E1 = 42, E2 = 50, E3 = 58)[estrato] + 3 * z_congl[congl] + 8 * z_ind,
+    congl_mistos = c(E1 = 42, E2 = 50, E3 = 58)[estrato] + 1 * z_congl[congl] + 8 * z_ind,
+    ciclo_periodico = c(E1 = 44, E2 = 50, E3 = 56)[estrato] +
+      ifelse(idx %% 12L == 1L, 26, -26 / 11) + 6 * z_ind
   )
+
+  # Posição de cada unidade no cadastro usado pela sistemática: ordem arbitrária
+  # (sem relação com y), exceto no cenário periódico, em que a lista segue idx
+  posicao_lista <- if (estrutura == "ciclo_periodico") {
+    idx
+  } else {
+    quantis_permutados(n_tot, semente + 2L) |> order() |> order()
+  }
 
   data.frame(
     id = idx,
     estrato = estrato,
     congl = congl,
-    y = y,
+    posicao_lista = posicao_lista,
+    y = unname(y),
     stringsAsFactors = FALSE
+  )
+}
+
+# n válido: múltiplo de 60 entre 60 e 240, para que n divida N = 720 e se reparta
+# igualmente entre 3 estratos e em conglomerados inteiros de 15
+n_valido_desenhos <- function(n_amostra) {
+  60L * min(4L, max(1L, as.integer(round(n_amostra / 60))))
+}
+
+# Variâncias exatas de X̄ (σ² com divisor N), sem Monte Carlo:
+#   AAS: (σ²/n)(N − n)/(N − 1)
+#   sistemática: média de (ȳ_r − μ)² sobre os k inícios (Bolfarine e Bussab, seção 7.8)
+#   estratificada proporcional: Σ W_h² (σ_h²/n_h)(N_h − n_h)/(N_h − 1) (Teorema 4.1)
+#   conglomerados em 1 estágio: (σ²_ec/a)(A − a)/(A − 1) (Teorema 7.1)
+variancias_exatas_desenhos <- function(pop, n_amostra) {
+  n_tot <- nrow(pop)
+  n_am <- n_valido_desenhos(n_amostra)
+  mu <- mean(pop$y)
+  sigma2 <- mean((pop$y - mu)^2)
+  v_aas <- (sigma2 / n_am) * (n_tot - n_am) / (n_tot - 1)
+
+  k_salto <- n_tot %/% n_am
+  y_lista <- pop$y[order(pop$posicao_lista)]
+  medias_sist <- purrr::map_dbl(seq_len(k_salto), \(r) mean(y_lista[seq.int(r, by = k_salto, length.out = n_am)]))
+  v_sist <- mean((medias_sist - mu)^2)
+
+  v_est <- split(pop$y, pop$estrato) |>
+    purrr::map_dbl(\(y_h) {
+      n_h_pop <- length(y_h)
+      w_h <- n_h_pop / n_tot
+      n_h <- n_am * w_h
+      w_h^2 * (mean((y_h - mean(y_h))^2) / n_h) * (n_h_pop - n_h) / (n_h_pop - 1)
+    }) |>
+    sum()
+
+  medias_congl <- split(pop$y, pop$congl) |> purrr::map_dbl(mean)
+  a_pop <- length(medias_congl)
+  a_am <- n_am / (n_tot / a_pop)
+  v_congl <- (mean((medias_congl - mu)^2) / a_am) * (a_pop - a_am) / (a_pop - 1)
+
+  v <- c(aas = v_aas, sistematica = v_sist, estratificada = v_est, conglomerados = v_congl)
+  list(
+    var_exata = v,
+    deff = v / v_aas,
+    # n* tal que a AAS sem reposição com n* tenha a mesma variância: nunca passa de N
+    n_efetivo = n_tot * sigma2 / (v * (n_tot - 1) + sigma2),
+    sigma2 = sigma2,
+    medias_sist = medias_sist
   )
 }
 
 simular_desenhos <- function(pop, n_amostra = 120L, n_rep = 400L) {
   n_tot <- nrow(pop)
-  n_am <- min(max(60L, as.integer(n_amostra)), 240L)
+  n_am <- n_valido_desenhos(n_amostra)
   n_rep <- as.integer(n_rep)
+  exato <- variancias_exatas_desenhos(pop, n_am)
 
-  estratos <- c("E1", "E2", "E3")
-  idx_por_est <- purrr::map(estratos, \(e) which(pop$estrato == e))
-  n_por_est <- rep(as.integer(round(n_am / 3L)), 3L)
+  idx_por_est <- split(seq_len(n_tot), pop$estrato)
+  n_por_est <- n_am %/% length(idx_por_est)
 
-  tam_congl <- 15L
+  tam_congl <- n_tot %/% length(unique(pop$congl))
   n_congl_pop <- n_tot %/% tam_congl
-  m_congl <- max(2L, as.integer(round(n_am / tam_congl)))
-  medias_por_congl <- purrr::map_dbl(seq_len(n_congl_pop), \(g) mean(pop$y[pop$congl == g]))
+  m_congl <- n_am %/% tam_congl
+  medias_por_congl <- split(pop$y, pop$congl) |> purrr::map_dbl(mean)
 
-  k_salto <- max(2L, as.integer(round(n_tot / n_am)))
-  medias_possiveis_sist <- purrr::map_dbl(seq_len(k_salto), \(r) {
-    pos <- seq.int(from = r, by = k_salto, length.out = n_am)
-    mean(pop$y[pos])
-  })
+  k_salto <- n_tot %/% n_am
 
   medias_aas <- purrr::map_dbl(seq_len(n_rep), \(i) {
     mean(pop$y[sample.int(n_tot, n_am, replace = FALSE)])
   })
 
-  medias_sist <- medias_possiveis_sist[sample.int(k_salto, n_rep, replace = TRUE)]
+  medias_sist <- exato$medias_sist[sample.int(k_salto, n_rep, replace = TRUE)]
 
   medias_est <- purrr::map_dbl(seq_len(n_rep), \(i) {
-    amostra_e <- purrr::map2(idx_por_est, n_por_est, \(idx_e, nk) {
-      pop$y[sample(idx_e, nk, replace = FALSE)]
-    })
-    mean(unlist(amostra_e, use.names = FALSE))
+    idx_por_est |>
+      purrr::map(\(idx_e) pop$y[idx_e[sample.int(length(idx_e), n_por_est)]]) |>
+      unlist(use.names = FALSE) |>
+      mean()
   })
 
   medias_congl <- purrr::map_dbl(seq_len(n_rep), \(i) {
     mean(medias_por_congl[sample.int(n_congl_pop, m_congl, replace = FALSE)])
   })
 
-  mu <- mean(pop$y)
-  sigma2_pop <- mean((pop$y - mu)^2)
-  var_teo_aas <- (sigma2_pop / n_am) * ((n_tot - n_am) / (n_tot - 1L))
-
   list(
-    mu = mu,
+    mu = mean(pop$y),
+    n_tot = n_tot,
     n_am = n_am,
     k_salto = k_salto,
     m_congl = m_congl,
     n_congl_pop = n_congl_pop,
-    var_teo_aas = var_teo_aas,
+    exato = exato,
     aas = medias_aas,
     sistematica = medias_sist,
     estratificada = medias_est,
@@ -242,8 +297,8 @@ rotulos_presets_n <- function() {
     c("bussab_10_13", "bussab_10_14", "agresti_5_6", "agresti_5_7", "livre"),
     c(
       tr(
-        "Ex. 10.13 (Morettin e Bussab): média com piloto σ = 4, ε = 0,5",
-        "Ex. 10.13 (Morettin & Bussab): mean with pilot σ = 4, ε = 0.5"
+        "Ex. 10.13 (Morettin e Bussab): média com piloto S = 4, ε = 0,5",
+        "Ex. 10.13 (Morettin & Bussab): mean with pilot S = 4, ε = 0.5"
       ),
       tr(
         "Ex. 10.14 (Morettin e Bussab): proporção com p ≥ 0,60, ε = 0,03",
@@ -269,32 +324,32 @@ parametros_preset_n <- function(caso = c("bussab_10_13", "bussab_10_14", "agrest
       tipo = "media", gama = 0.95, eps_media = 0.50, eps_prop = 0.03,
       sigma = 4.0, p_esp = 0.50, pop_finita = 0,
       nota = tr(
-        "Amostra piloto de n = 10 fornece S = 4; busca-se margem ε = 0,5 com γ = 95% (eq. 10.6, seção 10.11). A fórmula contínua dá 245,85 (245,86 usando z = 1,96; o livro imprime ≈ 245, mas arredondando para cima adota-se n = 246).",
-        "A pilot sample of n = 10 gives S = 4; we target margin ε = 0.5 at γ = 95% (eq. 10.6, section 10.11). The continuous formula gives 245.85 (245.86 with z = 1.96; the book prints ≈ 245, whereas rounding up yields n = 246)."
+        "Uma amostra piloto de n = 10 fornece X̄ = 15 e S² = 16 (S = 4); busca-se margem ε = 0,5 com γ = 95% (Ex. 10.13, seção 10.11, eq. 10.6). A fórmula dá 245,85 (245,86 com z = 1,96). O livro imprime ≈ 245; arredondando para cima, n = 246.",
+        "A pilot sample of n = 10 gives X̄ = 15 and S² = 16 (S = 4); the target is margin ε = 0.5 at γ = 95% (Ex. 10.13, section 10.11, eq. 10.6). The formula gives 245.85 (245.86 with z = 1.96). The book prints ≈ 245; rounding up gives n = 246."
       )
     ),
     bussab_10_14 = list(
       tipo = "proporcao", gama = 0.95, eps_media = 0.50, eps_prop = 0.03,
       sigma = 4.0, p_esp = 0.60, pop_finita = 0,
       nota = tr(
-        "Fabricante sabe que p ≥ 0,60 e deseja ε = 0,03 com γ = 95% (Ex. 10.14 e Problemas 10.19–10.20). Como p(1 − p) decresce em [0,5; 1], o pior caso na faixa é p = 0,60: obtém-se 1.024,39 → n = 1.025 (o livro imprime 1.024), poupando 43 entrevistas frente ao chute conservador p = 0,50 (n = 1.068).",
-        "A manufacturer knows p ≥ 0.60 and wants ε = 0.03 at γ = 95% (Ex. 10.14 and Problems 10.19–10.20). Because p(1 − p) decreases on [0.5, 1], the worst case in range is p = 0.60: 1,024.39 → n = 1,025 (the book prints 1,024), saving 43 interviews relative to conservative p = 0.50 (n = 1,068)."
+        "Pesquisas anteriores indicam que no mínimo 60% preferirão a marca A (p ≥ 0,60); deseja-se ε = 0,03 com γ = 95% (Ex. 10.14; Problemas 10.19, 10.20 e 10.41). Como p(1 − p) decresce em [0,5; 1], o pior caso na faixa é p = 0,60: obtém-se 1.024,39 → n = 1.025 (o livro imprime 1.024), poupando 43 entrevistas frente ao valor conservador p = 0,50 (n = 1.068).",
+        "Previous surveys indicate that at least 60% will prefer brand A (p ≥ 0.60); the target is ε = 0.03 at γ = 95% (Ex. 10.14; Problems 10.19, 10.20, and 10.41). Because p(1 − p) decreases on [0.5, 1], the worst case in range is p = 0.60: 1,024.39 → n = 1,025 (the book prints 1,024), saving 43 interviews relative to conservative p = 0.50 (n = 1,068)."
       )
     ),
     agresti_5_6 = list(
       tipo = "proporcao", gama = 0.95, eps_media = 0.50, eps_prop = 0.04,
       sigma = 4.0, p_esp = 0.50, pop_finita = 0,
       nota = tr(
-        "Sem estimativa prévia de proporção (π na notação de Agresti e Finlay; p em Morettin e Bussab), usa-se 0,50 para garantir ε ≤ 0,04 com γ = 95% (seção 5.4, Ex. 5.6): 600,23 → n = 601 (600 com z = 1,96). Dobrando ε para 0,08, n cai a um quarto (151).",
-        "Without a prior proportion estimate (π in Agresti & Finlay; p in Morettin & Bussab), setting 0.50 guarantees ε ≤ 0.04 at γ = 95% (section 5.4, Ex. 5.6): 600.23 → n = 601 (600 using z = 1.96). Doubling ε to 0.08 cuts n to one quarter (151)."
+        "Para estimar a proporção de crianças das escolas de Boston que vivem com só um dos pais, sem estimativa prévia (π em Agresti e Finlay, p em Morettin e Bussab), usa-se 0,50 para garantir ε ≤ 0,04 com γ = 95% (seção 5.4, Ex. 5.6, p. 125). A fórmula dá 600,23 (600,25 com z = 1,96), e arredondando para cima n = 601; o livro imprime n = 600. Dobrando ε para 0,08, n cai a um quarto: 151 (o livro imprime 150).",
+        "To estimate the proportion of Boston schoolchildren living with only one parent, with no prior estimate (π in Agresti & Finlay, p in Morettin & Bussab), setting 0.50 guarantees ε ≤ 0.04 at γ = 95% (section 5.4, Ex. 5.6, p. 125). The formula gives 600.23 (600.25 with z = 1.96), and rounding up gives n = 601; the book prints n = 600. Doubling ε to 0.08 cuts n to one quarter: 151 (the book prints 150)."
       )
     ),
     agresti_5_7 = list(
       tipo = "media", gama = 0.99, eps_media = 1.00, eps_prop = 0.04,
       sigma = 2.5, p_esp = 0.50, pop_finita = 0,
       nota = tr(
-        "Para estimar a escolaridade média com margem ε = 1 ano e γ = 99%, aproximar σ pela amplitude dividida por 6 (15 / 6 = 2,5 anos) leva a 41,47 → n = 42 (seção 5.4, Ex. 5.7). Se o grupo for menos homogêneo (σ = 3,75), n sobe para 94.",
-        "To estimate mean schooling within ε = 1 year at γ = 99%, approximating σ as range divided by 6 (15 / 6 = 2.5 years) yields 41.47 → n = 42 (section 5.4, Ex. 5.7). Under greater dispersion (σ = 3.75), n rises to 94."
+        "Para estimar a escolaridade média de indígenas norte-americanos idosos com margem ε = 1 ano e γ = 99%, aproxima-se σ pela amplitude dividida por 6 (15 / 6 = 2,5 anos): a fórmula dá 41,47 (41,60 com z = 2,58, como no livro), e n = 42 (seção 5.4, Ex. 5.7, p. 127). Supondo, com mais cautela, que a faixa de 15 anos cubra só ~95% dos valores (σ = 15 / 4 = 3,75), n sobe para 94.",
+        "To estimate mean schooling of elderly Native Americans within ε = 1 year at γ = 99%, σ is approximated as the range divided by 6 (15 / 6 = 2.5 years): the formula gives 41.47 (41.60 with z = 2.58, as in the book), so n = 42 (section 5.4, Ex. 5.7, p. 127). If, more cautiously, the 15-year range covers only ~95% of values (σ = 15 / 4 = 3.75), n rises to 94."
       )
     )
   )

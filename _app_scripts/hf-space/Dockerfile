@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  Dockerfile (Space "estatistica-na-pratica" no Hugging Face)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-11-19
+# Atualizado: 2026-11-30
 #
 # Entrada:
 #   - apps/ (cópia de _app_scripts/apps/, feita pelo GitHub Action)
@@ -25,7 +25,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 # Pacotes dos apps. shiny, htmltools e yaml já vêm na imagem.
-RUN install2.r --error --skipinstalled bslib ggplot2 purrr scales yaml \
+RUN install2.r --error --skipinstalled bslib ggplot2 purrr scales withr yaml \
  && rm -rf /tmp/downloaded_packages
 
 # O Hugging Face roda o container com UID 1000. O Shiny Server e os processos

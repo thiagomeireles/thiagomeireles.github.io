@@ -96,12 +96,12 @@ mod_aas_fpc_ui <- function(id) {
         bslib::card_header(rotulo_entenda()),
         bslib::card_body(
           shiny::p(tr(
-            "Na amostragem aleatória simples com reposição, cada sorteio recompõe a população inteira; por isso, X₁, …, Xₙ são independentes e identicamente distribuídas (i.i.d.), com E(X̄) = μ e Var(X̄) = σ²/n (Morettin e Bussab, seções 10.5 e 10.7, Teorema 10.1; Casella e Berger, seção 5.1, Definição 5.1.1). Na prática de pesquisa, no entanto, ninguém entrevista a mesma pessoa duas vezes: sorteia-se sem reposição.",
-            "Under simple random sampling with replacement, each draw restores the full population; therefore, X₁, …, Xₙ are independent and identically distributed (i.i.d.), with E(X̄) = μ and Var(X̄) = σ²/n (Morettin & Bussab, sections 10.5 and 10.7, Theorem 10.1; Casella & Berger, section 5.1, Definition 5.1.1). In survey practice, however, we do not interview the same unit twice: we sample without replacement."
+            "Na amostragem aleatória simples com reposição, cada sorteio recompõe a população inteira; por isso, X₁, …, Xₙ são independentes e identicamente distribuídas (i.i.d.), com E(X̄) = μ e Var(X̄) = σ²/n (Morettin e Bussab, seções 10.5 e 10.8, Teorema 10.1; Casella e Berger, Definição 5.1.1 e Teorema 5.2.6). Na prática de pesquisa, no entanto, ninguém entrevista a mesma pessoa duas vezes: sorteia-se sem reposição.",
+            "Under simple random sampling with replacement, each draw restores the full population; therefore, X₁, …, Xₙ are independent and identically distributed (i.i.d.), with E(X̄) = μ and Var(X̄) = σ²/n (Morettin & Bussab, sections 10.5 and 10.8, Theorem 10.1; Casella & Berger, Definition 5.1.1 and Theorem 5.2.6). In survey practice, however, we do not interview the same unit twice: we sample without replacement."
           )),
           shiny::p(tr(
-            "Sem reposição, cada coordenada Xᵢ continua tendo a mesma distribuição marginal uniforme 1/N (Casella e Berger, seção 5.1, eq. 5.1.3), mas os sorteios deixam de ser independentes: sair um valor alto reduz a probabilidade de outro valor alto, gerando covariância negativa Cov(Xᵢ, Xⱼ) = −σ²/(N − 1). De forma mais específica, essa dependência multiplica a variância de X̄ pelo fator (N − n)/(N − 1) (Morettin e Bussab, Problema 10.36; cap. 6, eq. 6.21).",
-            "Without replacement, each coordinate Xᵢ still has the same uniform marginal distribution 1/N (Casella & Berger, section 5.1, eq. 5.1.3), yet draws are no longer independent: drawing a large value lowers the probability of another large value, inducing negative covariance Cov(Xᵢ, Xⱼ) = −σ²/(N − 1). More specifically, this dependence multiplies Var(X̄) by the factor (N − n)/(N − 1) (Morettin & Bussab, Problem 10.36; ch. 6, eq. 6.21)."
+            "Sem reposição, cada Xᵢ continua tendo a mesma distribuição marginal: cada uma das N unidades tem probabilidade 1/N de ocupar a posição i (Casella e Berger, seção 5.1, eq. 5.1.3). Os sorteios, porém, deixam de ser independentes: sair um valor alto reduz a probabilidade de outro valor alto. A covariância entre dois sorteios é Cov(Xᵢ, Xⱼ) = −σ²/(N − 1), com σ² de divisor N, o que se deduz de Var(X₁ + ⋯ + X_N) = 0 quando n = N. Essa dependência multiplica a variância de X̄ pelo fator (N − n)/(N − 1) (Morettin e Bussab, Problema 10.36; o mesmo fator aparece na variância da hipergeométrica, cap. 6, seção 6.6.4, eq. 6.21).",
+            "Without replacement, each Xᵢ still has the same marginal distribution: each of the N units has probability 1/N of being the i-th draw (Casella & Berger, section 5.1, eq. 5.1.3). The draws, however, are no longer independent: drawing a large value lowers the probability of another large value. The covariance between two draws is Cov(Xᵢ, Xⱼ) = −σ²/(N − 1), with σ² using divisor N, which follows from Var(X₁ + ⋯ + X_N) = 0 when n = N. This dependence multiplies Var(X̄) by the factor (N − n)/(N − 1) (Morettin & Bussab, Problem 10.36; the same factor appears in the hypergeometric variance, ch. 6, section 6.6.4, eq. 6.21)."
           )),
           shiny::p(
             class = "mb-0",
@@ -118,16 +118,16 @@ mod_aas_fpc_ui <- function(id) {
         stats::setNames(
           list(
             tr(
-              "sem reposição, X₁, …, Xₙ são identicamente distribuídas, mas não independentes (Casella e Berger, seção 5.1). Quando N é muito maior que n (regra prática n/N ≤ 5%), a dependência é desprezível, como no Ex. 5.1.3 de Casella e Berger (n = 10 em N = 1.000: 0,1074 com reposição contra 0,1062 exato).",
-              "without replacement, X₁, …, Xₙ are identically distributed, but not independent (Casella & Berger, section 5.1). When N is much larger than n (rule of thumb n/N ≤ 5%), the dependence is negligible, as in Casella & Berger Ex. 5.1.3 (n = 10 out of N = 1,000: 0.1074 with replacement vs. 0.1062 exact)."
+              "sem reposição, X₁, …, Xₙ são identicamente distribuídas, mas não independentes. Quando N é grande em relação a n, elas são quase independentes (Casella e Berger, seção 5.1), e o fator (N − n)/(N − 1) fica perto de 1 (Morettin e Bussab, Problema 10.36); uma regra prática usual é ignorar a correção quando n/N ≤ 5%. No Ex. 5.1.3 de Casella e Berger (N = 1.000, n = 10), a probabilidade de os dez valores sorteados serem todos maiores que 200 é 0,1074 supondo independência e 0,1062 exata, pela hipergeométrica.",
+              "without replacement, X₁, …, Xₙ are identically distributed, but not independent. When N is large relative to n, they are nearly independent (Casella & Berger, section 5.1), and the factor (N − n)/(N − 1) is close to 1 (Morettin & Bussab, Problem 10.36); a common rule of thumb ignores the correction when n/N ≤ 5%. In Casella & Berger Ex. 5.1.3 (N = 1,000, n = 10), the probability that all ten sampled values exceed 200 is 0.1074 assuming independence and 0.1062 exactly, from the hypergeometric."
             ),
             tr(
-              "o que governa a precisão de X̄ em populações grandes é o tamanho absoluto n, e não a fração n/N sozinha (Agresti e Finlay, seção 2.2). Uma amostra de n = 1.000 tem praticamente o mesmo erro padrão em uma cidade de 50 mil habitantes ou em um país de 200 milhões.",
-              "what governs the precision of X̄ in large populations is the absolute size n, not the fraction n/N on its own (Agresti & Finlay, section 2.2). A sample of n = 1,000 has nearly the same standard error in a city of 50,000 residents as in a country of 200 million."
+              "o que governa a precisão de X̄ em populações grandes é o tamanho absoluto n, e não a fração n/N sozinha (Agresti e Finlay, seção 5.4, p. 124). Uma amostra de n = 1.000 tem praticamente o mesmo erro padrão em uma cidade de 50 mil habitantes ou em um país de 200 milhões.",
+              "what governs the precision of X̄ in large populations is the absolute size n, not the fraction n/N on its own (Agresti & Finlay, section 5.4, p. 124). A sample of n = 1,000 has nearly the same standard error in a city of 50,000 residents as in a country of 200 million."
             ),
             tr(
-              "atenção ao divisor da variância populacional: Morettin e Bussab (Problema 10.42) definem σ² com divisor N, levando a Var(X̄) = (σ²/n)(N − n)/(N − 1); já textos de amostragem como Gelman et al. (seção 8.3, eq. 8.6) usam S² com divisor N − 1, o que absorve N/(N − 1) e escreve a mesma quantidade como (1/n − 1/N)S².",
-              "mind the population variance denominator: Morettin & Bussab (Problem 10.42) define σ² with divisor N, yielding Var(X̄) = (σ²/n)(N − n)/(N − 1); survey texts such as Gelman et al. (section 8.3, eq. 8.6) use S² with divisor N − 1, absorbing N/(N − 1) and writing the exact same quantity as (1/n − 1/N)S²."
+              "atenção ao divisor da variância populacional: Morettin e Bussab definem σ² com divisor N (Ex. 10.10; Problema 10.42), o que leva a Var(X̄) = (σ²/n)(N − n)/(N − 1) (Problema 10.36). Textos de amostragem (Bolfarine e Bussab, cap. 3; Lohr, cap. 2) usam S² com divisor N − 1, que absorve N/(N − 1) e escreve a mesma quantidade como (1/n − 1/N)S². O análogo bayesiano é a eq. 8.6 de Gelman et al. (seção 8.3): ȳ | y_obs ≈ N(ȳ_obs, (1/n − 1/N)s²_obs).",
+              "mind the population variance denominator: Morettin & Bussab define σ² with divisor N (Ex. 10.10; Problem 10.42), yielding Var(X̄) = (σ²/n)(N − n)/(N − 1) (Problem 10.36). Survey texts (Bolfarine & Bussab, ch. 3; Lohr, ch. 2) use S² with divisor N − 1, which absorbs N/(N − 1) and writes the same quantity as (1/n − 1/N)S². The Bayesian analogue is Gelman et al. eq. 8.6 (section 8.3): ȳ | y_obs ≈ N(ȳ_obs, (1/n − 1/N)s²_obs)."
             )
           ),
           c(
@@ -147,6 +147,8 @@ mod_aas_fpc_server <- function(id, modo) {
       shiny::req(is.finite(input$pop_n))
       max_n <- as.integer(input$pop_n)
       atual <- if (is.finite(input$n_am)) as.integer(input$n_am) else 25L
+      # Congela n_am só quando o valor muda de fato; assim sim() não sorteia duas vezes
+      if (atual > max_n) shiny::freezeReactiveValue(input, "n_am")
       shiny::updateSliderInput(session, "n_am", max = max_n, value = min(atual, max_n))
     })
 
@@ -240,13 +242,16 @@ mod_aas_fpc_server <- function(id, modo) {
 
         ggplot2::ggplot(df, ggplot2::aes(x = media, fill = esquema, colour = esquema)) +
           ggplot2::geom_density(alpha = 0.28, linewidth = 0.9) +
-          ggplot2::geom_vline(xintercept = s$pop$mu, colour = p$linha, linetype = "dashed", linewidth = 0.85) +
+          ggplot2::geom_vline(xintercept = s$pop$mu, colour = cores_app$referencia, linetype = "dashed", linewidth = 0.9) +
           ggplot2::scale_fill_manual(values = c(p$neutro, cores_app$destaque)) +
           ggplot2::scale_colour_manual(values = c(p$secundario, cores_app$destaque)) +
           ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
           ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
           ggplot2::labs(
-            title = sprintf("N = %d, n = %d (n/N = %s)", s$pop$pop_n, s$n_am, fmt_pct(s$n_am / s$pop$pop_n, 1)),
+            title = sprintf(
+              tr("População finita: N = %d, n = %d (n/N = %s)", "Finite population: N = %d, n = %d (n/N = %s)"),
+              s$pop$pop_n, s$n_am, fmt_pct(s$n_am / s$pop$pop_n, 1)
+            ),
             subtitle = sprintf(
               tr("Fator (N − n)/(N − 1) = %s | Linha tracejada: μ = %s", "Factor (N − n)/(N − 1) = %s | Dashed line: μ = %s"),
               fmt_num(s$fpc, 3), fmt_num(s$pop$mu, 2)
@@ -287,15 +292,15 @@ mod_aas_fpc_server <- function(id, modo) {
       texto_base <- if (identical(s$modo_pop, "livro")) {
         sprintf(
           tr(
-            "Parâmetros exatos: μ = %s, σ² = %s (divisor N) e S² = %s (divisor N − 1). Há %d amostras ordenadas com reposição contra %d sem reposição (%d subconjuntos), com Cov(X₁, X₂) = %s.",
-            "Exact parameters: μ = %s, σ² = %s (divisor N), and S² = %s (divisor N − 1). There are %d ordered samples with replacement vs. %d without replacement (%d subsets), with Cov(X₁, X₂) = %s."
+            "Parâmetros exatos: μ = %s, σ² = %s (divisor N) e S² = %s (divisor N − 1). Há %s amostras ordenadas com reposição contra %s sem reposição (%s subconjuntos), com Cov(X₁, X₂) = %s.",
+            "Exact parameters: μ = %s, σ² = %s (divisor N), and S² = %s (divisor N − 1). There are %s ordered samples with replacement vs. %s without replacement (%s subsets), with Cov(X₁, X₂) = %s."
           ),
           fmt_num(s$pop$mu, 2),
           fmt_num(s$pop$sigma2_pop, 2),
           fmt_num(s$pop$s2_finita, 2),
-          s$n_amostras_com,
-          s$n_amostras_sem,
-          s$n_comb_sem,
+          fmt_num(s$n_amostras_com, 0),
+          fmt_num(s$n_amostras_sem, 0),
+          fmt_num(s$n_comb_sem, 0),
           fmt_num(s$cov_par_sem, 2)
         )
       } else {
