@@ -15,7 +15,7 @@ texto_normal <- function() {
       shiny::p(
         "Numa variável aleatória contínua, probabilidades são áreas sob a curva de densidade \\(f(x)\\): a área",
         "total vale 1 e a probabilidade de um ponto isolado é zero, \\(P(X = a) = 0\\) (Morettin e Bussab, seção",
-        "7.1). A normal \\(N(\\mu, \\sigma^2)\\) (seção 7.4) é uma família de locação-escala (Casella e Berger, seção",
+        "7.1). A normal \\(N(\\mu, \\sigma^2)\\) (seção 7.4.2) é uma família de locação-escala (Casella e Berger, seção",
         "3.5): \\(\\mu\\) desloca o centro de simetria sem mudar a forma, e \\(\\sigma\\) abre ou estreita a curva.",
         "Por isso, toda \\(X \\sim N(\\mu, \\sigma^2)\\) se reduz à normal padrão",
         "\\(Z = (X - \\mu)/\\sigma \\sim N(0, 1)\\), e a área entre dois cortes de \\(X\\) é a mesma área entre os",
@@ -42,7 +42,7 @@ texto_normal <- function() {
       shiny::p(
         "For a continuous random variable, probabilities are areas under the density curve \\(f(x)\\): the total",
         "area is 1 and the probability of any single point is zero, \\(P(X = a) = 0\\) (Morettin and Bussab,",
-        "section 7.1). The normal \\(N(\\mu, \\sigma^2)\\) (section 7.4) is a location-scale family (Casella and",
+        "section 7.1). The normal \\(N(\\mu, \\sigma^2)\\) (section 7.4.2) is a location-scale family (Casella and",
         "Berger, section 3.5): \\(\\mu\\) shifts the center of symmetry without changing the shape, and \\(\\sigma\\)",
         "stretches or compresses the curve. That is why any \\(X \\sim N(\\mu, \\sigma^2)\\) reduces to the standard",
         "normal \\(Z = (X - \\mu)/\\sigma \\sim N(0, 1)\\), and the area between two cutoffs of \\(X\\) equals the area",

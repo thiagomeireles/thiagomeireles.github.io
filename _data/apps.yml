@@ -196,7 +196,6 @@
   publicado: "2026-11-27"
 
 - slug: probabilidade
-  revisao: true
   tema: variaveis-aleatorias
   titulo: Distribuições normal e t
   title: Normal and t distributions
@@ -205,6 +204,7 @@
   tags: [probabilidade, distribuição normal, normal padrão, padronização, escore z, t de Student, qui-quadrado, graus de liberdade, valor crítico, nível de confiança, cobertura, área sob a curva]
   tags_en: [probability, normal distribution, standard normal, standardization, z-score, "Student's t", chi-squared, degrees of freedom, critical value, confidence level, coverage, area under the curve]
   publicado: "2026-11-19"
+  atualizado: "2026-11-30"
 
 - slug: teoremas-limite
   tema: amostra-populacao

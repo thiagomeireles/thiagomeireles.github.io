@@ -98,3 +98,17 @@ testthat::test_that("mod_origem_t_server: normal e exponencial, claro e escuro",
     testthat::expect_no_error(output$grafico_disp)
   })
 })
+
+testthat::test_that("v0.6: janela do histograma e rótulos plotmath", {
+  # O recorte de T vai até ±6 e o gráfico mostra a mesma janela
+  barras <- histograma_recortado(c(-5.5, 5.5, 0), lim = 6, classes = 12)
+  testthat::expect_equal(range(c(barras$inf, barras$sup)), c(-6, 6))
+  testthat::expect_equal(sum(barras$densidade > 0), 3)
+
+  shiny::testServer(mod_origem_t_server, args = list(modo = shiny::reactiveVal("light")), {
+    session$setInputs(pop = "exponencial", n = 4, k_rep = 1000, sortear = 0)
+    session$elapse(300)
+    testthat::expect_no_error(output$grafico_hist)
+    testthat::expect_no_error(output$grafico_disp)
+  })
+})

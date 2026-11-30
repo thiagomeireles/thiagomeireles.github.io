@@ -19,14 +19,15 @@ texto_origem_t <- function() {
         "Teorema 5.3.1 de Casella e Berger dá três resultados exatos: (1) \\(\\bar{X} \\sim N(\\mu, \\sigma^2/n)\\),",
         "e a média padronizada \\(Z = \\frac{\\bar{X} - \\mu}{\\sigma/\\sqrt{n}}\\) segue \\(N(0, 1)\\); (2) a soma de",
         "quadrados reescalada \\(U = \\frac{(n - 1)S^2}{\\sigma^2}\\) segue uma qui-quadrado com \\(\\nu = n - 1\\)",
-        "graus de liberdade; e (3) \\(\\bar{X}\\) e \\(S^2\\) são independentes. Morettin e Bussab chegam ao mesmo",
-        "ponto no Teorema 12.1 (seção 12.9). A independência é a parte delicada, já que a normal é a única",
-        "distribuição em que ela vale (Lukacs, 1942)."
+        "graus de liberdade; e (3) \\(\\bar{X}\\) e \\(S^2\\) são independentes. Morettin e Bussab enunciam os mesmos",
+        "resultados, sem demonstração, no Teorema 12.1 e no Corolário 12.1 (seção 12.9). A independência é a parte",
+        "delicada: numa população não degenerada com variância finita, a normal é a única distribuição em que ela",
+        "vale (Lukacs, 1942)."
       ),
       shiny::p(
         "Dividindo o numerador e o denominador da estatística \\(t\\) por \\(\\sigma\\), o parâmetro desconhecido",
         "some e sobra a razão entre duas peças independentes (Casella e Berger, eq. 5.3.5 e Definição 5.3.4;",
-        "Morettin e Bussab, Teorema 7.1 e seção 12.10):",
+        "Morettin e Bussab, Teorema 7.1 da seção 7.7.3, eq. 7.37, e seção 12.10):",
         "\\(T = \\frac{\\bar{X} - \\mu}{S/\\sqrt{n}} = \\frac{Z}{\\sqrt{U / \\nu}}\\). O gráfico de dispersão mostra",
         "de onde vêm as caudas pesadas: mesmo com \\(|Z|\\) moderado (1,2, por exemplo), uma amostra pequena pode",
         "sair com observações próximas entre si por acaso, o que dá \\(S/\\sigma\\) bem abaixo de 1 e joga",
@@ -37,10 +38,12 @@ texto_origem_t <- function() {
         "A mesma construção explica outras propriedades da \\(t_\\nu\\) (Casella e Berger, seção 5.3.2): a",
         "densidade cai como potência, \\((1 + t^2/\\nu)^{-(\\nu+1)/2}\\), e não de forma exponencial como",
         "\\(e^{-z^2/2}\\). Por isso \\(E(|T|^r) < \\infty\\) só para \\(r < \\nu\\), e a função geradora de momentos",
-        "não existe para nenhum \\(\\nu\\) finito. E se a população não for normal, como a exponencial? Em amostras",
-        "pequenas, \\(\\bar{X}\\) e \\(S^2\\) passam a ter correlação positiva (amostras com valores na cauda",
-        "direita têm média alta e desvio padrão alto ao mesmo tempo), e \\(T\\) fica assimétrica até que o",
-        "Teorema Central do Limite e o Teorema de Slutsky recuperem a aproximação para \\(n\\) grande."
+        "não existe para nenhum \\(\\nu\\) finito. E se a população não for normal, como a exponencial? Aí",
+        "\\(\\bar{X}\\) e \\(S^2\\) passam a ter correlação positiva (amostras com valores na cauda direita têm",
+        "média alta e desvio padrão alto ao mesmo tempo), e essa correlação não some com \\(n\\): na exponencial,",
+        "fica perto de 0,71. Em amostras pequenas, isso deixa \\(T\\) assimétrica. Com \\(n\\) grande, o que some é",
+        "o efeito: \\(S/\\sigma\\) se concentra em 1, e o Teorema Central do Limite com o Teorema de Slutsky",
+        "recupera a aproximação normal (Casella e Berger, Teoremas 5.5.15 e 5.5.17 e Exemplo 5.5.18)."
       ),
       shiny::p(
         shiny::strong("Experimente:"),
@@ -58,14 +61,15 @@ texto_origem_t <- function() {
         "Theorem 5.3.1 gives three exact results: (1) \\(\\bar{X} \\sim N(\\mu, \\sigma^2/n)\\), so the standardized",
         "mean \\(Z = \\frac{\\bar{X} - \\mu}{\\sigma/\\sqrt{n}}\\) follows \\(N(0, 1)\\); (2) the rescaled sum of",
         "squares \\(U = \\frac{(n - 1)S^2}{\\sigma^2}\\) follows a chi-squared distribution with \\(\\nu = n - 1\\)",
-        "degrees of freedom; and (3) \\(\\bar{X}\\) and \\(S^2\\) are independent. Morettin and Bussab reach the same",
-        "point in Theorem 12.1 (section 12.9). Independence is the delicate part, since the normal is the only",
-        "distribution for which it holds (Lukacs, 1942)."
+        "degrees of freedom; and (3) \\(\\bar{X}\\) and \\(S^2\\) are independent. Morettin and Bussab state the same",
+        "results, without proof, in Theorem 12.1 and Corollary 12.1 (section 12.9). Independence is the delicate",
+        "part: for a non-degenerate population with finite variance, the normal is the only distribution for which",
+        "it holds (Lukacs, 1942)."
       ),
       shiny::p(
         "Dividing numerator and denominator of the \\(t\\)-statistic by \\(\\sigma\\) cancels the unknown parameter",
         "and leaves the ratio of two independent pieces (Casella and Berger, eq. 5.3.5 and Definition 5.3.4;",
-        "Morettin and Bussab, Theorem 7.1 and section 12.10):",
+        "Morettin and Bussab, Theorem 7.1 in section 7.7.3, eq. 7.37, and section 12.10):",
         "\\(T = \\frac{\\bar{X} - \\mu}{S/\\sqrt{n}} = \\frac{Z}{\\sqrt{U / \\nu}}\\). The scatterplot shows where the",
         "heavy tails come from: even with a modest \\(|Z|\\) (say, 1.2), a small sample can come out tightly",
         "clustered by accident, which gives \\(S/\\sigma\\) well below 1 and sends \\(|T|\\) to 4 or 5. Using the",
@@ -77,9 +81,11 @@ texto_origem_t <- function() {
         "density decays as a power, \\((1 + t^2/\\nu)^{-(\\nu+1)/2}\\), rather than exponentially like",
         "\\(e^{-z^2/2}\\). So \\(E(|T|^r) < \\infty\\) only for \\(r < \\nu\\), and the moment generating function",
         "does not exist for any finite \\(\\nu\\). What if the population is not normal, such as an exponential?",
-        "In small samples, \\(\\bar{X}\\) and \\(S^2\\) become positively correlated (samples with draws in the right",
-        "tail have a high mean and a high spread at once), and \\(T\\) turns skewed until the Central Limit Theorem",
-        "and Slutsky's theorem restore the approximation for large \\(n\\)."
+        "Then \\(\\bar{X}\\) and \\(S^2\\) become positively correlated (samples with draws in the right tail have a",
+        "high mean and a high spread at once), and that correlation does not vanish as \\(n\\) grows: for the",
+        "exponential it stays near 0.71. In small samples this makes \\(T\\) skewed. For large \\(n\\), what vanishes",
+        "is the effect: \\(S/\\sigma\\) concentrates at 1, and the Central Limit Theorem together with Slutsky's",
+        "theorem restores the normal approximation (Casella and Berger, Theorems 5.5.15 and 5.5.17 and Example 5.5.18)."
       ),
       shiny::p(
         shiny::strong("Try it:"),
@@ -97,27 +103,27 @@ cuidados_origem_t <- function() {
   tr(
     c(
       "Independência exclusiva da normal" = paste(
-        "X̄ e S² só são independentes quando a população é normal (Lukacs, 1942). Sob assimetria, como na",
+        "numa população não degenerada com variância finita, X̄ e S² só são independentes se ela for normal (Lukacs, 1942). Sob assimetria, como na",
         "exponencial, Z e S/σ ficam positivamente correlacionados, e o corte da t também perde cobertura em",
         "amostras pequenas."
       ),
       "E(S²) = σ², mas E(S) < σ" = paste(
-        "S² é não viesado para σ², porém a raiz quadrada puxa a média para baixo pela desigualdade de Jensen.",
+        "S² é não viesado para σ², porém a raiz quadrada puxa a média para baixo pela desigualdade de Jensen (Casella e Berger, Teorema 4.7.7).",
         "Essa oscilação de S/σ abaixo de 1 é o que joga |T| para as caudas."
       ),
-      "Recorte do histograma e momentos" = paste(
+      "Recorte do histograma e caudas" = paste(
         "as barras param em [−6; 6], mas as amostras fora do intervalo continuam no denominador da densidade;",
         "com gl pequenos, caudas extremas ficam fora da janela."
       )
     ),
     c(
       "Independence holds only for the normal" = paste(
-        "X̄ and S² are independent only when the parent population is normal (Lukacs, 1942). Under skewness,",
+        "for a non-degenerate parent population with finite variance, X̄ and S² are independent only if it is normal (Lukacs, 1942). Under skewness,",
         "as in the exponential, Z and S/σ become positively correlated, so even the t cutoff loses coverage in",
         "small samples."
       ),
       "E(S²) = σ², yet E(S) < σ" = paste(
-        "S² is unbiased for σ², but taking the square root pulls the mean down by Jensen's inequality. Those",
+        "S² is unbiased for σ², but taking the square root pulls the mean down by Jensen's inequality (Casella and Berger, Theorem 4.7.7). Those",
         "low draws of S/σ are what push |T| out into the tails."
       ),
       "Histogram window and tails" = paste(
@@ -220,7 +226,7 @@ mod_origem_t_server <- function(id, modo = shiny::reactive("light")) {
     output$grafico_hist <- shiny::renderPlot({
       pal <- paleta_modo(modo())
       barras <- histograma_recortado(sim()$t, lim = 6)
-      xs <- seq(-5, 5, length.out = 500)
+      xs <- seq(-6, 6, length.out = 600)
       nomes_c <- tr(
         c(sprintf("t teórica (%d gl)", nu()), "Normal padrão Z"),
         c(sprintf("Theoretical t (%d df)", nu()), "Standard normal Z")
@@ -241,14 +247,19 @@ mod_origem_t_server <- function(id, modo = shiny::reactive("light")) {
           data = curvas, ggplot2::aes(x = x, y = y, colour = curva, linetype = curva),
           linewidth = 1.1
         ) +
-        ggplot2::scale_colour_manual(values = c(cores_app$referencia, pal$linha), name = NULL) +
+        # Mesmas cores da aba 1: t em linha cheia, Z em tracejado vermelho
+        ggplot2::scale_colour_manual(values = c(pal$linha, cores_app$referencia), name = NULL) +
         ggplot2::scale_linetype_manual(values = c("solid", "dashed"), name = NULL) +
-        ggplot2::coord_cartesian(xlim = c(-5, 5)) +
-        ggplot2::scale_x_continuous(breaks = -5:5, labels = rotulos_eixo()) +
+        ggplot2::coord_cartesian(xlim = c(-6, 6)) +
+        ggplot2::scale_x_continuous(breaks = seq(-6, 6, 2), labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
-          title = tr("Distribuição simulada de T = (X̄ − μ) / (S/√n)", "Simulated distribution of T = (X̄ − μ) / (S/√n)"),
-          subtitle = sprintf(tr("n = %d (ν = %d gl) | %s amostras", "n = %d (ν = %d df) | %s samples"), n_deb(), nu(), fmt_num(k_deb(), 0)),
+          # plotmath: o X̄ em Unicode sai com a barra deslocada e o ν parece um v na fonte do gráfico (por isso n − 1)
+          title = tr(
+            quote(bold("Distribuição simulada de" ~ T == (bar(X) - mu) / (S / sqrt(n)))),
+            quote(bold("Simulated distribution of" ~ T == (bar(X) - mu) / (S / sqrt(n))))
+          ),
+          subtitle = sprintf(tr("n = %d (%d gl) | %s amostras", "n = %d (%d df) | %s samples"), n_deb(), nu(), fmt_num(k_deb(), 0)),
           x = "T", y = tr("Densidade", "Density"),
           caption = tr(
             "Barras: valores simulados em [−6; 6]; a densidade usa todas as amostras, inclusive as que caem fora",
@@ -293,7 +304,7 @@ mod_origem_t_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::labs(
           title = tr("Numerador Z contra denominador S/σ", "Numerator Z versus denominator S/σ"),
           subtitle = tr("Pontos abaixo do V pontilhado têm |T| = |Z| / (S/σ) > 1,96", "Points below the dotted V have |T| = |Z| / (S/σ) > 1.96"),
-          x = "Z = (X̄ − μ) / (σ/√n)", y = "S / σ = √(U / ν)",
+          x = quote(Z == (bar(X) - mu) / (sigma / sqrt(n))), y = quote(S / sigma == sqrt(U / (n - 1))),
           caption = tr("Quando S/σ sai pequeno por acaso, |T| fica grande mesmo com |Z| < 1,96", "When S/σ happens to be small, |T| grows large even for |Z| < 1.96")
         ) +
         tema_grafico(modo()) +
