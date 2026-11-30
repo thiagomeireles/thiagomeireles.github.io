@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  app.R (tópico Amostragem)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-11-27
+# Atualizado: 2026-11-30
 #
 # Entrada:
 #   - _app_scripts/apps/comum/utilitarios.R
@@ -25,24 +25,29 @@ c(list.files(pasta_comum, pattern = "\\.R$", full.names = TRUE), modulos) |>
 
 ui <- pagina_tema(
   titulo = tr("Amostragem", "Sampling"),
-  versao = tr("0.1 (novembro de 2026)", "0.1 (November 2026)"),
+  versao = tr("0.2 (novembro de 2026)", "0.2 (November 2026)"),
   descricao = tr(
     paste(
-      "Como selecionar uma amostra e dimensionar o tamanho n: comparação entre amostragem aleatória simples",
-      "com e sem reposição (fator de correção para população finita), comparação entre AAS, amostragem",
-      "estratificada e por conglomerados, e cálculo do tamanho amostral para média e proporção. O menu",
-      "\"Para ir além\" ilustra o impacto de mecanismos de coleta não ignoráveis. O conteúdo segue Morettin e",
-      "Bussab (Estatística Básica, cap. 10) e Agresti e Finlay (Statistical Methods for the Social Sciences,",
-      "cap. 2), com Casella e Berger (Statistical Inference, cap. 5) e Gelman et al. (Bayesian Data Analysis,",
-      "cap. 8) no aprofundamento."
+      "Como selecionar uma amostra probabilística e dimensionar o tamanho n: comparação entre amostragem",
+      "aleatória simples com e sem reposição (fator de correção para população finita), comparação entre",
+      "AAS, sistemática, estratificada e por conglomerados (efeito de desenho), e cálculo do tamanho",
+      "amostral para média e proporção a partir de margem de erro e confiança. O menu \"Para ir além\"",
+      "contrasta mecanismos de não resposta ignoráveis dado X (corrigidos por pós-estratificação) e",
+      "mecanismos não ignoráveis dependentes do próprio Y. O conteúdo segue Morettin e Bussab (Estatística",
+      "Básica, cap. 10) e Agresti e Finlay (Statistical Methods for the Social Sciences, caps. 2 e 5), com",
+      "Casella e Berger (Statistical Inference, cap. 5) e Gelman et al. (Bayesian Data Analysis, cap. 8)",
+      "no aprofundamento."
     ),
     paste(
-      "How to select a sample and size n: comparing simple random sampling with and without replacement",
-      "(finite population correction factor), comparing SRS, stratified and cluster sampling, and computing",
-      "sample size for means and proportions. The \"Going further\" menu illustrates nonignorable data",
-      "collection mechanisms. Content follows Agresti and Finlay (Statistical Methods for the Social Sciences,",
-      "ch. 2) and Morettin and Bussab (Estatística Básica, ch. 10), with Casella and Berger (Statistical",
-      "Inference, ch. 5) and Gelman et al. (Bayesian Data Analysis, ch. 8) in the advanced tab."
+      "How to select a probability sample and determine sample size n: comparing simple random sampling",
+      "with and without replacement (finite population correction factor), comparing SRS, systematic,",
+      "stratified, and cluster sampling (design effect), and computing sample size for means and",
+      "proportions from margin of error and confidence level. The \"Going further\" menu contrasts",
+      "nonresponse mechanisms that are ignorable given X (corrected via post-stratification) against",
+      "nonignorable mechanisms that depend on Y itself. Content follows Morettin and Bussab (Estatística",
+      "Básica, ch. 10) and Agresti and Finlay (Statistical Methods for the Social Sciences, chs. 2 and 5),",
+      "with Casella and Berger (Statistical Inference, ch. 5) and Gelman et al. (Bayesian Data Analysis,",
+      "ch. 8) in the advanced tab."
     )
   ),
   referencias = list(
