@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  app.R (tópico Simulação e bootstrap)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-11-27
+# Atualizado: 2026-12-01
 #
 # Entrada:
 #   - _app_scripts/apps/comum/utilitarios.R
@@ -17,7 +17,7 @@ options(scipen = 999)
 
 pasta_comum <- if (dir.exists("comum")) "comum" else file.path("..", "comum")
 
-modulos <- list.files("modulos", pattern = "\\.R$", full.names = TRUE)
+modulos <- sort(list.files("modulos", pattern = "\\.R$", full.names = TRUE))
 modulos <- c(modulos[basename(modulos) == "dados.R"], modulos[basename(modulos) != "dados.R"])
 
 c(list.files(pasta_comum, pattern = "\\.R$", full.names = TRUE), modulos) |>
@@ -25,29 +25,31 @@ c(list.files(pasta_comum, pattern = "\\.R$", full.names = TRUE), modulos) |>
 
 ui <- pagina_tema(
   titulo = tr("Simulação e bootstrap", "Simulation and bootstrap"),
-  versao = tr("0.1 (novembro de 2026)", "0.1 (November 2026)"),
+  versao = tr("0.2 (dezembro de 2026)", "0.2 (December 2026)"),
   descricao = tr(
-    paste(
-      "Como gerar variáveis aleatórias no computador, aproximar probabilidades e momentos por Monte Carlo e",
-      "estimar erros padrão e intervalos de confiança por reamostragem bootstrap quando não há fórmula fechada.",
-      "As três abas principais percorrem o gerador congruencial linear e o método da transformação inversa,",
-      "a transformação de Box-Müller com o erro padrão de Monte Carlo na escala 1/√M e o bootstrap não paramétrico",
-      "em dados reais e simulados. O menu \"Para ir além\" compara o bootstrap ao Método Delta em funções não",
-      "monótonas, contrasta o bootstrap paramétrico com o não paramétrico e mostra a falha do bootstrap na",
-      "fronteira de U(0, θ). O conteúdo segue Morettin e Bussab (Estatística Básica, caps. 9 e 11) e Agresti e",
-      "Finlay (Statistical Methods for the Social Sciences, cap. 5), com Casella e Berger (Statistical Inference,",
-      "caps. 1, 2 e 10), Box e Muller (1958) e Efron (1979)."
+    shiny::tagList(
+      "Como gerar variáveis aleatórias no computador, aproximar probabilidades e momentos por Monte Carlo e estimar ",
+      "erros padrão e intervalos de confiança por reamostragem ", shiny::em("bootstrap"), " quando não há fórmula ",
+      "fechada. As três abas principais tratam do gerador congruencial linear e do método da transformação inversa, ",
+      "da transformação de Box-Müller com o erro padrão de Monte Carlo na escala 1/√M e do ", shiny::em("bootstrap"),
+      " não paramétrico em amostras reais e simuladas. O menu \"Para ir além\" compara o ", shiny::em("bootstrap"),
+      " ao Método Delta em funções não monótonas, contrasta o ", shiny::em("bootstrap"), " paramétrico com o não ",
+      "paramétrico na variância amostral e examina a falha na fronteira de U(0, θ). O conteúdo segue Morettin e ",
+      "Bussab (Estatística Básica, caps. 2, 5, 7, 9, 10 e 11) e Agresti e Finlay (Statistical Methods for the Social ",
+      "Sciences, cap. 5), com Casella e Berger (Statistical Inference, caps. 1, 2, 3, 5, 7 e 10), Box e Muller (1958), ",
+      "Marsaglia (1968), Efron (1979) e Efron e Tibshirani (1993)."
     ),
     paste(
       "How to generate random variables on a computer, approximate probabilities and moments by Monte Carlo and",
-      "estimate standard errors and confidence intervals by bootstrap resampling when closed-form formulas are",
+      "estimate standard errors and confidence intervals by bootstrap resampling when closed-form expressions are",
       "unavailable. The three main tabs cover linear congruential generators and the inverse transform method,",
       "the Box-Muller transform alongside Monte Carlo standard error at the 1/√M rate and nonparametric bootstrap",
-      "on real and simulated datasets. The \"Going further\" menu compares the bootstrap against the Delta Method",
-      "for non-monotone functions, contrasts parametric and nonparametric bootstrap and illustrates bootstrap",
-      "failure at the boundary of U(0, θ). Content follows Morettin and Bussab (Estatística Básica, chs. 9 and 11)",
-      "and Agresti and Finlay (Statistical Methods for the Social Sciences, ch. 5), with Casella and Berger",
-      "(Statistical Inference, chs. 1, 2 and 10), Box and Muller (1958) and Efron (1979)."
+      "on real and simulated samples. The \"Going further\" menu compares the bootstrap against the Delta Method",
+      "for non-monotone functions, contrasts parametric and nonparametric bootstrap for the sample variance and",
+      "examines boundary failure under U(0, θ). Content follows Morettin and Bussab (Estatística Básica, chs. 2, 5,",
+      "7, 9, 10 and 11) and Agresti and Finlay (Statistical Methods for the Social Sciences, ch. 5), with Casella",
+      "and Berger (Statistical Inference, chs. 1, 2, 3, 5, 7 and 10), Box and Muller (1958), Marsaglia (1968),",
+      "Efron (1979) and Efron and Tibshirani (1993)."
     )
   ),
   referencias = list(
@@ -55,6 +57,8 @@ ui <- pagina_tema(
     referencia_artigo("Box, G. E. P., & Muller, M. E.", 1958, "A note on the generation of random normal deviates", "The Annals of Mathematical Statistics", 29, "610–611", numero = 2, doi = "10.1214/aoms/1177706645"),
     referencia_livro("Casella, G., & Berger, R. L.", 2002, "Statistical inference", "Duxbury", edicao = 2),
     referencia_artigo("Efron, B.", 1979, "Bootstrap methods: Another look at the jackknife", "The Annals of Statistics", 7, "1–26", numero = 1, doi = "10.1214/aos/1176344552"),
+    referencia_livro("Efron, B., & Tibshirani, R. J.", 1993, "An introduction to the bootstrap", "Chapman & Hall"),
+    referencia_artigo("Marsaglia, G.", 1968, "Random numbers fall mainly in the planes", "Proceedings of the National Academy of Sciences", 61, "25–28", numero = 1, doi = "10.1073/pnas.61.1.25"),
     referencia_livro("Morettin, P. A., & Bussab, W. O.", 2010, "Estatística básica", "Saraiva", edicao = 6)
   ),
   bslib::nav_panel(

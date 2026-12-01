@@ -2,7 +2,7 @@
 # Script:  mod_bootstrap.R (Aba 3: reamostragem bootstrap não paramétrica,
 #          erro padrão e intervalo percentil)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-11-27
+# Atualizado: 2026-12-01
 #
 # Entrada:
 #   - objetos e funções de _app_scripts/apps/simulacao-bootstrap/modulos/dados.R
@@ -14,60 +14,62 @@ texto_bootstrap <- function() {
   tr(
     shiny::withMathJax(
       shiny::p(
-        "Na prática empírica, não podemos voltar à população \\(F\\) para sortear centenas de novas amostras e medir",
-        "a variabilidade de um estimador \\(\\hat{\\theta}\\). A ideia central do ", shiny::em("bootstrap"),
-        " não paramétrico (Efron, 1979; Morettin e Bussab, seção 11.7; Casella e Berger, seção 10.1.4) consiste em",
-        "tratar a distribuição empírica \\(\\hat{F}_n\\) — que atribui peso \\(1/n\\) a cada observação",
-        "\\(x_1, \\dots, x_n\\) — como substituta da população: cada reamostra \\(x_1^*, \\dots, x_n^*\\) sorteia",
-        "\\(n\\) valores ", shiny::strong("com reposição"), " dos próprios dados observados, repetindo alguns pontos",
-        "e deixando em média \\((1 - 1/n)^n \\approx e^{-1} \\approx 36{,}8\\%\\) deles de fora."
+        "No trabalho empírico, não é possível retornar à população \\(F\\) para extrair centenas de novas amostras e",
+        "observar diretamente a dispersão de um estimador \\(\\hat{\\theta}\\). O princípio do ",
+        shiny::em("bootstrap"), " não paramétrico (Efron, 1979; Morettin e Bussab, seção 11.9; Casella e Berger,",
+        "seção 10.1.4) consiste em tomar a distribuição empírica \\(\\hat{F}_n\\), que atribui massa \\(1/n\\) a cada",
+        "observação \\(x_1, \\dots, x_n\\), como substituta da população: cada reamostra \\(x_1^*, \\dots, x_n^*\\)",
+        "sorteia \\(n\\) valores ", shiny::strong("com reposição"), " dos dados observados, repetindo algumas unidades",
+        "e omitindo em média \\((1 - 1/n)^n \\approx e^{-1} \\approx 36{,}8\\%\\) da amostra original."
       ),
       shiny::p(
-        "Em amostras minúsculas como \\(\\{2, 4, 9, 12\\}\\) (Casella e Berger, Exs. 1.2.20 e 10.1.19), dá para",
-        "listar todas as \\(4^4 = 256\\) reamostras ordenadas e obter a variância ", shiny::em("bootstrap"),
-        " exata \\(\\text{Var}^*(\\bar{X}) = 3{,}94\\) (eq. 10.1.9). No entanto, como \\(n^n\\) explode rapidamente",
-        "— já em \\(n = 36\\) há \\(36^{36} \\approx 1{,}06 \\times 10^{56}\\) sequências —, sorteiam-se \\(B\\)",
+        "Em amostras muito pequenas como \\(\\{2, 4, 9, 12\\}\\) (Casella e Berger, Exs. 1.2.20 e 10.1.19),",
+        "enumeram-se todas as \\(4^4 = 256\\) reamostras ordenadas para obter a variância ", shiny::em("bootstrap"),
+        " exata \\(\\text{Var}^*(\\bar{X}) = 3{,}94\\) (eq. 10.1.9). Como \\(n^n\\) cresce de modo explosivo — já em",
+        "\\(n = 36\\) existem \\(36^{36} \\approx 1{,}06 \\times 10^{56}\\) sequências —, sorteiam-se \\(B\\)",
         "reamostras de Monte Carlo para aproximar o erro padrão por",
         "\\(\\text{EP}_B^*(\\hat{\\theta}) = \\sqrt{(B - 1)^{-1} \\sum_{b=1}^{B} (\\hat{\\theta}_b^* - \\bar{\\theta}^*)^2}\\)",
-        "(eq. 10.1.11) e construir o intervalo pelo método percentil entre os quantis \\(\\alpha/2\\) e",
-        "\\(1 - \\alpha/2\\) das estimativas reamostradas (Agresti e Finlay, seção 5.5), valendo para mediana,",
-        "desvio padrão ou coeficiente de variação sem exigir derivação analítica."
+        "(Casella e Berger, eq. 10.1.11; Morettin e Bussab, seção 11.9, eq. 11.54) e formar o intervalo percentil",
+        "pelos quantis \\(\\alpha/2\\) e \\(1 - \\alpha/2\\) das estimativas reamostradas (Agresti e Finlay,",
+        "seção 5.5; Efron e Tibshirani, 1993), aplicando o mesmo procedimento à mediana, ao desvio padrão ou ao",
+        "coeficiente de variação sem derivação algébrica adicional."
       ),
       shiny::p(
         shiny::strong("Experimente:"),
         "escolha a renda simulada assimétrica, compare os botões \"Nova amostra da população\" e \"Novas B reamostras\"",
-        "e suba \\(B\\) de \\(100\\) para \\(3.000\\). Aumentar \\(B\\) estabiliza a forma do histograma ao redor da",
-        "estimativa \\(\\hat{\\theta}\\) da amostra atual, mas só um \\(n\\) maior aproxima \\(\\hat{\\theta}\\) do",
-        "parâmetro populacional verdadeiro."
+        "e eleve \\(B\\) de \\(100\\) para \\(3.000\\). Aumentar \\(B\\) estabiliza o histograma ao redor do",
+        "\\(\\hat{\\theta}\\) da amostra observada, ao passo que apenas um \\(n\\) maior aproxima \\(\\hat{\\theta}\\)",
+        "do parâmetro populacional \\(\\theta\\)."
       )
     ),
     shiny::withMathJax(
       shiny::p(
-        "In empirical work, we cannot go back to the population \\(F\\) to draw hundreds of fresh samples and",
-        "observe how much an estimator \\(\\hat{\\theta}\\) varies. The core idea of the nonparametric bootstrap",
-        "(Efron, 1979; Morettin and Bussab, section 11.7; Casella and Berger, section 10.1.4) is to treat the",
-        "empirical distribution \\(\\hat{F}_n\\) — which places weight \\(1/n\\) on each observed point",
-        "\\(x_1, \\dots, x_n\\) — as a stand-in for the population: each bootstrap resample \\(x_1^*, \\dots, x_n^*\\)",
-        "draws \\(n\\) values ", shiny::strong("with replacement"), " from the observed data, duplicating some points",
-        "while leaving out an average of \\((1 - 1/n)^n \\approx e^{-1} \\approx 36.8\\%\\) of them."
+        "In empirical work, one cannot return to the population \\(F\\) to draw hundreds of fresh samples and",
+        "directly observe how much an estimator \\(\\hat{\\theta}\\) varies. The nonparametric bootstrap",
+        "(Efron, 1979; Morettin and Bussab, section 11.9; Casella and Berger, section 10.1.4) treats the empirical",
+        "distribution \\(\\hat{F}_n\\), which assigns probability \\(1/n\\) to each observed value",
+        "\\(x_1, \\dots, x_n\\), as a surrogate for the population: each resample \\(x_1^*, \\dots, x_n^*\\) draws",
+        "\\(n\\) values ", shiny::strong("with replacement"), " from the observed data, duplicating some observations",
+        "while omitting on average \\((1 - 1/n)^n \\approx e^{-1} \\approx 36.8\\%\\) of the original sample."
       ),
       shiny::p(
-        "For a tiny dataset such as \\(\\{2, 4, 9, 12\\}\\) (Casella and Berger, Exs. 1.2.20 and 10.1.19), one can",
-        "enumerate all \\(4^4 = 256\\) ordered resamples and compute the exact bootstrap variance",
-        "\\(\\text{Var}^*(\\bar{X}) = 3.94\\) (eq. 10.1.9). Because \\(n^n\\) grows explosively — already",
-        "\\(36^{36} \\approx 1.06 \\times 10^{56}\\) at \\(n = 36\\) — we instead draw \\(B\\) Monte Carlo resamples",
-        "to approximate the standard error via",
+        "On a very small dataset such as \\(\\{2, 4, 9, 12\\}\\) (Casella and Berger, Exs. 1.2.20 and 10.1.19), all",
+        "\\(4^4 = 256\\) ordered resamples can be enumerated to obtain the exact bootstrap variance",
+        "\\(\\text{Var}^*(\\bar{X}) = 3.94\\) (eq. 10.1.9). Because \\(n^n\\) grows explosively — reaching",
+        "\\(36^{36} \\approx 1.06 \\times 10^{56}\\) at \\(n = 36\\) — one draws \\(B\\) Monte Carlo resamples to",
+        "approximate the standard error via",
         "\\(\\text{SE}_B^*(\\hat{\\theta}) = \\sqrt{(B - 1)^{-1} \\sum_{b=1}^{B} (\\hat{\\theta}_b^* - \\bar{\\theta}^*)^2}\\)",
-        "(eq. 10.1.11) and form the percentile confidence interval from the \\(\\alpha/2\\) and \\(1 - \\alpha/2\\)",
-        "quantiles of \\(\\hat{\\theta}_b^*\\) (Agresti and Finlay, section 5.5), applying the exact same recipe to",
-        "medians, standard deviations or coefficients of variation."
+        "(Casella and Berger, eq. 10.1.11; Morettin and Bussab, section 11.9, eq. 11.54) and build the percentile",
+        "confidence interval from the \\(\\alpha/2\\) and \\(1 - \\alpha/2\\) quantiles of \\(\\hat{\\theta}_b^*\\)",
+        "(Agresti and Finlay, section 5.5; Efron and Tibshirani, 1993), applying the same recipe to medians, standard",
+        "deviations or coefficients of variation."
       ),
       shiny::p(
         shiny::strong("Try it:"),
         "select simulated right-skewed income, contrast \"Draw new sample from population\" with \"Draw fresh B resamples\"",
         "and raise \\(B\\) from \\(100\\) to \\(3,000\\). Increasing \\(B\\) stabilizes the histogram around the",
         "current sample's \\(\\hat{\\theta}\\), whereas only a larger \\(n\\) pulls \\(\\hat{\\theta}\\) closer to",
-        "the true population parameter."
+        "the true population parameter \\(\\theta\\)."
       )
     )
   )
@@ -77,30 +79,30 @@ cuidados_bootstrap <- function() {
   tr(
     c(
       "A distribuição bootstrap centra em θ̂, não em θ" = paste(
-        "reamostrar os mesmos n dados não acrescenta informação nova sobre a população nem corrige viés de seleção:",
-        "se a amostra original for atípica ou enviesada, a distribuição bootstrap se concentrará no lugar errado."
+        "reamostrar as mesmas n observações não acrescenta informação sobre a população nem corrige viés de seleção:",
+        "se a amostra original for enviesada ou atípica, a distribuição bootstrap se concentrará em torno de θ̂, longe de θ."
       ),
-      "Duas camadas de aproximação (B → ∞ vs. n → ∞)" = paste(
-        "como destacam Casella e Berger (seção 10.1.4), EP*_B converge a EP* quando B → ∞ dentro da amostra fixa",
-        "(aproximador de Monte Carlo), mas EP* só converge ao verdadeiro EP(θ̂) quando n → ∞ em amostragem iid."
+      "Dois limites distintos (B → ∞ vs. n → ∞)" = paste(
+        "conforme Casella e Berger (seção 10.1.4), EP*_B converge a EP* quando B → ∞ dentro da amostra fixa",
+        "(aproximador de Monte Carlo), mas EP* só converge ao verdadeiro EP(θ̂) (Morettin e Bussab, seção 11.7) quando n → ∞ sob amostragem iid."
       ),
       "Sem reposição não há bootstrap" = paste(
-        "sortear n observações sem reposição de uma amostra de tamanho n apenas embaralha os mesmos valores e devolve",
-        "exatamente o mesmo θ̂ em todas as réplicas, produzindo erro padrão zero."
+        "sortear n elementos sem reposição de uma amostra de tamanho n apenas permuta os mesmos números e devolve",
+        "exatamente o mesmo θ̂ em todas as réplicas, gerando erro padrão nulo."
       )
     ),
     c(
       "The bootstrap distribution centers at θ̂, not θ" = paste(
-        "resampling the same n observations adds no new information about the population and cannot fix sampling",
-        "bias: if the original sample is atypical or biased, the bootstrap distribution centers at the wrong value."
+        "resampling the same n observations adds no new population information and cannot correct selection bias:",
+        "if the original sample is biased or atypical, the bootstrap distribution concentrates around θ̂ rather than θ."
       ),
       "Two distinct limits (B → ∞ vs. n → ∞)" = paste(
-        "as Casella and Berger (section 10.1.4) emphasize, SE*_B converges to SE* as B → ∞ given the fixed sample",
-        "(Monte Carlo approximator), whereas SE* converges to the true SE(θ̂) only as n → ∞ under iid sampling."
+        "as Casella and Berger (section 10.1.4) note, SE*_B converges to SE* as B → ∞ given the fixed sample",
+        "(Monte Carlo approximator), whereas SE* converges to the true SE(θ̂) (Morettin and Bussab, section 11.7) only as n → ∞ under iid sampling."
       ),
       "Without replacement there is no bootstrap" = paste(
         "drawing n items without replacement from a sample of size n merely permutes the exact same numbers and",
-        "returns the identical θ̂ every time, yielding a standard error of zero."
+        "returns the identical θ̂ on every draw, yielding a standard error of zero."
       )
     )
   )
@@ -112,6 +114,16 @@ rotulo_estat_boot <- function(estat) {
     mediana = tr("Mediana (md)", "Median (md)"),
     dp      = tr("Desvio padrão (s)", "Standard deviation (s)"),
     cv      = tr("Coeficiente de variação (s / x̄)", "Coefficient of variation (s / x̄)")
+  )
+}
+
+# Rótulo seguro para eixos do ggplot2 (sem diacríticos combinantes)
+rotulo_eixo_estat_boot <- function(estat) {
+  switch(estat,
+    media   = tr("Média amostral", "Sample mean"),
+    mediana = tr("Mediana amostral (md)", "Sample median (md)"),
+    dp      = tr("Desvio padrão amostral (s)", "Sample standard deviation (s)"),
+    cv      = tr("Coeficiente de variação", "Coefficient of variation")
   )
 }
 
@@ -222,23 +234,38 @@ mod_bootstrap_server <- function(id, modo = shiny::reactive("light")) {
       )
     })
 
+    n_sim_deb <- shiny::reactive({
+      if (!is.null(input$n_sim) && is.finite(input$n_sim)) as.integer(input$n_sim) else 35L
+    }) |> shiny::debounce(250)
+
     amostra_atual <- shiny::reactive({
       cfg <- cfg_conj()
       if (isTRUE(cfg$fixo)) return(cfg$gerar(NULL))
       input$nova_amostra
-      n_val <- if (!is.null(input$n_sim) && is.finite(input$n_sim)) as.integer(input$n_sim) else 35L
-      cfg$gerar(n_val)
+      cfg$gerar(n_sim_deb())
     })
 
-    boot_res <- shiny::reactive({
+    # Matriz máxima de índices sorteada apenas quando muda a amostra ou o botão "reamostrar",
+    # preservando as mesmas reamostras ao trocar estatística, nível γ ou B
+    indices_boot <- shiny::reactive({
       input$reamostrar
-      shiny::req(input$estat, is.finite(input$b_rep), input$gama)
       x <- amostra_atual()
+      sortear_indices_bootstrap(length(x), b_max = 4000L)
+    })
+
+    b_rep_deb <- shiny::reactive({
+      shiny::req(is.finite(input$b_rep))
+      as.integer(input$b_rep)
+    }) |> shiny::debounce(250)
+
+    boot_res <- shiny::reactive({
+      shiny::req(input$estat, input$gama)
       executar_bootstrap_np(
-        x = x,
+        x = amostra_atual(),
         estat = input$estat,
-        b_rep = as.integer(input$b_rep),
-        gama = as.numeric(input$gama)
+        b_rep = b_rep_deb(),
+        gama = as.numeric(input$gama),
+        idx_mat = indices_boot()
       )
     })
 
@@ -287,7 +314,7 @@ mod_bootstrap_server <- function(id, modo = shiny::reactive("light")) {
 
     output$vb_ic <- shiny::renderText({
       r <- boot_res()
-      sprintf("[%s; %s]", fmt_num(r$ic_perc[1], 2), fmt_num(r$ic_perc[2], 2))
+      fmt_intervalo(r$ic_perc[1], r$ic_perc[2], 2)
     })
 
     output$vb_ic_sub <- shiny::renderText({
@@ -343,17 +370,20 @@ mod_bootstrap_server <- function(id, modo = shiny::reactive("light")) {
         tema_grafico(modo()) +
         ggplot2::theme(legend.position = "top") +
         ggplot2::labs(
-          title = sprintf(tr("Reamostra individual nº %d", "Individual resample #%d"), k),
+          title = sprintf(tr("Reamostra individual n.º %d", "Individual resample #%d"), k),
           subtitle = sprintf(
-            tr("Fora desta reamostra: %s (teórico (1 − 1/n)ⁿ = %s)", "Left out of this resample: %s (theoretical (1 − 1/n)ⁿ = %s)"),
+            tr("Omitidas nesta reamostra: %s (esperado (1 − 1/n)^n = %s)", "Omitted in this resample: %s (expected (1 − 1/n)^n = %s)"),
             fmt_pct(prop_fora_emp, 1), fmt_pct(r$prop_fora_teo, 1)
           ),
-          x = tr("Índice na amostra ordenada (1 … n)", "Rank in ordered sample (1 … n)"),
+          x = tr("Ordem na amostra classificada (1 a n)", "Rank in sorted sample (1 to n)"),
           y = cfg_conj()$unidade,
           colour = NULL,
           caption = cfg_conj()$fonte
         )
-    })
+    }, alt = shiny::reactive(tr(
+      "Gráfico das observações da amostra ordenada destacando unidades omitidas, sorteadas uma vez e repetidas na reamostra selecionada",
+      "Plot of sorted sample observations highlighting omitted, single-draw and repeated units in the selected resample"
+    )))
 
     output$grafico_dist_boot <- shiny::renderPlot({
       r <- boot_res()
@@ -381,9 +411,15 @@ mod_bootstrap_server <- function(id, modo = shiny::reactive("light")) {
       }
 
       sub_txt <- if (!is.null(pr)) {
-        tr("Traço cheio: θ̂ da amostra | Tracejado vermelho: θ verdadeiro | Faixa: IC percentil", "Solid line: sample θ̂ | Dashed red: true θ | Band: percentile CI")
+        tr(
+          "Traço contínuo: estimativa amostral | Tracejado vermelho: θ populacional | Faixa: IC percentil",
+          "Solid line: sample estimate | Dashed red: population θ | Band: percentile CI"
+        )
       } else {
-        tr("Traço cheio: θ̂ da amostra | Pontilhado e faixa azul: limites do IC percentil", "Solid line: sample θ̂ | Dotted lines and blue band: percentile CI limits")
+        tr(
+          "Traço contínuo: estimativa amostral | Pontilhado e faixa azul: limites do IC percentil",
+          "Solid line: sample estimate | Dotted lines and blue band: percentile CI limits"
+        )
       }
 
       g +
@@ -391,13 +427,22 @@ mod_bootstrap_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         tema_grafico(modo()) +
         ggplot2::labs(
-          title = tr("Distribuição das B estimativas θ̂*_b", "Distribution of the B bootstrap estimates θ̂*_b"),
+          title = sprintf(
+            tr("Distribuição bootstrap das B = %s reamostras", "Bootstrap distribution across B = %s resamples"),
+            formatar_inteiro(r$b_rep)
+          ),
           subtitle = sub_txt,
-          x = rotulo_estat_boot(r$estat),
+          x = rotulo_eixo_estat_boot(r$estat),
           y = tr("Densidade", "Density"),
-          caption = tr("Efron (1979); Morettin e Bussab, seção 11.7; Agresti e Finlay, seção 5.5", "Efron (1979); Morettin and Bussab, section 11.7; Agresti and Finlay, section 5.5")
+          caption = tr(
+            "Efron (1979); Morettin e Bussab, seção 11.9; Agresti e Finlay, seção 5.5",
+            "Efron (1979); Morettin and Bussab, section 11.9; Agresti and Finlay, section 5.5"
+          )
         )
-    })
+    }, alt = shiny::reactive(tr(
+      "Histograma da distribuição bootstrap da estatística escolhida com faixa do intervalo de confiança percentil",
+      "Histogram of the bootstrap distribution of the chosen statistic with the percentile confidence interval band"
+    )))
 
     output$tabela_comp <- shiny::renderUI({
       r <- boot_res()

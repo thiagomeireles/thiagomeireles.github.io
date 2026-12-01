@@ -2,7 +2,7 @@
 # Script:  mod_prng_inversa.R (Aba 1: gerador congruencial linear e método da
 #          transformação inversa)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-11-27
+# Atualizado: 2026-12-01
 #
 # Entrada:
 #   - objetos e funções de _app_scripts/apps/simulacao-bootstrap/modulos/dados.R
@@ -14,55 +14,59 @@ texto_prng_inversa <- function() {
   tr(
     shiny::withMathJax(
       shiny::p(
-        "Computadores executam operações determinísticas e, por isso, não produzem aleatoriedade física sem hardware",
-        "externo. Em simulação estatística, recorre-se a sequências pseudoaleatórias em \\((0, 1)\\) que imitam",
-        "sorteios independentes de \\(U(0, 1)\\), mantendo a reprodutibilidade exata quando a semente \\(x_0\\) é",
-        "fixada (Morettin e Bussab, seção 9.1). No gerador congruencial linear, cada inteiro sai de",
-        "\\(x_{k+1} = (a x_k + c) \\bmod m\\) e é reescalado por \\(u_k = x_k / m\\); no entanto, a qualidade da",
-        "sequência depende de \\((a, c, m)\\), uma vez que constantes mal escolhidas geram ciclos curtos ou prendem",
-        "os pares consecutivos \\((u_k, u_{k+1})\\) em retas paralelas mesmo quando o histograma marginal parece uniforme."
+        "Computadores executam aritmética determinística e, sem fonte física externa, não produzem aleatoriedade",
+        "genuína. Na simulação estatística, recorre-se a sequências pseudoaleatórias em \\((0, 1)\\) que imitam",
+        "sorteios independentes de \\(U(0, 1)\\) e asseguram reprodutibilidade exata sempre que a semente \\(x_0\\)",
+        "é fixada (Morettin e Bussab, seção 9.1). No gerador congruencial linear, cada inteiro é obtido por",
+        "\\(x_{k+1} = (a x_k + c) \\bmod m\\) e reescalado como \\(u_k = x_k / m\\) (seção 9.1, Problemas 1 e 2);",
+        "no entanto, a qualidade da sequência depende diretamente de \\((a, c, m)\\), uma vez que constantes mal",
+        "escolhidas produzem ciclos curtos ou confinam os pares consecutivos \\((u_k, u_{k+1})\\) a poucas retas",
+        "paralelas mesmo quando a distribuição marginal parece uniforme (Marsaglia, 1968)."
       ),
       shiny::p(
-        "Uma vez obtida uma sequência uniforme confiável, o Teorema da Transformação Integral de Probabilidade",
-        "(Casella e Berger, Teo. 2.1.10; Morettin e Bussab, seção 9.2) converte \\(U \\sim U(0, 1)\\) em qualquer",
-        "distribuição-alvo \\(F_X\\). De forma mais específica, basta aplicar a inversa generalizada",
-        "\\(X = F_X^{-1}(U) = \\inf\\{x : F_X(x) \\ge U\\}\\) (Casella e Berger, eq. 2.1.13): na exponencial de",
-        "média \\(\\beta\\), \\(F_X(x) = 1 - e^{-x/\\beta}\\) leva diretamente a \\(X = -\\beta \\ln(1 - U)\\);",
-        "já em variáveis discretas como Poisson e binomial, os degraus horizontais de \\(F_X\\) acumulam todos os",
-        "valores de \\(U\\) que caem em \\((F_X(x_{i-1}), F_X(x_i)]\\) exatamente sobre o ponto \\(x_i\\), com",
-        "probabilidade igual à altura do salto \\(P(X = x_i)\\)."
+        "Dispondo de uma sequência uniforme confiável, o Teorema da Transformação Integral de Probabilidade",
+        "(Casella e Berger, Teo. 2.1.10; Morettin e Bussab, seção 9.2, Teo. 9.1) converte \\(U \\sim U(0, 1)\\) em",
+        "qualquer distribuição-alvo \\(F_X\\). De forma mais específica, aplica-se a inversa generalizada",
+        "\\(X = F_X^{-1}(U) = \\inf\\{x : F_X(x) \\ge U\\}\\) (Casella e Berger, eqs. 2.1.13 e 5.6.7; Morettin e",
+        "Bussab, eq. 9.2): na exponencial de média \\(\\beta\\), \\(F_X(x) = 1 - e^{-x/\\beta}\\) conduz a",
+        "\\(X = -\\beta \\ln(1 - U)\\) (Morettin e Bussab, seção 9.3, Ex. 9.10; Casella e Berger, Ex. 5.6.3); já em",
+        "variáveis discretas como Poisson e binomial, os patamares de \\(F_X\\) concentram todo \\(U\\) pertencente",
+        "a \\((F_X(x_{i-1}), F_X(x_i)]\\) sobre \\(x_i\\), com probabilidade igual ao salto \\(P(X = x_i)\\)",
+        "(Morettin e Bussab, seção 9.5, Problemas 19 e 20)."
       ),
       shiny::p(
         shiny::strong("Experimente:"),
-        "mantenha a exponencial com \\(\\beta = 2\\) e troque o gerador de período longo pelo de retas paralelas",
-        "e depois pelo de ciclo curto. Observe como o gráfico de pares \\((u_k, u_{k+1})\\) denuncia imediatamente",
-        "a estrutura determinística e, no ciclo curto, esburaca o histograma da variável transformada."
+        "mantenha a exponencial com \\(\\beta = 2\\) e alterne do gerador de período longo para o de retas paralelas",
+        "e, em seguida, para o de ciclo curto. O diagrama de pares \\((u_k, u_{k+1})\\) expõe de imediato o",
+        "reticulado determinístico e, no ciclo curto, abre lacunas visíveis no histograma da variável transformada."
       )
     ),
     shiny::withMathJax(
       shiny::p(
-        "Computers execute deterministic arithmetic and therefore do not produce physical randomness without external",
-        "hardware. Statistical simulation relies instead on pseudorandom sequences in \\((0, 1)\\) that mimic",
+        "Computers execute deterministic arithmetic and, without external physical hardware, do not generate genuine",
+        "randomness. Statistical simulation instead relies on pseudorandom sequences in \\((0, 1)\\) that mimic",
         "independent \\(U(0, 1)\\) draws while guaranteeing exact reproducibility whenever the seed \\(x_0\\) is fixed",
-        "(Morettin and Bussab, section 9.1). In a linear congruential generator, each integer follows",
-        "\\(x_{k+1} = (a x_k + c) \\bmod m\\) and is scaled to \\(u_k = x_k / m\\); however, sequence quality",
-        "hinges on \\((a, c, m)\\), since poorly chosen constants produce short cycles or trap consecutive pairs",
-        "\\((u_k, u_{k+1})\\) on parallel lines even when the one-dimensional histogram looks uniform."
+        "(Morettin and Bussab, section 9.1). In a linear congruential generator, each integer is computed via",
+        "\\(x_{k+1} = (a x_k + c) \\bmod m\\) and scaled as \\(u_k = x_k / m\\) (section 9.1, Problems 1 and 2);",
+        "however, sequence quality depends directly on \\((a, c, m)\\), because poorly chosen constants produce short",
+        "cycles or confine consecutive pairs \\((u_k, u_{k+1})\\) to a few parallel lines even when the marginal",
+        "histogram looks uniform (Marsaglia, 1968)."
       ),
       shiny::p(
-        "Once a reliable uniform stream is available, the Probability Integral Transformation (Casella and Berger,",
-        "Thm. 2.1.10; Morettin and Bussab, section 9.2) maps \\(U \\sim U(0, 1)\\) onto any target distribution",
+        "Given a reliable uniform stream, the Probability Integral Transformation (Casella and Berger, Thm. 2.1.10;",
+        "Morettin and Bussab, section 9.2, Thm. 9.1) maps \\(U \\sim U(0, 1)\\) onto any target distribution",
         "\\(F_X\\). More specifically, applying the generalized inverse",
-        "\\(X = F_X^{-1}(U) = \\inf\\{x : F_X(x) \\ge U\\}\\) (Casella and Berger, eq. 2.1.13) yields",
-        "\\(X = -\\beta \\ln(1 - U)\\) for an exponential with mean \\(\\beta\\), whereas for discrete models such",
-        "as the Poisson and binomial, the flat steps of \\(F_X\\) map every \\(U\\) in \\((F_X(x_{i-1}), F_X(x_i)]\\)",
-        "onto \\(x_i\\) with probability equal to the jump height \\(P(X = x_i)\\)."
+        "\\(X = F_X^{-1}(U) = \\inf\\{x : F_X(x) \\ge U\\}\\) (Casella and Berger, eqs. 2.1.13 and 5.6.7; Morettin",
+        "and Bussab, eq. 9.2) gives \\(X = -\\beta \\ln(1 - U)\\) for an exponential with mean \\(\\beta\\) (Morettin",
+        "and Bussab, section 9.3, Ex. 9.10; Casella and Berger, Ex. 5.6.3), whereas for discrete models such as the",
+        "Poisson and binomial, the flat steps of \\(F_X\\) map every \\(U\\) in \\((F_X(x_{i-1}), F_X(x_i)]\\) onto",
+        "\\(x_i\\) with probability equal to the jump \\(P(X = x_i)\\) (Morettin and Bussab, section 9.5, Problems 19 and 20)."
       ),
       shiny::p(
         shiny::strong("Try it:"),
         "keep the exponential with \\(\\beta = 2\\) and switch from the long-period generator to parallel lines and",
-        "then to the short cycle. Watch how the \\((u_k, u_{k+1})\\) pair plot immediately exposes the lattice",
-        "structure and, under the short cycle, punches gaps into the transformed histogram."
+        "then to the short cycle. The \\((u_k, u_{k+1})\\) pair plot immediately exposes the deterministic lattice",
+        "and, under the short cycle, leaves visible gaps across the transformed histogram."
       )
     )
   )
@@ -71,31 +75,31 @@ texto_prng_inversa <- function() {
 cuidados_prng_inversa <- function() {
   tr(
     c(
-      "Uniformidade em 1D não garante independência" = paste(
-        "o gerador a = 65, c = 1, m = 2.048 percorre todas as 2.048 frações k/m uma vez por ciclo, dando média",
-        "próxima de 0,5, mas falha em dimensões maiores porque u_{k+1} depende fortemente de u_k."
+      "Uniformidade marginal não implica independência" = paste(
+        "o gerador a = 65, c = 1, m = 2.048 percorre todas as 2.048 frações k/m uma vez por período, produzindo média",
+        "próxima de 0,5, mas falha em duas dimensões porque u_{k+1} permanece acoplado linearmente a u_k (Marsaglia, 1968)."
       ),
       "Parametrização da exponencial nos livros e no R" = paste(
-        "Morettin e Bussab (seção 9.2) e Casella e Berger (Ex. 2.2.2) escrevem Exp(β) com média β e variância β²;",
+        "Morettin e Bussab (seção 7.4.3) e Casella e Berger (seção 3.3) parametrizam Exp(β) pela média β (variância β²);",
         "no R, stats::rexp() recebe a taxa rate = 1 / β."
       ),
-      "Semente fixa reproduz, não melhora a amostra" = paste(
-        "trocar a semente x₀ apenas desloca o ponto de partida no ciclo do gerador; para reduzir a variabilidade",
-        "entre os momentos simulados e os teóricos, é preciso aumentar n (Morettin e Bussab, seção 9.4)."
+      "Semente fixa garante reprodutibilidade, não precisão" = paste(
+        "alterar a semente x₀ apenas desloca o ponto inicial ao longo do ciclo do gerador (Morettin e Bussab, seção 9.1);",
+        "aproximar os momentos simulados dos teóricos requer aumentar n num gerador de período longo (Casella e Berger, seção 5.5)."
       )
     ),
     c(
-      "1D uniformity does not imply independence" = paste(
-        "the generator a = 65, c = 1, m = 2,048 visits all 2,048 fractions k/m once per period, giving a mean near",
-        "0.5, yet fails in two dimensions because u_{k+1} is tightly tied to u_k."
+      "Marginal uniformity does not imply independence" = paste(
+        "the generator a = 65, c = 1, m = 2,048 visits all 2,048 fractions k/m once per period, yielding a mean near",
+        "0.5, yet fails in two dimensions because u_{k+1} remains linearly tied to u_k (Marsaglia, 1968)."
       ),
       "Exponential parameterization in textbooks vs. R" = paste(
-        "Morettin and Bussab (section 9.2) and Casella and Berger (Ex. 2.2.2) write Exp(β) with mean β and variance",
-        "β², whereas R's stats::rexp() takes rate = 1 / β."
+        "Morettin and Bussab (section 7.4.3) and Casella and Berger (section 3.3) parameterize Exp(β) by its mean β",
+        "(variance β²), whereas R's stats::rexp() takes rate = 1 / β."
       ),
-      "Fixing the seed ensures reproducibility, not accuracy" = paste(
-        "changing the seed x₀ only shifts the starting point along the generator's cycle; bringing simulated",
-        "moments closer to theoretical ones requires increasing n (Morettin and Bussab, section 9.4)."
+      "Fixing the seed ensures reproducibility, not precision" = paste(
+        "changing the seed x₀ only shifts the starting point along the generator's cycle (Morettin and Bussab, section 9.1);",
+        "bringing simulated moments closer to theoretical ones requires increasing n with a long-period generator (Casella and Berger, section 5.5)."
       )
     )
   )
@@ -130,7 +134,7 @@ mod_prng_inversa_ui <- function(id) {
     bslib::layout_columns(
       fill = FALSE,
       bslib::value_box(
-        title = tr("Valores distintos de uₖ na amostra", "Distinct uₖ values in sample"),
+        title = tr("Valores distintos na sequência u", "Distinct values in sequence u"),
         value = shiny::textOutput(ns("vb_distintos")),
         shiny::textOutput(ns("vb_distintos_sub")),
         theme = "primary"
@@ -142,7 +146,7 @@ mod_prng_inversa_ui <- function(id) {
         theme = "info"
       ),
       bslib::value_box(
-        title = tr("Fórmula de inversão usada", "Inversion formula applied"),
+        title = tr("Fórmula de inversão aplicada", "Inversion formula applied"),
         value = shiny::textOutput(ns("vb_formula")),
         shiny::textOutput(ns("vb_fonte_curta")),
         theme = NULL
@@ -201,16 +205,21 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
       )
     })
 
+    controles_lcg <- shiny::reactive({
+      shiny::req(is.finite(input$semente), is.finite(input$n_sim))
+      list(semente = input$semente, n_sim = input$n_sim)
+    }) |> shiny::debounce(250)
+
     param_atual <- shiny::reactive({
       m <- mod_cfg()
       val <- input[[paste0("param_", input$modelo)]]
       if (!is.null(val) && is.finite(val)) val else m$padrao
-    })
+    }) |> shiny::debounce(250)
 
     seq_u <- shiny::reactive({
-      shiny::req(is.finite(input$semente), is.finite(input$n_sim))
+      ctrl <- controles_lcg()
       cfg <- lcg_cfg()
-      gerar_congruencial(input$n_sim, semente = input$semente, a = cfg$a, c_inc = cfg$c_inc, m = cfg$m)
+      gerar_congruencial(ctrl$n_sim, semente = ctrl$semente, a = cfg$a, c_inc = cfg$c_inc, m = cfg$m)
     })
 
     sim_inv <- shiny::reactive({
@@ -235,7 +244,7 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
 
     output$vb_media_sub <- shiny::renderText({
       inv <- sim_inv()
-      sprintf(tr("|x̄ − E(X)| = %s", "|x̄ − E(X)| = %s"), fmt_num(abs(mean(inv$x) - inv$media_teo), 3))
+      sprintf("|x̄ − E(X)| = %s", fmt_num(abs(mean(inv$x) - inv$media_teo), 3))
     })
 
     output$vb_formula <- shiny::renderText(mod_cfg()$formula)
@@ -243,7 +252,6 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
 
     output$grafico_pares <- shiny::renderPlot({
       u <- seq_u()$u
-      p <- paleta_modo(modo())
       df_pares <- data.frame(uk = u[-length(u)], uk1 = u[-1])
 
       ggplot2::ggplot(df_pares, ggplot2::aes(x = uk, y = uk1)) +
@@ -253,16 +261,22 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::coord_fixed(ratio = 1) +
         tema_grafico(modo()) +
         ggplot2::labs(
-          title = tr("Pares consecutivos (uₖ, uₖ₊₁)", "Consecutive pairs (uₖ, uₖ₊₁)"),
+          title = tr("Pares consecutivos no quadrado unitário", "Consecutive pairs in the unit square"),
           subtitle = tr(
-            "Em [0, 1)², um bom gerador espalha pontos sem faixas ou grade",
+            "Em [0, 1)², um bom gerador espalha pontos sem faixas nem grade",
             "On [0, 1)², a good generator scatters points without stripes or grids"
           ),
-          x = "uₖ",
-          y = "uₖ₊₁",
-          caption = tr("Morettin e Bussab, seção 9.1", "Morettin and Bussab, section 9.1")
+          x = expression(u[k]),
+          y = expression(u[k + 1]),
+          caption = tr(
+            "Morettin e Bussab, seção 9.1 (Probs. 1 e 2); Marsaglia (1968)",
+            "Morettin and Bussab, section 9.1 (Probs. 1 and 2); Marsaglia (1968)"
+          )
         )
-    })
+    }, alt = shiny::reactive(tr(
+      "Gráfico de dispersão dos pares consecutivos u_k e u_{k+1} gerados no quadrado unitário",
+      "Scatter plot of consecutive pairs u_k and u_{k+1} generated in the unit square"
+    )))
 
     output$grafico_fda <- shiny::renderPlot({
       u <- seq_u()$u
@@ -320,16 +334,22 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::scale_y_continuous(limits = c(0, 1), labels = rotulos_eixo()) +
         tema_grafico(modo()) +
         ggplot2::labs(
-          title = tr("Transformação inversa x = F⁻¹(u)", "Inverse transform x = F⁻¹(u)"),
+          title = tr("Transformação inversa pela acumulada F(x)", "Inverse transform via the CDF F(x)"),
           subtitle = sprintf(
-            tr("Azul: f.d.a. F(x) | Vermelho: projeção dos primeiros %d valores de uₖ", "Blue: CDF F(x) | Red: projection of the first %d values of uₖ"),
+            tr(
+              "Azul: acumulada F(x) | Vermelho: projeção dos primeiros %d sorteios uniformes",
+              "Blue: CDF F(x) | Red: projection of the first %d uniform draws"
+            ),
             n_setas
           ),
           x = "x",
           y = "u = F(x)",
           caption = mod_cfg()$fonte
         )
-    })
+    }, alt = shiny::reactive(tr(
+      "Curva da função de distribuição acumulada F(x) com setas projetando valores uniformes u sobre o eixo x",
+      "Cumulative distribution function F(x) with arrows projecting uniform draws u onto the x axis"
+    )))
 
     output$grafico_amostra <- shiny::renderPlot({
       inv <- sim_inv()
@@ -358,7 +378,10 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
             subtitle = sprintf("n = %s", formatar_inteiro(length(inv$x))),
             x = "x", y = tr("Probabilidade / frequência relativa", "Probability / relative frequency"),
             fill = NULL,
-            caption = tr("Morettin e Bussab, seções 9.3 e 9.4", "Morettin and Bussab, sections 9.3 and 9.4")
+            caption = tr(
+              "Morettin e Bussab, seções 9.2 (eq. 9.2) e 9.5; Casella e Berger, seção 5.6.1",
+              "Morettin and Bussab, sections 9.2 (eq. 9.2) and 9.5; Casella and Berger, section 5.6.1"
+            )
           )
       } else {
         df_x <- data.frame(x = inv$x)
@@ -382,10 +405,16 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
               formatar_inteiro(length(inv$x))
             ),
             x = "x", y = tr("Densidade", "Density"),
-            caption = tr("Morettin e Bussab, seções 9.2 e 9.4", "Morettin and Bussab, sections 9.2 and 9.4")
+            caption = tr(
+              "Morettin e Bussab, seções 7.4.3 e 9.3 (Ex. 9.10); Casella e Berger, Ex. 5.6.3",
+              "Morettin and Bussab, sections 7.4.3 and 9.3 (Ex. 9.10); Casella and Berger, Ex. 5.6.3"
+            )
           )
       }
-    })
+    }, alt = shiny::reactive(tr(
+      "Comparação entre a distribuição empírica simulada pela transformação inversa e o modelo teórico exato",
+      "Comparison between the empirical distribution simulated via the inverse transform and the exact theoretical model"
+    )))
 
     output$tabela_momentos <- shiny::renderUI({
       u <- seq_u()$u
@@ -393,8 +422,8 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
       x <- inv$x
       df <- data.frame(
         Medida = c(
-          tr("Uniforme: média de uₖ", "Uniform: mean of uₖ"),
-          tr("Uniforme: variância s²(uₖ)", "Uniform: variance s²(uₖ)"),
+          tr("Uniforme: média de u", "Uniform: mean of u"),
+          tr("Uniforme: variância amostral s²(u)", "Uniform: sample variance s²(u)"),
           tr("Alvo X: média", "Target X: mean"),
           tr("Alvo X: variância (s² com n − 1)", "Target X: variance (s² with n − 1)"),
           tr("Alvo X: desvio padrão", "Target X: standard deviation")
@@ -424,8 +453,8 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
       inv <- sim_inv()
       if (s$distintos < min(30L, length(s$u))) {
         return(shiny::p(class = "mb-0", tr(
-          "Como o período m do gerador é minúsculo, os mesmos valores de uₖ se repetem dezenas de vezes: aumentar n apenas repete o ciclo sem aproximar a distribuição teórica.",
-          "Because the generator modulus m is tiny, the exact same uₖ values repeat over and over: raising n merely replays the cycle without approaching the theoretical distribution."
+          "Como o módulo m do gerador é pequeno, os mesmos valores de u se repetem dezenas de vezes: aumentar n apenas repete o ciclo sem aproximar a distribuição teórica.",
+          "Because the generator modulus m is small, the exact same u values repeat over and over: raising n merely replays the cycle without approaching the theoretical distribution."
         )))
       }
       shiny::p(class = "mb-0", sprintf(
