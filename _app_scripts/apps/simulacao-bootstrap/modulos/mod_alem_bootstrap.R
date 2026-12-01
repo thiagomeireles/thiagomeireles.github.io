@@ -340,11 +340,11 @@ mod_alem_bootstrap_server <- function(id, modo = shiny::reactive("light")) {
           ggplot2::theme(legend.position = "top") +
           ggplot2::labs(
             title = sprintf(
-              tr("Variância do estimador de p(1 − p) ao longo de p (n = %d)", "Variance of the p(1 − p) estimator across p (n = %d)"),
+              tr("Variância na Bernoulli (n = %d)", "Bernoulli variance (n = %d)"),
               d$n
             ),
             subtitle = sprintf(
-              tr("Pontos na proporção observada = %s: Delta de 1.ª ordem zera em 0,50", "Points at observed proportion = %s: 1st-order Delta hits zero at 0.50"),
+              tr("Proporção = %s | Delta 1.ª ordem zera em 0,50", "Proportion = %s | 1st-order Delta zeros at 0.50"),
               fmt_num(d$phat, 2)
             ),
             x = "p", y = expression(Var(hat(p)(1 - hat(p)))), colour = NULL, linetype = NULL,
@@ -374,14 +374,14 @@ mod_alem_bootstrap_server <- function(id, modo = shiny::reactive("light")) {
           tema_grafico(modo()) +
           ggplot2::theme(legend.position = "top") +
           ggplot2::labs(
-            title = sprintf(tr("Distribuições bootstrap da variância amostral (n = %d)", "Bootstrap distributions of sample variance (n = %d)"), d$n),
-            subtitle = tr("Traço contínuo: s² da amostra | Tracejado vermelho: σ² = 4 verdadeiro", "Solid line: sample s² | Dashed red: true σ² = 4"),
+            title = sprintf(tr("Bootstrap de S² (n = %d)", "Bootstrap of S² (n = %d)"), d$n),
+            subtitle = tr("Traço cheio: s² amostral | Tracejado: σ² = 4", "Solid line: sample s² | Dashed: true σ² = 4"),
             x = expression(S^"2*"), y = tr("Densidade", "Density"), fill = NULL, colour = NULL,
             caption = tr("Casella e Berger, Exs. 5.6.6 e 10.1.22", "Casella and Berger, Exs. 5.6.6 and 10.1.22")
           )
       } else {
-        rot_np   <- tr("Bootstrap não paramétrico X*_(n)", "Nonparametric bootstrap X*_(n)")
-        rot_real <- tr("População real X_(n) ~ U(0, θ)", "True population X_(n) ~ U(0, θ)")
+        rot_np   <- tr("Bootstrap X*_(n)", "Bootstrap X*_(n)")
+        rot_real <- tr("População X_(n) ~ U(0, θ)", "Population X_(n) ~ U(0, θ)")
         df_u <- data.frame(
           maximo = c(d$max_np, d$max_real),
           origem = factor(
@@ -402,16 +402,16 @@ mod_alem_bootstrap_server <- function(id, modo = shiny::reactive("light")) {
           tema_grafico(modo()) +
           ggplot2::theme(legend.position = "top") +
           ggplot2::labs(
-            title = tr("Átomo discreto de X*_(n) vs. distribuição real de X_(n)", "Discrete atom of X*_(n) vs. true distribution of X_(n)"),
+            title = tr("Falha na fronteira de U(0, θ)", "Boundary failure in U(0, θ)"),
             subtitle = sprintf(
-              tr("Átomo em X_(n) = %s concentra %s das reamostras; nenhuma alcança θ = %s", "Atom at X_(n) = %s holds %s of resamples; none reaches θ = %s"),
+              tr("Átomo em X_(n) = %s (%s) < θ = %s", "Atom at X_(n) = %s (%s) < θ = %s"),
               fmt_num(d$x_max, 2), fmt_pct(d$massa_atomo_emp, 1), fmt_num(d$theta, 1)
             ),
             x = tr("Máximo amostral", "Sample maximum"),
             y = tr("Densidade", "Density"), fill = NULL,
             caption = tr(
-              "Casella e Berger, Ex. 7.3.13 e seção 10.6; Efron e Tibshirani (1993, seção 7.4)",
-              "Casella and Berger, Ex. 7.3.13 and section 10.6; Efron and Tibshirani (1993, section 7.4)"
+              "Casella e Berger, Ex. 7.3.13 e 10.6; Efron e Tibshirani (1993, 7.4)",
+              "Casella and Berger, Ex. 7.3.13 and 10.6; Efron and Tibshirani (1993, 7.4)"
             )
           )
       }

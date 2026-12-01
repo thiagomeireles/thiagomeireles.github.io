@@ -261,16 +261,16 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::coord_fixed(ratio = 1) +
         tema_grafico(modo()) +
         ggplot2::labs(
-          title = tr("Pares consecutivos no quadrado unitário", "Consecutive pairs in the unit square"),
+          title = tr("Pares consecutivos", "Consecutive pairs"),
           subtitle = tr(
-            "Em [0, 1)², um bom gerador espalha pontos sem faixas nem grade",
-            "On [0, 1)², a good generator scatters points without stripes or grids"
+            "Bom gerador: sem faixas em [0, 1)²",
+            "Good generator: no stripes on [0, 1)²"
           ),
           x = expression(u[k]),
           y = expression(u[k + 1]),
           caption = tr(
-            "Morettin e Bussab, seção 9.1 (Probs. 1 e 2); Marsaglia (1968)",
-            "Morettin and Bussab, section 9.1 (Probs. 1 and 2); Marsaglia (1968)"
+            "Morettin e Bussab, 9.1; Marsaglia (1968)",
+            "Morettin and Bussab, 9.1; Marsaglia (1968)"
           )
         )
     }, alt = shiny::reactive(tr(
@@ -334,17 +334,20 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::scale_y_continuous(limits = c(0, 1), labels = rotulos_eixo()) +
         tema_grafico(modo()) +
         ggplot2::labs(
-          title = tr("Transformação inversa pela acumulada F(x)", "Inverse transform via the CDF F(x)"),
+          title = tr("Transformação inversa F(x)", "Inverse transform F(x)"),
           subtitle = sprintf(
             tr(
-              "Azul: acumulada F(x) | Vermelho: projeção dos primeiros %d sorteios uniformes",
-              "Blue: CDF F(x) | Red: projection of the first %d uniform draws"
+              "Azul: acumulada F(x) | Vermelho: %d sorteios de u",
+              "Blue: CDF F(x) | Red: %d uniform draws"
             ),
             n_setas
           ),
           x = "x",
           y = "u = F(x)",
-          caption = mod_cfg()$fonte
+          caption = tr(
+            "Morettin e Bussab, 9.2–9.5; Casella e Berger, 2.1 e 5.6",
+            "Morettin and Bussab, 9.2–9.5; Casella and Berger, 2.1 and 5.6"
+          )
         )
     }, alt = shiny::reactive(tr(
       "Curva da função de distribuição acumulada F(x) com setas projetando valores uniformes u sobre o eixo x",
@@ -374,13 +377,13 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
           tema_grafico(modo()) +
           ggplot2::theme(legend.position = "top") +
           ggplot2::labs(
-            title = tr("Frequências simuladas vs. função de probabilidade", "Simulated frequencies vs. probability mass function"),
+            title = tr("Amostra vs. modelo discreto", "Sample vs. discrete model"),
             subtitle = sprintf("n = %s", formatar_inteiro(length(inv$x))),
-            x = "x", y = tr("Probabilidade / frequência relativa", "Probability / relative frequency"),
+            x = "x", y = tr("Probabilidade / frequência", "Probability / frequency"),
             fill = NULL,
             caption = tr(
-              "Morettin e Bussab, seções 9.2 (eq. 9.2) e 9.5; Casella e Berger, seção 5.6.1",
-              "Morettin and Bussab, sections 9.2 (eq. 9.2) and 9.5; Casella and Berger, section 5.6.1"
+              "Morettin e Bussab, 9.2 e 9.5; Casella e Berger, 5.6.1",
+              "Morettin and Bussab, 9.2 and 9.5; Casella and Berger, 5.6.1"
             )
           )
       } else {
@@ -399,15 +402,15 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
           ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
           tema_grafico(modo()) +
           ggplot2::labs(
-            title = tr("Densidade simulada vs. curva teórica f(x)", "Simulated density vs. theoretical curve f(x)"),
+            title = tr("Amostra vs. densidade f(x)", "Sample vs. density f(x)"),
             subtitle = sprintf(
-              tr("Histograma de n = %s valores transformados | Linha vermelha: densidade exata", "Histogram of n = %s transformed values | Red line: exact density"),
+              tr("n = %s | Vermelho: densidade exata", "n = %s | Red: exact density"),
               formatar_inteiro(length(inv$x))
             ),
             x = "x", y = tr("Densidade", "Density"),
             caption = tr(
-              "Morettin e Bussab, seções 7.4.3 e 9.3 (Ex. 9.10); Casella e Berger, Ex. 5.6.3",
-              "Morettin and Bussab, sections 7.4.3 and 9.3 (Ex. 9.10); Casella and Berger, Ex. 5.6.3"
+              "Morettin e Bussab, 7.4.3 e Ex. 9.10; Casella e Berger, Ex. 5.6.3",
+              "Morettin and Bussab, 7.4.3 and Ex. 9.10; Casella and Berger, Ex. 5.6.3"
             )
           )
       }

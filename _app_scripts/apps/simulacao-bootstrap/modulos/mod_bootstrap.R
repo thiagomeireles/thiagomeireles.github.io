@@ -370,12 +370,12 @@ mod_bootstrap_server <- function(id, modo = shiny::reactive("light")) {
         tema_grafico(modo()) +
         ggplot2::theme(legend.position = "top") +
         ggplot2::labs(
-          title = sprintf(tr("Reamostra individual n.º %d", "Individual resample #%d"), k),
+          title = sprintf(tr("Reamostra n.º %d", "Resample #%d"), k),
           subtitle = sprintf(
-            tr("Omitidas nesta reamostra: %s (esperado (1 − 1/n)^n = %s)", "Omitted in this resample: %s (expected (1 − 1/n)^n = %s)"),
+            tr("Omitidas: %s | Esperado: %s", "Omitted: %s | Expected: %s"),
             fmt_pct(prop_fora_emp, 1), fmt_pct(r$prop_fora_teo, 1)
           ),
-          x = tr("Ordem na amostra classificada (1 a n)", "Rank in sorted sample (1 to n)"),
+          x = tr("Ordem na amostra (1 a n)", "Rank in sample (1 to n)"),
           y = cfg_conj()$unidade,
           colour = NULL,
           caption = cfg_conj()$fonte
@@ -412,13 +412,13 @@ mod_bootstrap_server <- function(id, modo = shiny::reactive("light")) {
 
       sub_txt <- if (!is.null(pr)) {
         tr(
-          "Traço contínuo: estimativa amostral | Tracejado vermelho: θ populacional | Faixa: IC percentil",
-          "Solid line: sample estimate | Dashed red: population θ | Band: percentile CI"
+          "Cheio: amostra | Tracejado: θ | Faixa: IC",
+          "Solid: sample | Dashed: true θ | Band: CI"
         )
       } else {
         tr(
-          "Traço contínuo: estimativa amostral | Pontilhado e faixa azul: limites do IC percentil",
-          "Solid line: sample estimate | Dotted lines and blue band: percentile CI limits"
+          "Traço cheio: amostra | Faixa azul: IC percentil",
+          "Solid line: sample | Blue band: percentile CI"
         )
       }
 
@@ -428,15 +428,15 @@ mod_bootstrap_server <- function(id, modo = shiny::reactive("light")) {
         tema_grafico(modo()) +
         ggplot2::labs(
           title = sprintf(
-            tr("Distribuição bootstrap das B = %s reamostras", "Bootstrap distribution across B = %s resamples"),
+            tr("Distribuição bootstrap (B = %s)", "Bootstrap distribution (B = %s)"),
             formatar_inteiro(r$b_rep)
           ),
           subtitle = sub_txt,
           x = rotulo_eixo_estat_boot(r$estat),
           y = tr("Densidade", "Density"),
           caption = tr(
-            "Efron (1979); Morettin e Bussab, seção 11.9; Agresti e Finlay, seção 5.5",
-            "Efron (1979); Morettin and Bussab, section 11.9; Agresti and Finlay, section 5.5"
+            "Efron (1979); Morettin e Bussab, 11.9; Agresti e Finlay, 5.5",
+            "Efron (1979); Morettin and Bussab, 11.9; Agresti and Finlay, 5.5"
           )
         )
     }, alt = shiny::reactive(tr(

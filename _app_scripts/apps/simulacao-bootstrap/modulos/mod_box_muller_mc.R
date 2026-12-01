@@ -298,16 +298,16 @@ mod_box_muller_mc_server <- function(id, modo = shiny::reactive("light")) {
           ggplot2::coord_fixed(ratio = 1) +
           tema_grafico(modo()) +
           ggplot2::labs(
-            title = tr("Nuvem bivariada gerada por Box-Müller", "Bivariate cloud from Box-Muller"),
+            title = tr("Par normal (Box-Müller)", "Normal pair (Box-Muller)"),
             subtitle = sprintf(
-              tr("Vermelho: réplicas na cauda X > %s (%s)", "Red: replications in tail X > %s (%s)"),
+              tr("Vermelho: cauda > %s (%s)", "Red: tail > %s (%s)"),
               fmt_num(d$corte, 2), fmt_pct(s$est1, 1)
             ),
             x = expression(X[1] == mu + sigma * Z[1]),
             y = expression(X[2] == mu + sigma * Z[2]),
             caption = tr(
-              "Box e Muller (1958); Morettin e Bussab, seção 9.3; Casella e Berger, Ex. 5.6.4",
-              "Box and Muller (1958); Morettin and Bussab, section 9.3; Casella and Berger, Ex. 5.6.4"
+              "Box e Muller (1958); Morettin e Bussab, 9.3",
+              "Box and Muller (1958); Morettin and Bussab, 9.3"
             )
           )
       } else if (identical(s$cenario, "pi_circulo")) {
@@ -333,15 +333,15 @@ mod_box_muller_mc_server <- function(id, modo = shiny::reactive("light")) {
           ggplot2::coord_fixed(ratio = 1) +
           tema_grafico(modo()) +
           ggplot2::labs(
-            title = tr("Sorteio uniforme no quarto de círculo", "Uniform sampling in the quarter circle"),
+            title = tr("Quarto de círculo", "Quarter circle"),
             subtitle = sprintf(
-              tr("Em azul: pontos no círculo (estimativa 4 × proporção = %s)", "Blue: points inside circle (estimate 4 × proportion = %s)"),
+              tr("Azul: no círculo (4 × prop. = %s)", "Blue: inside (4 × prop. = %s)"),
               fmt_num(s$est1, 4)
             ),
             x = expression(U[1]), y = expression(U[2]),
             caption = tr(
-              "Morettin e Bussab, Prob. 5.49 e seções 9.1 e 9.5 (Ex. 9.18)",
-              "Morettin and Bussab, Prob. 5.49 and sections 9.1 and 9.5 (Ex. 9.18)"
+              "Morettin e Bussab, Prob. 5.49, 9.1 e Ex. 9.18",
+              "Morettin and Bussab, Prob. 5.49, 9.1 and Ex. 9.18"
             )
           )
       } else {
@@ -360,15 +360,15 @@ mod_box_muller_mc_server <- function(id, modo = shiny::reactive("light")) {
           ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
           tema_grafico(modo()) +
           ggplot2::labs(
-            title = tr("Estatística pivotal T sob Exp(β) com n = 12", "Pivotal statistic T under Exp(β) with n = 12"),
+            title = tr("Pivô T sob Exp(β) (n = 12)", "Pivot T under Exp(β) (n = 12)"),
             subtitle = sprintf(
-              tr("Assimetria à esquerda empurra T para fora de ±%s em mais de 5%% das amostras", "Left skewness pushes T beyond ±%s in more than 5%% of samples"),
+              tr("Cauda esquerda escapa de ±%s", "Left tail escapes beyond ±%s"),
               fmt_num(d$t_crit, 2)
             ),
             x = "T", y = tr("Densidade", "Density"),
             caption = tr(
-              "Agresti e Finlay, seção 5.3; Casella e Berger, Teo. 5.3.1",
-              "Agresti and Finlay, section 5.3; Casella and Berger, Thm. 5.3.1"
+              "Agresti e Finlay, 5.3; Casella e Berger, Teo. 5.3.1",
+              "Agresti and Finlay, 5.3; Casella and Berger, Thm. 5.3.1"
             )
           )
       }
@@ -418,10 +418,10 @@ mod_box_muller_mc_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         tema_grafico(modo()) +
         ggplot2::labs(
-          title = tr("Convergência na escala 1/√m", "Convergence at the 1/√m rate"),
+          title = tr("Convergência na escala 1/√m", "Convergence at rate 1/√m"),
           subtitle = tr(
-            "Faixa sombreada: funil teórico de 95% (±1,96 · DP / √m) em torno de θ",
-            "Shaded band: theoretical 95% funnel (±1.96 · SD / √m) around θ"
+            "Faixa azul: funil de 95% (±1,96 · DP / √m)",
+            "Blue band: 95% funnel (±1.96 · SD / √m)"
           ),
           x = tr("Réplicas acumuladas (m)", "Cumulative replications (m)"),
           y = expression(hat(theta)[m]),

@@ -362,8 +362,8 @@ conjuntos_bootstrap <- list(
     ),
     fixo = TRUE, digitos = 2, unidade = tr("unidades", "units"),
     fonte = tr(
-      "Casella e Berger, Exs. 1.2.20 e 10.1.19 (4⁴ = 256 reamostras ordenadas)",
-      "Casella and Berger, Exs. 1.2.20 and 10.1.19 (4⁴ = 256 ordered resamples)"
+      "Casella e Berger, Exs. 1.2.20 e 10.1.19",
+      "Casella and Berger, Exs. 1.2.20 and 10.1.19"
     ),
     gerar = function(n) ex_cb_1019,
     param_verdadeiro = NULL
