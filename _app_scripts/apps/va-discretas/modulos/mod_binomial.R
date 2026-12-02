@@ -56,8 +56,8 @@ mod_binomial_ui <- function(id) {
           shiny::p(
             shiny::strong(tr("Experimente:", "Try this:")),
             tr(
-              "escolha o Ex. 6.12 e confira P(X = 2) = 3/8. Depois troque p por 0,9 e veja a massa ir para a direita. Por fim, clique em simular: os pontos vermelhos são as proporções de 1.000 repetições e ficam perto das barras.",
-              "pick Ex. 6.12 and check P(X = 2) = 3/8. Then change p to 0.9 and watch the mass move right. Finally, click simulate: the red dots are the proportions from 1,000 repetitions and land close to the bars."
+              "escolha o Ex. 6.12 e confira P(X = 2) = 3/8. Depois troque p por 0,9 e veja a massa ir para a direita. Por fim, clique em simular: os pontos são as proporções de 1.000 repetições e ficam perto das barras.",
+              "pick Ex. 6.12 and check P(X = 2) = 3/8. Then change p to 0.9 and watch the mass move right. Finally, click simulate: the dots are the proportions from 1,000 repetitions and land close to the bars."
             )
           )
         )
@@ -129,7 +129,7 @@ mod_binomial_server <- function(id, modo) {
 
       g <- ggplot2::ggplot(df, ggplot2::aes(x = k, y = pmf, fill = destaque)) +
         ggplot2::geom_col(width = 0.7) +
-        ggplot2::scale_fill_manual(values = c("FALSE" = p$neutro, "TRUE" = cores_app$destaque))
+        ggplot2::scale_fill_manual(values = c("FALSE" = p$neutro, "TRUE" = paleta_modo(modo())$destaque))
 
       if (!is.null(sim) && length(sim) == nrow(df)) {
         df_s <- data.frame(k = df$k, sim = sim)
@@ -137,13 +137,13 @@ mod_binomial_server <- function(id, modo) {
           data = df_s,
           ggplot2::aes(x = k, y = sim),
           inherit.aes = FALSE,
-          colour = cores_app$referencia, size = 2.2
+          colour = paleta_modo(modo())$referencia, size = 2.2
         )
       }
 
-      legenda <- tr("Barras azuis: intervalo selecionado", "Blue bars: selected interval")
+      legenda <- com_cores(tr("Barras {destaque_f_pl}: intervalo selecionado", "{Destaque} bars: selected interval"), modo())
       if (!is.null(sim)) {
-        legenda <- paste(legenda, tr("| Pontos vermelhos: proporção em 1.000 repetições", "| Red dots: proportion in 1,000 repetitions"))
+        legenda <- paste(legenda, com_cores(tr("| Pontos {referencia_pl}: proporção em 1.000 repetições", "| {Referencia} dots: proportion in 1,000 repetitions"), modo()))
       }
 
       g +

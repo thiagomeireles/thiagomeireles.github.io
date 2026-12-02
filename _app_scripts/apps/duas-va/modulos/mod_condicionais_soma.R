@@ -137,7 +137,7 @@ mod_condicionais_soma_server <- function(id, modo, conjunta_reativa) {
 
       ggplot2::ggplot(df, ggplot2::aes(x = x, y = prob, fill = tipo)) +
         ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.65), width = 0.6) +
-        ggplot2::scale_fill_manual(values = c(p$neutro, cores_app$destaque)) +
+        ggplot2::scale_fill_manual(values = c(p$neutro, paleta_modo(modo())$destaque)) +
         ggplot2::scale_y_continuous(limits = c(0, 1.05), labels = rotulos_eixo()) +
         ggplot2::labs(
           title = sprintf(tr("Condicional em Y = %s vs. marginal", "Conditional on Y = %s vs. marginal"), c_y$y),
@@ -166,7 +166,7 @@ mod_condicionais_soma_server <- function(id, modo, conjunta_reativa) {
       shiny::req(an)
       df_z <- distribuicao_soma(an$grade)
       ggplot2::ggplot(df_z, ggplot2::aes(x = factor(z), y = prob)) +
-        ggplot2::geom_col(fill = cores_app$destaque, width = 0.6) +
+        ggplot2::geom_col(fill = paleta_modo(modo())$destaque, width = 0.6) +
         ggplot2::scale_y_continuous(limits = c(0, max(df_z$prob) * 1.18), labels = rotulos_eixo()) +
         ggplot2::labs(
           title = tr("P(Z = z): soma das células com x + y = z", "P(Z = z): sum of the cells with x + y = z"),

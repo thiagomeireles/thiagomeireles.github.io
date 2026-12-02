@@ -247,14 +247,14 @@ mod_origem_t_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::geom_rect(
           data = barras,
           ggplot2::aes(xmin = inf, xmax = sup, ymin = 0, ymax = densidade),
-          fill = cores_app$destaque, colour = pal$fundo, alpha = 0.72
+          fill = paleta_modo(modo())$destaque, colour = pal$fundo, alpha = 0.72
         ) +
         ggplot2::geom_line(
           data = curvas, ggplot2::aes(x = x, y = y, colour = curva, linetype = curva),
           linewidth = 1.1
         ) +
-        # Mesmas cores da aba 1: t em linha cheia, Z em tracejado vermelho
-        ggplot2::scale_colour_manual(values = c(pal$linha, cores_app$referencia), name = NULL) +
+        # Mesmas cores da aba 1: t em linha cheia, Z em tracejado (cor de referência)
+        ggplot2::scale_colour_manual(values = c(pal$linha, paleta_modo(modo())$referencia), name = NULL) +
         ggplot2::scale_linetype_manual(values = c("solid", "dashed"), name = NULL) +
         ggplot2::coord_cartesian(xlim = c(-6, 6)) +
         ggplot2::scale_x_continuous(breaks = seq(-6, 6, 2), labels = rotulos_eixo()) +
@@ -296,11 +296,11 @@ mod_origem_t_server <- function(id, modo = shiny::reactive("light")) {
 
       ggplot2::ggplot(d, ggplot2::aes(x = z, y = escala, colour = fora_z)) +
         ggplot2::geom_hline(yintercept = 1, colour = pal$secundario, linetype = "dashed") +
-        ggplot2::geom_abline(intercept = 0, slope = 1 / 1.96, colour = cores_app$referencia, linetype = "dotted") +
-        ggplot2::geom_abline(intercept = 0, slope = -1 / 1.96, colour = cores_app$referencia, linetype = "dotted") +
+        ggplot2::geom_abline(intercept = 0, slope = 1 / 1.96, colour = paleta_modo(modo())$referencia, linetype = "dotted") +
+        ggplot2::geom_abline(intercept = 0, slope = -1 / 1.96, colour = paleta_modo(modo())$referencia, linetype = "dotted") +
         ggplot2::geom_point(alpha = 0.55, size = 1.9) +
         ggplot2::scale_colour_manual(
-          values = c(`FALSE` = cores_app$destaque, `TRUE` = cores_app$referencia),
+          values = c(`FALSE` = paleta_modo(modo())$destaque, `TRUE` = paleta_modo(modo())$referencia),
           labels = tr(c("|T| ≤ 1,96", "|T| > 1,96"), c("|T| ≤ 1.96", "|T| > 1.96")),
           name = NULL
         ) +

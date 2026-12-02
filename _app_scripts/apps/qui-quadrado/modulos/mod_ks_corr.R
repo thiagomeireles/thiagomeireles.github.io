@@ -54,17 +54,17 @@ mod_ks_corr_server <- function(id, modo) {
       r <- ks_res()
       p <- paleta_modo(modo())
       ggplot2::ggplot(r$df, ggplot2::aes(x = x)) +
-        ggplot2::geom_step(ggplot2::aes(y = fe), colour = cores_app$destaque, linewidth = 1.0) +
+        ggplot2::geom_step(ggplot2::aes(y = fe), colour = paleta_modo(modo())$destaque, linewidth = 1.0) +
         ggplot2::geom_line(ggplot2::aes(y = f0), colour = p$secundario, linetype = "dashed", linewidth = 0.9) +
         ggplot2::geom_segment(
           ggplot2::aes(x = r$x_max, xend = r$x_max, y = r$f0_max, yend = r$fe_max),
-          colour = cores_app$referencia, linewidth = 1.2
+          colour = paleta_modo(modo())$referencia, linewidth = 1.2
         ) +
         ggplot2::scale_y_continuous(limits = c(0, 1.02), labels = rotulos_eixo()) +
         ggplot2::labs(
           title = sprintf("D = sup |Fₑ(x) − F₀(x)| = %s | valor-p = %s", fmt_num(r$d_stat, 3), fmt_num(r$valor_p, 4)),
           x = "x", y = "F(x)",
-          caption = tr("Escada azul: Fₑ(x) | Tracejada: N(0, 1) | Segmento vermelho: D", "Blue step: Fₑ(x) | Dashed: N(0, 1) | Red segment: D")
+          caption = com_cores(tr("Escada {destaque_f}: Fₑ(x) | Tracejada: N(0, 1) | Segmento {referencia}: D", "{Destaque} step: Fₑ(x) | Dashed: N(0, 1) | {Referencia} segment: D"), modo())
         ) +
         tema_grafico(modo())
     })

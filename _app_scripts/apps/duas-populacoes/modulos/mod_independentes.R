@@ -62,7 +62,7 @@ mod_independentes_server <- function(id, modo) {
 
       ggplot2::ggplot(df, ggplot2::aes(x = grupo, y = valor, fill = grupo)) +
         ggplot2::geom_boxplot(alpha = 0.72, width = 0.48) +
-        ggplot2::scale_fill_manual(values = c(cores_app$destaque, p$neutro)) +
+        ggplot2::scale_fill_manual(values = c(paleta_modo(modo())$destaque, p$neutro)) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = sprintf("X̄₁ − X̄₂ = %s", fmt_num(mean(s$x) - mean(s$y), 2)),

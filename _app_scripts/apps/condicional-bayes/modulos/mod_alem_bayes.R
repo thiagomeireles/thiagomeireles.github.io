@@ -269,8 +269,8 @@ mod_alem_bayes_server <- function(id, modo) {
       df <- traj()
       p <- paleta_modo(modo())
       ggplot2::ggplot(df, ggplot2::aes(x = etapa, y = prob_portadora)) +
-        ggplot2::geom_line(colour = cores_app$destaque, linewidth = 1.1) +
-        ggplot2::geom_point(colour = cores_app$destaque, size = 3) +
+        ggplot2::geom_line(colour = paleta_modo(modo())$destaque, linewidth = 1.1) +
+        ggplot2::geom_point(colour = paleta_modo(modo())$destaque, size = 3) +
         ggplot2::geom_text(
           ggplot2::aes(label = fmt_num(prob_portadora, 3)),
           vjust = -0.7, size = 3.6, colour = p$texto

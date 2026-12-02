@@ -296,8 +296,8 @@ mod_box_muller_mc_server <- function(id, modo = shiny::reactive("light")) {
         )
         ggplot2::ggplot(df_bm, ggplot2::aes(x = x, y = y, colour = cauda)) +
           ggplot2::geom_point(alpha = 0.55, size = 1.6) +
-          ggplot2::geom_vline(xintercept = d$corte, colour = cores_app$referencia, linetype = "dashed", linewidth = 0.95) +
-          ggplot2::scale_colour_manual(values = c(sim = cores_app$referencia, nao = cores_app$destaque)) +
+          ggplot2::geom_vline(xintercept = d$corte, colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 0.95) +
+          ggplot2::scale_colour_manual(values = c(sim = paleta_modo(modo())$referencia, nao = paleta_modo(modo())$destaque)) +
           ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
           ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
           ggplot2::coord_fixed(ratio = 1) +
@@ -305,7 +305,7 @@ mod_box_muller_mc_server <- function(id, modo = shiny::reactive("light")) {
           ggplot2::labs(
             title = tr("Par normal (Box-Müller)", "Normal pair (Box-Muller)"),
             subtitle = sprintf(
-              tr("Vermelho: cauda > %s (%s)", "Red: tail > %s (%s)"),
+              com_cores(tr("{Referencia}: cauda > %s (%s)", "{Referencia}: tail > %s (%s)"), modo()),
               fmt_num(d$corte, 2), fmt_pct(s$est1, 1)
             ),
             x = expression(X[1] == mu + sigma * Z[1]),
@@ -332,7 +332,7 @@ mod_box_muller_mc_server <- function(id, modo = shiny::reactive("light")) {
             alpha = 0.55, size = 1.6
           ) +
           ggplot2::geom_path(data = arco, ggplot2::aes(x = u1, y = u2), colour = p$linha, linewidth = 1.0) +
-          ggplot2::scale_colour_manual(values = c(sim = cores_app$destaque, nao = p$neutro)) +
+          ggplot2::scale_colour_manual(values = c(sim = paleta_modo(modo())$destaque, nao = p$neutro)) +
           ggplot2::scale_x_continuous(limits = c(0, 1), labels = rotulos_eixo()) +
           ggplot2::scale_y_continuous(limits = c(0, 1), labels = rotulos_eixo()) +
           ggplot2::coord_fixed(ratio = 1) +
@@ -340,7 +340,7 @@ mod_box_muller_mc_server <- function(id, modo = shiny::reactive("light")) {
           ggplot2::labs(
             title = tr("Quarto de círculo", "Quarter circle"),
             subtitle = sprintf(
-              tr("Azul: no círculo (4 × prop. = %s)", "Blue: inside (4 × prop. = %s)"),
+              com_cores(tr("{Destaque}: no círculo (4 × prop. = %s)", "{Destaque}: inside (4 × prop. = %s)"), modo()),
               fmt_num(s$est1, 4)
             ),
             x = expression(U[1]), y = expression(U[2]),
@@ -357,9 +357,9 @@ mod_box_muller_mc_server <- function(id, modo = shiny::reactive("light")) {
           ggplot2::geom_rect(
             data = df_hist,
             ggplot2::aes(xmin = inf, xmax = sup, ymin = 0, ymax = densidade),
-            fill = cores_app$destaque, alpha = 0.35, colour = p$fundo
+            fill = paleta_modo(modo())$destaque, alpha = 0.35, colour = p$fundo
           ) +
-          ggplot2::geom_line(data = curva_t, ggplot2::aes(x = t, y = dens), colour = cores_app$referencia, linewidth = 1.05) +
+          ggplot2::geom_line(data = curva_t, ggplot2::aes(x = t, y = dens), colour = paleta_modo(modo())$referencia, linewidth = 1.05) +
           ggplot2::geom_vline(xintercept = c(-d$t_crit, d$t_crit), colour = p$linha, linetype = "dashed") +
           ggplot2::scale_x_continuous(limits = c(-6, 5), labels = rotulos_eixo()) +
           ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
@@ -380,7 +380,7 @@ mod_box_muller_mc_server <- function(id, modo = shiny::reactive("light")) {
     }, alt = shiny::reactive(tr(
       "Gráfico do mecanismo gerador da simulação de Monte Carlo selecionada",
       "Plot of the generating mechanism for the selected Monte Carlo simulation"
-    )))
+    )), bg = "transparent")
 
     output$grafico_convergencia <- shiny::renderPlot({
       s <- sim()
@@ -397,7 +397,7 @@ mod_box_muller_mc_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::geom_ribbon(
           data = env_vis,
           ggplot2::aes(x = passo, ymin = inf, ymax = sup),
-          fill = cores_app$destaque, alpha = 0.13
+          fill = paleta_modo(modo())$destaque, alpha = 0.13
         )
 
       if (nrow(trj_f) > 0L) {
@@ -413,21 +413,21 @@ mod_box_muller_mc_server <- function(id, modo = shiny::reactive("light")) {
       }
 
       g +
-        ggplot2::geom_hline(yintercept = s$alvo, colour = cores_app$referencia, linetype = "dashed", linewidth = 0.95) +
+        ggplot2::geom_hline(yintercept = s$alvo, colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 0.95) +
         ggplot2::geom_line(
           data = trj_1,
           ggplot2::aes(x = passo, y = estimativa),
-          colour = cores_app$destaque, linewidth = 1.05
+          colour = paleta_modo(modo())$destaque, linewidth = 1.05
         ) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         tema_grafico(modo()) +
         ggplot2::labs(
           title = tr("Convergência na escala 1/√m", "Convergence at rate 1/√m"),
-          subtitle = tr(
-            "Faixa azul: funil de 95% (±1,96 · DP / √m)",
-            "Blue band: 95% funnel (±1.96 · SD / √m)"
-          ),
+          subtitle = com_cores(tr(
+            "Faixa {destaque_f}: funil de 95% (±1,96 · DP / √m)",
+            "{Destaque} band: 95% funnel (±1.96 · SD / √m)"
+          ), modo()),
           x = tr("Réplicas acumuladas (m)", "Cumulative replications (m)"),
           y = expression(hat(theta)[m]),
           caption = tr(

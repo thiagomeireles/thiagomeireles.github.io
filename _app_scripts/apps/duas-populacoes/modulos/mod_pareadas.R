@@ -71,7 +71,7 @@ mod_pareadas_server <- function(id, modo) {
         ) +
         ggplot2::geom_point(data = df_pts, ggplot2::aes(x = as.numeric(etapa), y = valor, colour = etapa), size = 2.2) +
         ggplot2::scale_x_continuous(breaks = c(1, 2), labels = levels(df_pts$etapa), limits = c(0.7, 2.3)) +
-        ggplot2::scale_colour_manual(values = c(p$secundario, cores_app$destaque)) +
+        ggplot2::scale_colour_manual(values = c(p$secundario, paleta_modo(modo())$destaque)) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = sprintf("D̄ = %s | S_D = %s", fmt_num(mean(s$d), 2), fmt_num(stats::sd(s$d), 2)),

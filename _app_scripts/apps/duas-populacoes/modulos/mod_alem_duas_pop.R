@@ -58,13 +58,13 @@ mod_alem_duas_pop_server <- function(id, modo) {
       df <- data.frame(diff = s$diffs_perm)
       ggplot2::ggplot(df, ggplot2::aes(x = diff)) +
         ggplot2::geom_histogram(bins = 28, fill = p$neutro, colour = p$fundo) +
-        ggplot2::geom_vline(xintercept = c(-abs(s$diff_obs), abs(s$diff_obs)), colour = cores_app$referencia, linetype = "dashed", linewidth = 0.9) +
+        ggplot2::geom_vline(xintercept = c(-abs(s$diff_obs), abs(s$diff_obs)), colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 0.9) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = sprintf(tr("Diferença observada = %s", "Observed difference = %s"), fmt_num(s$diff_obs, 2)),
           x = tr("Diferença sob permutação (X̄₁ − X̄₂)", "Permuted difference (X̄₁ − X̄₂)"),
           y = tr("Contagem", "Count"),
-          caption = tr("Linhas vermelhas: ±|diferença observada|", "Red lines: ±|observed difference|")
+          caption = com_cores(tr("Linhas {referencia_f_pl}: ±|diferença observada|", "{Referencia} lines: ±|observed difference|"), modo())
         ) +
         tema_grafico(modo())
     })

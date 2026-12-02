@@ -339,13 +339,13 @@ mod_ordinal_server <- function(id, modo = shiny::reactive("light")) {
       grafico <- ggplot2::ggplot(f, ggplot2::aes(x = categoria)) +
         ggplot2::geom_col(ggplot2::aes(y = 100 * prop, fill = e_mediana), width = 0.7) +
         ggplot2::geom_text(ggplot2::aes(y = 100 * prop, label = rotulo), vjust = -0.3, size = 4.2, colour = pal$texto, lineheight = 0.9) +
-        ggplot2::scale_fill_manual(values = c(`TRUE` = cores_app$destaque, `FALSE` = pal$neutro))
+        ggplot2::scale_fill_manual(values = c(`TRUE` = paleta_modo(modo())$destaque, `FALSE` = pal$neutro))
 
       if (isTRUE(input$acumulada)) {
         grafico <- grafico +
           ggplot2::geom_hline(yintercept = 50, linetype = "dashed", colour = pal$secundario) +
-          ggplot2::geom_line(ggplot2::aes(y = 100 * acum, group = 1), colour = cores_app$referencia, linewidth = 1) +
-          ggplot2::geom_point(ggplot2::aes(y = 100 * acum), colour = cores_app$referencia, size = 2.5)
+          ggplot2::geom_line(ggplot2::aes(y = 100 * acum, group = 1), colour = paleta_modo(modo())$referencia, linewidth = 1) +
+          ggplot2::geom_point(ggplot2::aes(y = 100 * acum), colour = paleta_modo(modo())$referencia, size = 2.5)
       }
 
       grafico +
@@ -357,7 +357,7 @@ mod_ordinal_server <- function(id, modo = shiny::reactive("light")) {
           x = NULL, y = "%",
           caption = paste(
             tr("Dados simulados | Em destaque: categoria mediana", "Simulated data | Highlighted: median category"),
-            if (isTRUE(input$acumulada)) tr("| Linha vermelha: % acumulada", "| Red line: cumulative %") else ""
+            if (isTRUE(input$acumulada)) com_cores(tr("| Linha {referencia_f}: % acumulada", "| {Referencia} line: cumulative %"), modo()) else ""
           )
         ) +
         tema_grafico(modo()) +

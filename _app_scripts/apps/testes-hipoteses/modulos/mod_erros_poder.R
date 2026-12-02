@@ -67,16 +67,16 @@ mod_erros_poder_server <- function(id, modo) {
       df_beta <- df[df$x <= r$xc_sup & df$x >= r$xc_inf, , drop = FALSE]
 
       ggplot2::ggplot(df, ggplot2::aes(x = x)) +
-        ggplot2::geom_area(data = df_beta, ggplot2::aes(y = h1), fill = cores_app$destaque, alpha = 0.25) +
-        ggplot2::geom_area(data = df_alpha, ggplot2::aes(y = h0), fill = cores_app$referencia, alpha = 0.35) +
+        ggplot2::geom_area(data = df_beta, ggplot2::aes(y = h1), fill = paleta_modo(modo())$destaque, alpha = 0.25) +
+        ggplot2::geom_area(data = df_alpha, ggplot2::aes(y = h0), fill = paleta_modo(modo())$referencia, alpha = 0.35) +
         ggplot2::geom_line(ggplot2::aes(y = h0), colour = p$secundario, linewidth = 0.9, linetype = "dashed") +
-        ggplot2::geom_line(ggplot2::aes(y = h1), colour = cores_app$destaque, linewidth = 1.0) +
-        ggplot2::geom_vline(xintercept = r$xc_sup, colour = cores_app$referencia, linewidth = 0.9) +
+        ggplot2::geom_line(ggplot2::aes(y = h1), colour = paleta_modo(modo())$destaque, linewidth = 1.0) +
+        ggplot2::geom_vline(xintercept = r$xc_sup, colour = paleta_modo(modo())$referencia, linewidth = 0.9) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = sprintf(tr("Poder = %s | β = %s", "Power = %s | β = %s"), fmt_pct(r$poder, 1), fmt_pct(r$beta, 1)),
           x = "X̄", y = tr("Densidade", "Density"),
-          caption = tr("Tracejada: H₀ | Sólida azul: H₁ | Vermelho: α | Azul sombreado: β", "Dashed: H₀ | Solid blue: H₁ | Red: α | Shaded blue: β")
+          caption = com_cores(tr("Tracejada: H₀ | Sólida {destaque_f}: H₁ | {Referencia}: α | {Destaque} sombreado: β", "Dashed: H₀ | Solid {destaque}: H₁ | {Referencia}: α | Shaded {destaque}: β"), modo())
         ) +
         tema_grafico(modo())
     })

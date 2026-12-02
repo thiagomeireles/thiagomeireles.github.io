@@ -64,11 +64,14 @@ mod_contingencia_server <- function(id, modo) {
       p <- paleta_modo(modo())
       g$rotulo <- sprintf("O=%d\nE=%.1f", g$obs, g$esp)
       g$linha <- factor(g$linha, levels = rev(unique(g$linha)))
+      # Texto conforme o contraste: sobre as células mais intensas, o da cor cheia; nas demais, o do tema
+      g$cor_texto <- ifelse(g$contrib > max(g$contrib) / 2, cor_texto_sobre(p$destaque), p$texto)
 
       ggplot2::ggplot(g, ggplot2::aes(x = coluna, y = linha, fill = contrib)) +
         ggplot2::geom_tile(colour = p$fundo, linewidth = 1.2) +
-        ggplot2::geom_text(ggplot2::aes(label = rotulo), colour = "#ffffff", fontface = "bold", size = 3.8) +
-        ggplot2::scale_fill_gradient(low = p$neutro, high = cores_app$referencia) +
+        ggplot2::geom_text(ggplot2::aes(label = rotulo, colour = cor_texto), fontface = "bold", size = 3.8) +
+        ggplot2::scale_colour_identity() +
+        ggplot2::scale_fill_gradient(low = p$fundo, high = paleta_modo(modo())$destaque) +
         ggplot2::labs(
           title = sprintf("χ² = %s | gl = %d | valor-p = %s", fmt_num(r$chi2, 2), r$gl, fmt_num(r$valor_p, 4)),
           x = tr("Coluna", "Column"), y = tr("Linha", "Row"),

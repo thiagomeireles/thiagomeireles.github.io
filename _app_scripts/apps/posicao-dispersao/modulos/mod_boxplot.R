@@ -330,14 +330,14 @@ mod_boxplot_server <- function(id, modo = shiny::reactive("light")) {
         ) +
         ggplot2::geom_point(
           data = data.frame(x = med, y = 0), ggplot2::aes(x = x, y = y),
-          shape = 23, size = 4.2, fill = cores_app$destaque, colour = pal$fundo
+          shape = 23, size = 4.2, fill = paleta_modo(modo())$destaque, colour = pal$fundo
         )
 
       if (isTRUE(input$cercas)) {
         grafico <- grafico +
           ggplot2::geom_vline(
             xintercept = c(r$cerca_inf, r$cerca_sup),
-            colour = cores_app$referencia, linetype = "dotted", linewidth = 0.9
+            colour = paleta_modo(modo())$referencia, linetype = "dotted", linewidth = 0.9
           )
       }
 
@@ -346,7 +346,7 @@ mod_boxplot_server <- function(id, modo = shiny::reactive("light")) {
           ggplot2::geom_point(
             data = data.frame(x = r$exteriores, y = 0),
             ggplot2::aes(x = x, y = y),
-            colour = cores_app$referencia, size = 3.6
+            colour = paleta_modo(modo())$referencia, size = 3.6
           )
       }
 
@@ -354,7 +354,7 @@ mod_boxplot_server <- function(id, modo = shiny::reactive("light")) {
         grafico <- grafico +
           ggplot2::geom_jitter(
             data = data.frame(x = x, y = -0.34), ggplot2::aes(x = x, y = y),
-            width = 0, height = 0.06, colour = cores_app$destaque,
+            width = 0, height = 0.06, colour = paleta_modo(modo())$destaque,
             alpha = if (length(x) > 150) 0.3 else 0.65, size = 1.8
           )
       }
@@ -367,10 +367,10 @@ mod_boxplot_server <- function(id, modo = shiny::reactive("light")) {
           title = tr("Box plot na convenção selecionada", "Box plot under the selected convention"),
           subtitle = ex$rotulo,
           x = sprintf("%s (%s)", tr("Valor", "Value"), ex$unidade), y = NULL,
-          caption = tr(
-            "Traço na caixa: mediana | Losango azul: média | Vermelhos: além das cercas (pontilhadas)",
-            "Line in box: median | Blue diamond: mean | Red dots: beyond the fences (dotted)"
-          )
+          caption = com_cores(tr(
+            "Traço na caixa: mediana | Losango {destaque}: média | {Referencia_pl}: além das cercas (pontilhadas)",
+            "Line in box: median | {Destaque} diamond: mean | {Referencia} dots: beyond the fences (dotted)"
+          ), modo())
         ) +
         tema_grafico(modo()) +
         ggplot2::theme(panel.grid.major.y = ggplot2::element_blank())
@@ -382,8 +382,8 @@ mod_boxplot_server <- function(id, modo = shiny::reactive("light")) {
       teto <- max(c(ps$u, ps$v, 1e-6)) * 1.05
 
       ggplot2::ggplot(ps, ggplot2::aes(x = u, y = v)) +
-        ggplot2::geom_abline(intercept = 0, slope = 1, colour = cores_app$referencia, linetype = "dashed", linewidth = 1) +
-        ggplot2::geom_point(colour = cores_app$destaque, size = 2.8, alpha = 0.85) +
+        ggplot2::geom_abline(intercept = 0, slope = 1, colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 1) +
+        ggplot2::geom_point(colour = paleta_modo(modo())$destaque, size = 2.8, alpha = 0.85) +
         ggplot2::coord_equal(xlim = c(0, teto), ylim = c(0, teto)) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +

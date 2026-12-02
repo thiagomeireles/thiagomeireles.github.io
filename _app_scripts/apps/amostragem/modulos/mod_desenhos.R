@@ -76,8 +76,8 @@ mod_desenhos_ui <- function(id) {
         bslib::card_header(rotulo_entenda()),
         bslib::card_body(
           shiny::p(tr(
-            "Os quatro planos probabilísticos (AAS, sistemática, estratificada proporcional e conglomerados em um estágio) são não viesados para μ: a linha vermelha corta o centro de todas as caixas (Bolfarine e Bussab, caps. 3, 4 e 7; planos descritos também em Morettin e Bussab, Problema 10.37, e Agresti e Finlay, seção 2.4). Como os estratos têm o mesmo tamanho, a alocação proporcional coincide com a uniforme. A escolha do desenho é um compromisso entre precisão e viabilidade de campo.",
-            "All four probability designs (SRS, systematic, proportional stratified, and single-stage cluster sampling) are unbiased for μ: the red line crosses the center of every box (Bolfarine & Bussab, chs. 3, 4, and 7; designs also described in Morettin & Bussab, Problem 10.37, and Agresti & Finlay, section 2.4). Because the strata have equal sizes, proportional allocation coincides with equal allocation. Choosing a design balances precision against field logistics."
+            "Os quatro planos probabilísticos (AAS, sistemática, estratificada proporcional e conglomerados em um estágio) são não viesados para μ: a linha de μ corta o centro de todas as caixas (Bolfarine e Bussab, caps. 3, 4 e 7; planos descritos também em Morettin e Bussab, Problema 10.37, e Agresti e Finlay, seção 2.4). Como os estratos têm o mesmo tamanho, a alocação proporcional coincide com a uniforme. A escolha do desenho é um compromisso entre precisão e viabilidade de campo.",
+            "All four probability designs (SRS, systematic, proportional stratified, and single-stage cluster sampling) are unbiased for μ: the μ line crosses the center of every box (Bolfarine & Bussab, chs. 3, 4, and 7; designs also described in Morettin & Bussab, Problem 10.37, and Agresti & Finlay, section 2.4). Because the strata have equal sizes, proportional allocation coincides with equal allocation. Choosing a design balances precision against field logistics."
           )),
           shiny::p(tr(
             "O efeito de desenho DEFF = Var(X̄_plano) / Var(X̄_AAS) compara o plano com uma AAS de mesmo n (Lohr, seção 7.5, eq. 7.5; Bolfarine e Bussab chamam a mesma razão de efeito do planejamento, EPA). Agresti e Finlay (seção 5.4, p. 124) o apresentam como o fator que infla o erro padrão da AAS. O n efetivo é o tamanho de uma AAS sem reposição com a mesma variância: n_ef = Nσ² / [Var(X̄_plano)(N − 1) + σ²], que nunca passa de N. Estratificar grupos distintos dá DEFF < 1 (n_ef > n); sortear poucos conglomerados parecidos por dentro dá DEFF > 1 (n_ef < n).",
@@ -155,8 +155,8 @@ mod_desenhos_server <- function(id, modo) {
 
       ggplot2::ggplot(df, ggplot2::aes(x = desenho, y = media, fill = desenho)) +
         ggplot2::geom_boxplot(alpha = 0.78, width = 0.52, colour = p$texto, outlier.alpha = 0.45) +
-        ggplot2::geom_hline(yintercept = s$mu, colour = cores_app$referencia, linetype = "dashed", linewidth = 0.9) +
-        ggplot2::scale_fill_manual(values = c(p$neutro, "#20c997", cores_app$destaque, "#f59f00")) +
+        ggplot2::geom_hline(yintercept = s$mu, colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 0.9) +
+        ggplot2::scale_fill_manual(values = c(p$neutro, cores_viridis(3, modo()))) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = sprintf(
@@ -164,7 +164,7 @@ mod_desenhos_server <- function(id, modo) {
             s$n_am
           ),
           subtitle = sprintf(
-            tr("Salto sistemático k = %d | Conglomerados: %d de %d | Linha vermelha: μ = %s", "Systematic skip k = %d | Clusters: %d of %d | Red line: μ = %s"),
+            com_cores(tr("Salto sistemático k = %d | Conglomerados: %d de %d | Linha {referencia_f}: μ = %s", "Systematic skip k = %d | Clusters: %d of %d | {Referencia} line: μ = %s"), modo()),
             s$k_salto, s$m_congl, s$n_congl_pop, fmt_num(s$mu, 1)
           ),
           x = NULL, y = "X̄"

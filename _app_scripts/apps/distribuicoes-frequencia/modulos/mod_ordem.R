@@ -60,7 +60,7 @@ texto_ordem <- function() {
         "distribuição das estatísticas de ordem: \\(X_{(j)} \\le x\\) se e só se pelo menos \\(j\\) observações",
         "ficam abaixo de \\(x\\), isto é, \\(Y \\ge j\\) (prova do Teo. 5.4.3). Derivando em \\(x\\), chega-se à",
         "densidade \\(f_{X_{(j)}}(x) = \\frac{n!}{(j-1)!(n-j)!} f(x) F(x)^{j-1}[1-F(x)]^{n-j}\\) (Teo. 5.4.4),",
-        "a curva vermelha do segundo gráfico. Na uniforme (0, 1), \\(X_{(j)}\\) é beta \\((j, n - j + 1)\\), com",
+        "a curva teórica do segundo gráfico. Na uniforme (0, 1), \\(X_{(j)}\\) é beta \\((j, n - j + 1)\\), com",
         "média \\(j/(n+1)\\) (Ex. 5.4.5)."
       ),
       shiny::p(
@@ -91,7 +91,7 @@ texto_ordem <- function() {
         "\\(\\text{Var}\\,\\hat F_n(x) = F(x)[1 - F(x)]/n\\), which gives the band in the plot. The same count gives",
         "the distribution of the order statistics: \\(X_{(j)} \\le x\\) if and only if at least \\(j\\) observations fall",
         "below \\(x\\), that is, \\(Y \\ge j\\) (proof of Thm. 5.4.3). Differentiating in \\(x\\) gives the density",
-        "\\(f_{X_{(j)}}(x) = \\frac{n!}{(j-1)!(n-j)!} f(x) F(x)^{j-1}[1-F(x)]^{n-j}\\) (Thm. 5.4.4), the red curve in",
+        "\\(f_{X_{(j)}}(x) = \\frac{n!}{(j-1)!(n-j)!} f(x) F(x)^{j-1}[1-F(x)]^{n-j}\\) (Thm. 5.4.4), the theoretical curve in",
         "the second plot. For the uniform (0, 1), \\(X_{(j)}\\) is beta \\((j, n - j + 1)\\), with mean \\(j/(n+1)\\)",
         "(Ex. 5.4.5)."
       ),
@@ -204,12 +204,12 @@ mod_ordem_server <- function(id, modo = shiny::reactive("light")) {
 
       grafico <- ggplot2::ggplot()
       if (isTRUE(input$faixa)) {
-        grafico <- grafico + ggplot2::geom_ribbon(data = verdade, ggplot2::aes(x = x, ymin = inf, ymax = sup), fill = cores_app$referencia, alpha = 0.12)
+        grafico <- grafico + ggplot2::geom_ribbon(data = verdade, ggplot2::aes(x = x, ymin = inf, ymax = sup), fill = paleta_modo(modo())$referencia, alpha = 0.12)
       }
       grafico +
-        ggplot2::geom_line(data = verdade, ggplot2::aes(x = x, y = F), colour = cores_app$referencia, linewidth = 1) +
-        ggplot2::geom_step(data = escada, ggplot2::aes(x = x, y = y), colour = cores_app$destaque, linewidth = 1) +
-        ggplot2::geom_point(data = pontos[!pontos$destaque, ], ggplot2::aes(x = x, y = y), colour = cores_app$destaque, size = if (n > 40) 1.2 else 2.2) +
+        ggplot2::geom_line(data = verdade, ggplot2::aes(x = x, y = F), colour = paleta_modo(modo())$referencia, linewidth = 1) +
+        ggplot2::geom_step(data = escada, ggplot2::aes(x = x, y = y), colour = paleta_modo(modo())$destaque, linewidth = 1) +
+        ggplot2::geom_point(data = pontos[!pontos$destaque, ], ggplot2::aes(x = x, y = y), colour = paleta_modo(modo())$destaque, size = if (n > 40) 1.2 else 2.2) +
         ggplot2::geom_segment(
           data = pontos[pontos$destaque, ], ggplot2::aes(x = x, xend = x, y = 0, yend = y),
           colour = pal$linha, linetype = "dashed"
@@ -228,9 +228,9 @@ mod_ordem_server <- function(id, modo = shiny::reactive("light")) {
           subtitle = sprintf("%s | n = %d", m$rotulo, n),
           x = "x", y = tr("Proporção ≤ x", "Proportion ≤ x"),
           caption = if (isTRUE(input$faixa)) {
-            tr("Azul: F̂ₙ | Vermelha: F verdadeira, com faixa F ± 2√(F(1 − F)/n)", "Blue: F̂ₙ | Red: true F, with band F ± 2√(F(1 − F)/n)")
+            com_cores(tr("{Destaque}: F̂ₙ | {Referencia_f}: F verdadeira, com faixa F ± 2√(F(1 − F)/n)", "{Destaque}: F̂ₙ | {Referencia}: true F, with band F ± 2√(F(1 − F)/n)"), modo())
           } else {
-            tr("Azul: F̂ₙ | Vermelha: F verdadeira", "Blue: F̂ₙ | Red: true F")
+            com_cores(tr("{Destaque}: F̂ₙ | {Referencia_f}: F verdadeira", "{Destaque}: F̂ₙ | {Referencia}: true F"), modo())
           }
         ) +
         tema_grafico(modo())
@@ -248,9 +248,9 @@ mod_ordem_server <- function(id, modo = shiny::reactive("light")) {
       ggplot2::ggplot() +
         ggplot2::geom_histogram(
           data = data.frame(x = sim), ggplot2::aes(x = x, y = ggplot2::after_stat(density)),
-          bins = 40, fill = cores_app$destaque, colour = pal$fundo, alpha = 0.7
+          bins = 40, fill = paleta_modo(modo())$destaque, colour = pal$fundo, alpha = 0.7
         ) +
-        ggplot2::geom_line(data = curva, ggplot2::aes(x = x, y = y), colour = cores_app$referencia, linewidth = 1.1) +
+        ggplot2::geom_line(data = curva, ggplot2::aes(x = x, y = y), colour = paleta_modo(modo())$referencia, linewidth = 1.1) +
         ggplot2::geom_vline(xintercept = amostra()[j()], colour = pal$linha, linetype = "dashed") +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
@@ -258,10 +258,10 @@ mod_ordem_server <- function(id, modo = shiny::reactive("light")) {
           title = sprintf(tr("%s varia de amostra para amostra", "%s varies from sample to sample"), rotulo_j(j())),
           subtitle = sprintf(tr("%s amostras de tamanho n = %d", "%s samples of size n = %d"), fmt_num(input$k, 0), input$n),
           x = "x", y = tr("Densidade", "Density"),
-          caption = tr(
-            "Barras: simulação | Vermelha: densidade do Teo. 5.4.4 | Tracejada: valor na amostra atual",
-            "Bars: simulation | Red: density from Thm. 5.4.4 | Dashed: value in the current sample"
-          )
+          caption = com_cores(tr(
+            "Barras: simulação | {Referencia_f}: densidade do Teo. 5.4.4 | Tracejada: valor na amostra atual",
+            "Bars: simulation | {Referencia}: density from Thm. 5.4.4 | Dashed: value in the current sample"
+          ), modo())
         ) +
         tema_grafico(modo())
     })

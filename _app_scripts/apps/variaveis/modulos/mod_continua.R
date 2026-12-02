@@ -358,11 +358,11 @@ mod_continua_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::geom_rect(
           data = cl,
           ggplot2::aes(xmin = inicio, xmax = fim, ymin = 0, ymax = n),
-          fill = cores_app$destaque, colour = pal$fundo, alpha = 0.85
+          fill = paleta_modo(modo())$destaque, colour = pal$fundo, alpha = 0.85
         ) +
-        ggplot2::geom_vline(xintercept = r$media, colour = cores_app$referencia, linetype = "dashed", linewidth = 1) +
+        ggplot2::geom_vline(xintercept = r$media, colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 1) +
         ggplot2::geom_vline(xintercept = r$mediana, colour = pal$linha, linewidth = 1) +
-        ggplot2::annotate("label", x = r$media, y = topo * 1.06, label = tr("média", "mean"), colour = cores_app$referencia, fill = pal$fundo, size = 4) +
+        ggplot2::annotate("label", x = r$media, y = topo * 1.06, label = tr("média", "mean"), colour = paleta_modo(modo())$referencia, fill = pal$fundo, size = 4) +
         ggplot2::annotate("label", x = r$mediana, y = topo * 1.16, label = tr("mediana", "median"), colour = pal$linha, fill = pal$fundo, size = 4)
 
       if (isTRUE(input$boxplot)) {
@@ -371,7 +371,7 @@ mod_continua_server <- function(id, modo = shiny::reactive("light")) {
             data = data.frame(x = dados()),
             ggplot2::aes(x = x, y = -topo * 0.12),
             orientation = "y", width = topo * 0.12,
-            fill = pal$neutro, colour = pal$texto, outlier.colour = cores_app$referencia
+            fill = pal$neutro, colour = pal$texto, outlier.colour = paleta_modo(modo())$referencia
           )
       }
 
@@ -389,10 +389,10 @@ mod_continua_server <- function(id, modo = shiny::reactive("light")) {
             ),
             fmt_num(r$n, 0),
             if (isTRUE(input$boxplot)) {
-              tr(
-                "\nAbaixo: boxplot (pontos vermelhos: pontos exteriores, a mais de 1,5 × d_q da caixa; não são necessariamente erros)",
-                "\nBelow: box plot (red dots: potential outliers, more than 1.5 × IQR beyond the box; not necessarily errors)"
-              )
+              com_cores(tr(
+                "\nAbaixo: boxplot (pontos {referencia_pl}: pontos exteriores, a mais de 1,5 × d_q da caixa; não são necessariamente erros)",
+                "\nBelow: box plot ({referencia} dots: potential outliers, more than 1.5 × IQR beyond the box; not necessarily errors)"
+              ), modo())
             } else ""
           )
         ) +

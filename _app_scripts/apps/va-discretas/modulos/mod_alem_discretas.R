@@ -74,8 +74,8 @@ mod_alem_discretas_ui <- function(id) {
           shiny::p(
             shiny::strong(tr("Experimente:", "Try this:")),
             tr(
-              "escolha o lote de 100 peças: P(X = 0) = 0,584 sem reposição e 0,590 com reposição. Depois mude s na geométrica: os pontos vermelhos, calculados só com os casos em que X > s, continuam em cima das barras.",
-              "pick the lot of 100 parts: P(X = 0) = 0.584 without replacement and 0.590 with replacement. Then change s in the geometric: the red dots, computed only from the cases where X > s, stay on top of the bars."
+              "escolha o lote de 100 peças: P(X = 0) = 0,584 sem reposição e 0,590 com reposição. Depois mude s na geométrica: os pontos, calculados só com os casos em que X > s, continuam em cima das barras.",
+              "pick the lot of 100 parts: P(X = 0) = 0.584 without replacement and 0.590 with replacement. Then change s in the geometric: the dots, computed only from the cases where X > s, stay on top of the bars."
             )
           )
         )
@@ -138,13 +138,13 @@ mod_alem_discretas_server <- function(id, modo) {
       h <- hiper()
       df <- h$df
       ggplot2::ggplot(df, ggplot2::aes(x = k)) +
-        ggplot2::geom_col(ggplot2::aes(y = hiper), fill = cores_app$destaque, width = 0.6) +
-        ggplot2::geom_point(ggplot2::aes(y = binomial), colour = cores_app$referencia, size = 2.4) +
+        ggplot2::geom_col(ggplot2::aes(y = hiper), fill = paleta_modo(modo())$destaque, width = 0.6) +
+        ggplot2::geom_point(ggplot2::aes(y = binomial), colour = paleta_modo(modo())$referencia, size = 2.4) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = sprintf("hip(N = %d, r = %d, n = %d)", as.integer(input$pop_n), as.integer(input$r_suc), as.integer(input$n_am)),
           x = "k", y = "P(X = k)",
-          caption = tr("Barras: hipergeométrica | Pontos vermelhos: binomial", "Bars: hypergeometric | Red dots: binomial")
+          caption = com_cores(tr("Barras: hipergeométrica | Pontos {referencia_pl}: binomial", "Bars: hypergeometric | {Referencia} dots: binomial"), modo())
         ) +
         tema_grafico(modo())
     })
@@ -176,8 +176,8 @@ mod_alem_discretas_server <- function(id, modo) {
       nome <- if (fracassos) "Y" else "X"
 
       ggplot2::ggplot(df, ggplot2::aes(x = valor)) +
-        ggplot2::geom_col(ggplot2::aes(y = pmf), fill = cores_app$destaque, width = 0.65) +
-        ggplot2::geom_point(ggplot2::aes(y = pmf_cond), colour = cores_app$referencia, size = 2.4) +
+        ggplot2::geom_col(ggplot2::aes(y = pmf), fill = paleta_modo(modo())$destaque, width = 0.65) +
+        ggplot2::geom_point(ggplot2::aes(y = pmf_cond), colour = paleta_modo(modo())$referencia, size = 2.4) +
         ggplot2::scale_x_continuous(breaks = function(lim) unique(round(pretty(lim)))) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
@@ -185,7 +185,7 @@ mod_alem_discretas_server <- function(id, modo) {
           subtitle = if (fracassos) "stats::dgeom(y, p)" else "stats::dgeom(x - 1, p)",
           x = tolower(nome), y = sprintf("P(%s = %s)", nome, tolower(nome)),
           caption = sprintf(
-            tr("Barras: distribuição original | Pontos vermelhos: espera restante depois de %d fracassos", "Bars: original distribution | Red dots: remaining wait after %d failures"),
+            com_cores(tr("Barras: distribuição original | Pontos {referencia_pl}: espera restante depois de %d fracassos", "Bars: original distribution | {Referencia} dots: remaining wait after %d failures"), modo()),
             as.integer(input$s_esp)
           )
         ) +

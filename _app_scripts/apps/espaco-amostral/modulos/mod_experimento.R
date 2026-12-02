@@ -316,7 +316,7 @@ mod_experimento_server <- function(id, modo = shiny::reactive("light")) {
           ggplot2::aes(label = fmt_num(prob, 3)),
           vjust = -0.45, size = 3.8, colour = p_modo$texto
         ) +
-        ggplot2::scale_fill_manual(values = c(sim = cores_app$destaque, nao = p_modo$neutro)) +
+        ggplot2::scale_fill_manual(values = c(sim = paleta_modo(modo())$destaque, nao = p_modo$neutro)) +
         ggplot2::scale_y_continuous(
           labels = rotulos_eixo(),
           limits = c(0, max(df$prob) * 1.18),
@@ -325,7 +325,7 @@ mod_experimento_server <- function(id, modo = shiny::reactive("light")) {
         tema_grafico(modo()) +
         ggplot2::labs(
           title = tr("Pesos no espaço amostral", "Weights on the sample space"),
-          subtitle = tr("Em azul, os pontos elementares que pertencem ao evento A", "Blue bars belong to the target event A"),
+          subtitle = com_cores(tr("Em {destaque}, os pontos elementares que pertencem ao evento A", "{Destaque} bars belong to the target event A"), modo()),
           x = exp_atual()$omega_desc,
           y = tr("Probabilidade pontual pᵢ", "Point probability pᵢ"),
           caption = exp_atual()$fonte
@@ -348,15 +348,15 @@ mod_experimento_server <- function(id, modo = shiny::reactive("light")) {
         )
       }
       g +
-        ggplot2::geom_hline(yintercept = alvo, colour = cores_app$referencia, linetype = "dashed", linewidth = 0.95) +
-        ggplot2::geom_line(data = trj_destaque, colour = cores_app$destaque, linewidth = 1.1) +
+        ggplot2::geom_hline(yintercept = alvo, colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 0.95) +
+        ggplot2::geom_line(data = trj_destaque, colour = paleta_modo(modo())$destaque, linewidth = 1.1) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo(), limits = c(0, 1)) +
         tema_grafico(modo()) +
         ggplot2::labs(
           title = tr("Frequência relativa acumulada n_A / n", "Cumulative relative frequency n_A / n"),
           subtitle = sprintf(
-            tr("Linha tracejada vermelha: P(A) = %s | Azul: 1ª sequência (%d no total)", "Dashed red line: P(A) = %s | Blue: 1st sequence (%d total)"),
+            com_cores(tr("Linha tracejada {referencia_f}: P(A) = %s | {Destaque_f}: 1ª sequência (%d no total)", "Dashed {referencia} line: P(A) = %s | {Destaque}: 1st sequence (%d total)"), modo()),
             fmt_num(alvo, 4), length(unique(trj$trajetoria))
           ),
           x = tr("Número de repetições (n)", "Number of trials (n)"),

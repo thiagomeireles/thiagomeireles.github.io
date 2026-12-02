@@ -163,15 +163,15 @@ mod_condicional_server <- function(id, modo) {
       cel$chave <- paste(cel$grupo_a, cel$grupo_b, sep = "_")
 
       cores <- c(
-        "A_B"   = cores_app$destaque,
+        "A_B"   = paleta_modo(modo())$destaque,
         "Ac_B"  = p$neutro,
-        "A_Bc"  = cores_app$referencia,
+        "A_Bc"  = paleta_modo(modo())$referencia,
         "Ac_Bc" = p$grade
       )
       cores_texto <- c(
-        "A_B"   = "#ffffff",
+        "A_B"   = cor_texto_sobre(p$destaque),
         "Ac_B"  = p$texto,
-        "A_Bc"  = "#ffffff",
+        "A_Bc"  = cor_texto_sobre(p$referencia),
         "Ac_Bc" = p$secundario
       )
 
@@ -207,7 +207,7 @@ mod_condicional_server <- function(id, modo) {
         ) +
         tema_grafico(modo()) +
         ggplot2::theme(legend.position = "none")
-    })
+    }, bg = "transparent")
 
     output$tabela_comparativa <- shiny::renderUI({
       r <- res()

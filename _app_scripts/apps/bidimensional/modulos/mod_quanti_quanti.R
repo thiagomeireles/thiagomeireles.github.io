@@ -18,8 +18,8 @@ texto_quanti_quanti <- function() {
         "gráfico que aparece a forma da relação (reta, curva ou nenhuma), antes de qualquer número."
       ),
       shiny::p(
-        "As linhas das médias dividem o gráfico em quatro quadrantes. Nos quadrantes azuis, \\(x\\) e \\(y\\) estão",
-        "do mesmo lado das suas médias, e o produto \\((x_i - \\bar{x})(y_i - \\bar{y})\\) é positivo; nos vermelhos,",
+        "As linhas das médias dividem o gráfico em quatro quadrantes. Nos quadrantes I e III (superior direito e inferior esquerdo), \\(x\\) e \\(y\\) estão",
+        "do mesmo lado das suas médias, e o produto \\((x_i - \\bar{x})(y_i - \\bar{y})\\) é positivo; nos quadrantes II e IV,",
         "o produto é negativo. Em Morettin e Bussab, a covariância é a média desses produtos,",
         "\\(\\text{cov}(X, Y) = \\sum (x_i - \\bar{x})(y_i - \\bar{y}) / n\\) (Agresti e Finlay",
         "dividem por \\(n - 1\\)). Seu sinal diz se a relação é crescente ou decrescente, mas o valor depende das",
@@ -47,9 +47,9 @@ texto_quanti_quanti <- function() {
         "axis. The chart is where the form of the relationship (a line, a curve or nothing) shows up, before any number."
       ),
       shiny::p(
-        "The lines at the two means split the chart into four quadrants. In the blue quadrants, \\(x\\) and \\(y\\) are",
-        "on the same side of their means, and the product \\((x_i - \\bar{x})(y_i - \\bar{y})\\) is positive; in the red",
-        "ones, the product is negative. In Morettin and Bussab, the covariance is the mean of these products,",
+        "The lines at the two means split the chart into four quadrants. In quadrants I and III (upper right and lower left), \\(x\\) and \\(y\\) are",
+        "on the same side of their means, and the product \\((x_i - \\bar{x})(y_i - \\bar{y})\\) is positive; in quadrants",
+        "II and IV, the product is negative. In Morettin and Bussab, the covariance is the mean of these products,",
         "\\(\\text{cov}(X, Y) = \\sum (x_i - \\bar{x})(y_i - \\bar{y}) / n\\) (Agresti and Finlay",
         "divide by \\(n - 1\\)). Its sign tells whether the relationship goes up or down, but its size depends on the",
         "units. The correlation fixes that by dividing by both standard deviations:",
@@ -219,7 +219,7 @@ mod_quanti_quanti_server <- function(id, modo = shiny::reactive("light")) {
             "Número de pares (x, y)",
             sprintf("%s e %s", tolower(ex$nome_x), tolower(ex$nome_y)),
             "Divisor n, como no Cap. 4 de Morettin e Bussab",
-            "Morettin e Bussab: média dos produtos (x − x̄)(y − ȳ); positiva quando os pontos ficam nos quadrantes azuis",
+            "Morettin e Bussab: média dos produtos (x − x̄)(y − ȳ); positiva quando os pontos ficam nos quadrantes I e III",
             "Agresti e Finlay dividem por n − 1; a diferença some com n grande",
             "Covariância dividida pelos dois desvios padrão; mesma conta com n ou n − 1",
             "Fração da variância de y que a reta reproduz",
@@ -229,7 +229,7 @@ mod_quanti_quanti_server <- function(id, modo = shiny::reactive("light")) {
             "Number of (x, y) pairs",
             sprintf("%s and %s", tolower(ex$nome_x), tolower(ex$nome_y)),
             "Divisor n, as in Morettin and Bussab, ch. 4",
-            "Morettin and Bussab: mean of the products (x − x̄)(y − ȳ); positive when points sit in the blue quadrants",
+            "Morettin and Bussab: mean of the products (x − x̄)(y − ȳ); positive when points sit in quadrants I and III",
             "Agresti and Finlay divide by n − 1; the difference fades as n grows",
             "Covariance divided by both standard deviations; same result with n or n − 1",
             "Share of the variance of y reproduced by the line",
@@ -257,9 +257,9 @@ mod_quanti_quanti_server <- function(id, modo = shiny::reactive("light")) {
           ggplot2::geom_vline(xintercept = r$media_x, colour = pal$secundario, linetype = "dashed") +
           ggplot2::geom_hline(yintercept = r$media_y, colour = pal$secundario, linetype = "dashed") +
           ggplot2::geom_point(ggplot2::aes(colour = quadrante), size = 2.6, alpha = transparencia) +
-          ggplot2::scale_colour_manual(values = c(positivo = cores_app$destaque, negativo = cores_app$referencia))
+          ggplot2::scale_colour_manual(values = c(positivo = paleta_modo(modo())$destaque, negativo = paleta_modo(modo())$referencia))
       } else {
-        grafico <- grafico + ggplot2::geom_point(colour = cores_app$destaque, size = 2.6, alpha = transparencia)
+        grafico <- grafico + ggplot2::geom_point(colour = paleta_modo(modo())$destaque, size = 2.6, alpha = transparencia)
       }
 
       if (isTRUE(input$extremo)) {
@@ -283,10 +283,10 @@ mod_quanti_quanti_server <- function(id, modo = shiny::reactive("light")) {
         if (isTRUE(input$reta) && isTRUE(input$extremo)) tr("pontilhada: sem o ponto atípico (circulado)", "dotted: without the outlier (circled)")
       )
       legenda <- c(
-        if (isTRUE(input$quadrantes)) tr(
-          "Tracejadas: médias | Azul: (x − x̄)(y − ȳ) positivo; vermelho: negativo",
-          "Dashed: means | Blue: (x − x̄)(y − ȳ) positive; red: negative"
-        ),
+        if (isTRUE(input$quadrantes)) com_cores(tr(
+          "Tracejadas: médias | {Destaque}: (x − x̄)(y − ȳ) positivo; {referencia}: negativo",
+          "Dashed: means | {Destaque}: (x − x̄)(y − ȳ) positive; {referencia}: negative"
+        ), modo()),
         if (length(reta) > 0) paste(reta, collapse = "; ")
       )
 

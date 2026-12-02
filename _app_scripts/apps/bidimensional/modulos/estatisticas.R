@@ -292,9 +292,9 @@ fmt_valor <- function(x, unidade, digitos = 1, quadrado = FALSE) {
   if (identical(unidade, "R$")) paste(un, fmt_num(x, digitos)) else paste(fmt_num(x, digitos), un)
 }
 
-# Cores das categorias da resposta (zephyr: primary, warning, success, info)
-cores_categorias <- function(k) {
-  c("#3459e6", "#f4bd61", "#2fb380", "#287bb5", "#da292e")[seq_len(k)]
+# Cores das categorias da resposta (viridis, conforme o modo claro ou escuro)
+cores_categorias <- function(k, modo = "light") {
+  cores_viridis(k, modo)
 }
 
 nomes_estatisticas <- function() tr(c("Medida", "Valor", "Como ler"), c("Measure", "Value", "How to read it"))

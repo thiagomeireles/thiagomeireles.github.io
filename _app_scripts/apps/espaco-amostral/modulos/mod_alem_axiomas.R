@@ -324,17 +324,17 @@ mod_alem_axiomas_server <- function(id, modo = shiny::reactive("light")) {
       )
 
       ggplot2::ggplot(df, ggplot2::aes(x = m, y = soma)) +
-        ggplot2::geom_hline(yintercept = ct$p_uniao_real, colour = cores_app$referencia, linetype = "dashed", linewidth = 0.95) +
+        ggplot2::geom_hline(yintercept = ct$p_uniao_real, colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 0.95) +
         ggplot2::geom_line(colour = p_modo$secundario, linewidth = 0.8) +
         ggplot2::geom_point(ggplot2::aes(colour = papel), size = 3.8) +
-        ggplot2::scale_colour_manual(values = c(sup = cores_app$destaque, inf = p_modo$linha)) +
+        ggplot2::scale_colour_manual(values = c(sup = paleta_modo(modo())$destaque, inf = p_modo$linha)) +
         ggplot2::scale_x_continuous(breaks = ct$ordens) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         tema_grafico(modo()) +
         ggplot2::labs(
           title = tr("Cotas alternadas de inclusão-exclusão S_m", "Alternating inclusion-exclusion bounds S_m"),
           subtitle = sprintf(
-            tr("Tracejado vermelho: P(⋃ Aᵢ) = %s | Azul: passos ímpares (≥) | Escuro/claro: passos pares (≤)", "Dashed red: P(⋃ Aᵢ) = %s | Blue: odd steps (≥) | Dark/light: even steps (≤)"),
+            com_cores(tr("Tracejado {referencia}: P(⋃ Aᵢ) = %s | {Destaque}: passos ímpares (≥) | Escuro/claro: passos pares (≤)", "Dashed {referencia}: P(⋃ Aᵢ) = %s | {Destaque}: odd steps (≥) | Dark/light: even steps (≤)"), modo()),
             fmt_num(ct$p_uniao_real, 4)
           ),
           x = tr("Ordem de truncamento m (m = 1 é a cota de Boole)", "Truncation order m (m = 1 is Boole's bound)"),

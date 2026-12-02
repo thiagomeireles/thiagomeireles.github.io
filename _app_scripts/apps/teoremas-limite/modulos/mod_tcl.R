@@ -33,7 +33,7 @@ texto_tcl <- function() {
       shiny::p(
         shiny::strong("Experimente:"),
         "selecione a população log-normal com \\(n = 2\\) e aumente \\(n\\) aos poucos até 80. O histograma da",
-        "direita perde a assimetria e se aproxima da curva vermelha, enquanto a população da esquerda continua",
+        "direita perde a assimetria e se aproxima da curva normal, enquanto a população da esquerda continua",
         "a mesma."
       )
     ),
@@ -58,7 +58,7 @@ texto_tcl <- function() {
       shiny::p(
         shiny::strong("Try it:"),
         "pick the log-normal population with \\(n = 2\\) and raise \\(n\\) gradually up to 80. The histogram on the",
-        "right loses its skewness and moves toward the red curve, while the population on the left stays the same."
+        "right loses its skewness and moves toward the normal curve, while the population on the left stays the same."
       )
     )
   )
@@ -170,7 +170,7 @@ mod_tcl_server <- function(id, modo = shiny::reactive("light")) {
       limites <- stats::quantile(pa$valores, c(0.001, 0.995))
 
       ggplot2::ggplot(data.frame(x = pa$valores), ggplot2::aes(x = x)) +
-        ggplot2::geom_histogram(ggplot2::aes(y = ggplot2::after_stat(density)), bins = 60, fill = cores_app$neutro, colour = pal$fundo) +
+        ggplot2::geom_histogram(ggplot2::aes(y = ggplot2::after_stat(density)), bins = 60, fill = paleta_modo(modo())$neutro, colour = pal$fundo) +
         ggplot2::geom_vline(xintercept = pa$pop$media, linetype = "dashed", colour = pal$linha) +
         ggplot2::coord_cartesian(xlim = limites) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
@@ -192,15 +192,15 @@ mod_tcl_server <- function(id, modo = shiny::reactive("light")) {
       curva <- data.frame(x = grade, y = stats::dnorm(grade, mean = s$pop$media, sd = ep))
 
       ggplot2::ggplot(data.frame(x = s$medias), ggplot2::aes(x = x)) +
-        ggplot2::geom_histogram(ggplot2::aes(y = ggplot2::after_stat(density)), bins = 40, fill = cores_app$destaque, colour = pal$fundo, alpha = 0.85) +
-        ggplot2::geom_line(data = curva, ggplot2::aes(x = x, y = y), linewidth = 1.1, colour = cores_app$referencia) +
+        ggplot2::geom_histogram(ggplot2::aes(y = ggplot2::after_stat(density)), bins = 40, fill = paleta_modo(modo())$destaque, colour = pal$fundo, alpha = 0.85) +
+        ggplot2::geom_line(data = curva, ggplot2::aes(x = x, y = y), linewidth = 1.1, colour = paleta_modo(modo())$referencia) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title    = tr("Distribuição das médias amostrais", "Distribution of the sample means"),
           subtitle = sprintf(tr("%s amostras de tamanho n = %d", "%s samples of size n = %d"), fmt_num(s$k, 0), s$n),
           x = tr("Média da amostra", "Sample mean"), y = tr("Densidade", "Density"),
-          caption  = tr("Curva vermelha: normal prevista pelo TCL", "Red curve: normal predicted by the CLT")
+          caption  = com_cores(tr("Curva {referencia_f}: normal prevista pelo TCL", "{Referencia} curve: normal predicted by the CLT"), modo())
         ) +
         tema_grafico(modo())
     }, alt = shiny::reactive(tr(

@@ -122,8 +122,9 @@ regimes_cauda <- list(
   )
 )
 
-# Verde da mediana acumulada com contraste ≥ 3:1 contra o fundo em cada modo.
-cor_mediana <- function(modo = "light") if (identical(modo, "dark")) "#2fb380" else "#1f8a5f"
+# Cor da mediana acumulada: a de destaque da paleta viridis, para se distinguir da média
+# (cor de referência) nos dois modos; a de apoio ficaria parecida com ela no modo claro.
+cor_mediana <- function(modo = "light") paleta_modo(modo)$destaque
 
 # Calcula densidade sobre toda a amostra x, avaliada na janela [-lim, lim],
 # sem renormalizar a massa restante para 1 dentro da janela.

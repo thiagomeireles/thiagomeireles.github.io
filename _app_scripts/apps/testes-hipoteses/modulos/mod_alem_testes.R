@@ -58,15 +58,15 @@ mod_alem_testes_server <- function(id, modo) {
       )
       ggplot2::ggplot(df, ggplot2::aes(x = teste, y = valor_p, colour = fp)) +
         ggplot2::geom_point(size = 2.6) +
-        ggplot2::geom_hline(yintercept = input$alpha_mult, colour = cores_app$referencia, linetype = "dashed") +
-        ggplot2::geom_hline(yintercept = s$alpha_bonf, colour = "#2b8a3e", linetype = "dotted") +
-        ggplot2::scale_colour_manual(values = c("FALSE" = cores_app$destaque, "TRUE" = cores_app$referencia)) +
+        ggplot2::geom_hline(yintercept = input$alpha_mult, colour = paleta_modo(modo())$referencia, linetype = "dashed") +
+        ggplot2::geom_hline(yintercept = s$alpha_bonf, colour = paleta_modo(modo())$apoio, linetype = "dotted") +
+        ggplot2::scale_colour_manual(values = c("FALSE" = paleta_modo(modo())$destaque, "TRUE" = paleta_modo(modo())$referencia)) +
         ggplot2::scale_y_continuous(limits = c(0, 1), labels = rotulos_eixo()) +
         ggplot2::labs(
           title = sprintf(tr("Falsos positivos: %d de %d testes (sem correção)", "False positives: %d of %d tests (uncorrected)"), s$falso_pos, input$m_testes),
           x = tr("Índice do teste", "Test index"),
           y = tr("Valor-p", "p-value"),
-          caption = tr("Tracejada vermelha: α | Pontilhada verde: α/m (Bonferroni)", "Red dashed: α | Green dotted: α/m (Bonferroni)")
+          caption = com_cores(tr("Tracejada {referencia_f}: α | Pontilhada {apoio_f}: α/m (Bonferroni)", "{Referencia} dashed: α | {Apoio} dotted: α/m (Bonferroni)"), modo())
         ) +
         tema_grafico(modo())
     })

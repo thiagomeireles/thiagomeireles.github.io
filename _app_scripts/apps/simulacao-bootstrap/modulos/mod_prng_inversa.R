@@ -257,7 +257,7 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
       df_pares <- data.frame(uk = u[-length(u)], uk1 = u[-1])
 
       ggplot2::ggplot(df_pares, ggplot2::aes(x = uk, y = uk1)) +
-        ggplot2::geom_point(colour = cores_app$destaque, alpha = 0.65, size = 1.8) +
+        ggplot2::geom_point(colour = paleta_modo(modo())$destaque, alpha = 0.65, size = 1.8) +
         ggplot2::scale_x_continuous(limits = c(0, 1), labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(limits = c(0, 1), labels = rotulos_eixo()) +
         ggplot2::coord_fixed(ratio = 1) +
@@ -278,7 +278,7 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
     }, alt = shiny::reactive(tr(
       "Gráfico de dispersão dos pares consecutivos u_k e u_{k+1} gerados no quadrado unitário",
       "Scatter plot of consecutive pairs u_k and u_{k+1} generated in the unit square"
-    )))
+    )), bg = "transparent")
 
     output$grafico_fda <- shiny::renderPlot({
       u <- seq_u()$u
@@ -296,7 +296,7 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::geom_segment(
           data = df_proj,
           ggplot2::aes(x = x, xend = x, y = u, yend = 0),
-          colour = cores_app$referencia, alpha = 0.55, linewidth = 0.6
+          colour = paleta_modo(modo())$referencia, alpha = 0.55, linewidth = 0.6
         )
 
       if (inv$discreta) {
@@ -310,19 +310,19 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
           ggplot2::geom_segment(
             data = cf_deg,
             ggplot2::aes(x = x_ini, xend = x_fim, y = fda, yend = fda),
-            colour = cores_app$destaque, linewidth = 1.15
+            colour = paleta_modo(modo())$destaque, linewidth = 1.15
           ) +
           ggplot2::geom_point(
             data = cf,
             ggplot2::aes(x = x, y = fda),
-            colour = cores_app$destaque, size = 2.4
+            colour = paleta_modo(modo())$destaque, size = 2.4
           )
       } else {
         g <- g +
           ggplot2::geom_line(
             data = inv$curva_fda,
             ggplot2::aes(x = x, y = fda),
-            colour = cores_app$destaque, linewidth = 1.15
+            colour = paleta_modo(modo())$destaque, linewidth = 1.15
           )
       }
 
@@ -330,7 +330,7 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::geom_point(
           data = df_proj,
           ggplot2::aes(x = x, y = 0),
-          colour = cores_app$referencia, size = 2.3
+          colour = paleta_modo(modo())$referencia, size = 2.3
         ) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(limits = c(0, 1), labels = rotulos_eixo()) +
@@ -338,10 +338,10 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::labs(
           title = tr("Transformação inversa F(x)", "Inverse transform F(x)"),
           subtitle = sprintf(
-            tr(
-              "Azul: acumulada F(x) | Vermelho: %d sorteios de u",
-              "Blue: CDF F(x) | Red: %d uniform draws"
-            ),
+            com_cores(tr(
+              "{Destaque_f}: acumulada F(x) | {Referencia}: %d sorteios de u",
+              "{Destaque}: CDF F(x) | {Referencia}: %d uniform draws"
+            ), modo()),
             n_setas
           ),
           x = "x",
@@ -374,7 +374,7 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
         )
         ggplot2::ggplot(df_bar, ggplot2::aes(x = factor(x), y = prob, fill = tipo)) +
           ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.72), width = 0.65) +
-          ggplot2::scale_fill_manual(values = c(cores_app$destaque, cores_app$referencia)) +
+          ggplot2::scale_fill_manual(values = c(paleta_modo(modo())$destaque, paleta_modo(modo())$referencia)) +
           ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
           tema_grafico(modo()) +
           ggplot2::theme(legend.position = "top") +
@@ -393,12 +393,12 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::ggplot(df_x, ggplot2::aes(x = x)) +
           ggplot2::geom_histogram(
             ggplot2::aes(y = ggplot2::after_stat(density)),
-            bins = 24, fill = cores_app$destaque, alpha = 0.35, colour = p$fundo
+            bins = 24, fill = paleta_modo(modo())$destaque, alpha = 0.35, colour = p$fundo
           ) +
           ggplot2::geom_line(
             data = inv$curva_mod,
             ggplot2::aes(x = x, y = y),
-            colour = cores_app$referencia, linewidth = 1.1
+            colour = paleta_modo(modo())$referencia, linewidth = 1.1
           ) +
           ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
           ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
@@ -406,7 +406,7 @@ mod_prng_inversa_server <- function(id, modo = shiny::reactive("light")) {
           ggplot2::labs(
             title = tr("Amostra vs. densidade f(x)", "Sample vs. density f(x)"),
             subtitle = sprintf(
-              tr("n = %s | Vermelho: densidade exata", "n = %s | Red: exact density"),
+              com_cores(tr("n = %s | Curva {referencia_f}: densidade exata", "n = %s | {Referencia} curve: exact density"), modo()),
               formatar_inteiro(length(inv$x))
             ),
             x = "x", y = tr("Densidade", "Density"),

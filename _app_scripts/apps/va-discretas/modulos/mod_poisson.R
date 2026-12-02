@@ -120,14 +120,14 @@ mod_poisson_server <- function(id, modo) {
 
       ggplot2::ggplot(df, ggplot2::aes(x = k)) +
         ggplot2::geom_col(ggplot2::aes(y = binomial), fill = p$neutro, width = 0.65) +
-        ggplot2::geom_line(ggplot2::aes(y = poisson), colour = cores_app$referencia, linewidth = 0.9) +
-        ggplot2::geom_point(ggplot2::aes(y = poisson), colour = cores_app$referencia, size = 2.5) +
+        ggplot2::geom_line(ggplot2::aes(y = poisson), colour = paleta_modo(modo())$referencia, linewidth = 0.9) +
+        ggplot2::geom_point(ggplot2::aes(y = poisson), colour = paleta_modo(modo())$referencia, size = 2.5) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = sprintf("Binomial(%d, %s) vs. Poisson(λ = %s)", as.integer(input$n_pois), fmt_num(input$p_pois, 3), fmt_num(r$lambda, 2)),
           subtitle = sprintf(tr("Erro máximo |P_Bin − P_Pois| = %s", "Max error |P_Bin − P_Pois| = %s"), fmt_num(r$erro_max, 5)),
           x = "k", y = "P(X = k)",
-          caption = tr("Barras: Binomial | Linha/pontos vermelhos: Poisson", "Bars: Binomial | Red line/dots: Poisson")
+          caption = com_cores(tr("Barras: Binomial | Linha e pontos {referencia_pl}: Poisson", "Bars: Binomial | {Referencia} line/dots: Poisson"), modo())
         ) +
         tema_grafico(modo())
     })
@@ -164,13 +164,13 @@ mod_poisson_server <- function(id, modo) {
       p <- paleta_modo(modo())
       ggplot2::ggplot(pr$df, ggplot2::aes(x = k, y = prob, fill = destaque)) +
         ggplot2::geom_col(width = 0.7) +
-        ggplot2::scale_fill_manual(values = c("FALSE" = p$neutro, "TRUE" = cores_app$destaque)) +
+        ggplot2::scale_fill_manual(values = c("FALSE" = p$neutro, "TRUE" = paleta_modo(modo())$destaque)) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = sprintf("Po(λ·t = %s)", fmt_num(pr$media, 1)),
           subtitle = sprintf("P(N ≤ %d) = %s", as.integer(input$k_proc), fmt_prob(pr$prob_ate_k)),
           x = tr("Número de eventos k", "Number of events k"), y = "P(N = k)",
-          caption = tr("Barras azuis: N ≤ k", "Blue bars: N ≤ k")
+          caption = com_cores(tr("Barras {destaque_f_pl}: N ≤ k", "{Destaque} bars: N ≤ k"), modo())
         ) +
         tema_grafico(modo())
     })

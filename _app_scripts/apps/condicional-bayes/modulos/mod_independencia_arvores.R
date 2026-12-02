@@ -233,7 +233,8 @@ mod_independencia_arvores_server <- function(id, modo) {
       pos$folhas$texto <- paste0(
         rotulos_caminhos(), ":  ", pos$folhas$frac1, " × ", pos$folhas$frac2, " = ", fmt_pct(pos$folhas$prob, 1)
       )
-      cores_bola <- c(B = "#f8f9fa", V = cores_app$referencia)
+      # Exceção à paleta viridis: a cor é o próprio objeto (bolas brancas e vermelhas da urna)
+      cores_bola <- c(B = "#f8f9fa", V = "#da292e")
       texto_bola <- c(B = "#212529", V = "#ffffff")
 
       ggplot2::ggplot() +

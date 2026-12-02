@@ -61,15 +61,15 @@ mod_inferencia_pred_server <- function(id, modo) {
 
       ggplot2::ggplot(r$df, ggplot2::aes(x = x, y = y)) +
         ggplot2::geom_ribbon(data = fx$faixas, ggplot2::aes(x = x, ymin = ip_inf, ymax = ip_sup), inherit.aes = FALSE, fill = p$neutro, alpha = 0.25) +
-        ggplot2::geom_ribbon(data = fx$faixas, ggplot2::aes(x = x, ymin = ic_inf, ymax = ic_sup), inherit.aes = FALSE, fill = cores_app$destaque, alpha = 0.30) +
+        ggplot2::geom_ribbon(data = fx$faixas, ggplot2::aes(x = x, ymin = ic_inf, ymax = ic_sup), inherit.aes = FALSE, fill = paleta_modo(modo())$destaque, alpha = 0.30) +
         ggplot2::geom_point(colour = p$texto, alpha = 0.7, size = 2.0) +
-        ggplot2::geom_line(data = fx$faixas, ggplot2::aes(x = x, y = fit), colour = cores_app$destaque, linewidth = 1.0) +
-        ggplot2::geom_vline(xintercept = input$z_pred, colour = cores_app$referencia, linetype = "dashed") +
+        ggplot2::geom_line(data = fx$faixas, ggplot2::aes(x = x, y = fit), colour = paleta_modo(modo())$destaque, linewidth = 1.0) +
+        ggplot2::geom_vline(xintercept = input$z_pred, colour = paleta_modo(modo())$referencia, linetype = "dashed") +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = sprintf("β̂ = %s | IC 95%% = [%s; %s]", fmt_num(r$beta_hat, 2), fmt_num(r$ci["x", 1], 2), fmt_num(r$ci["x", 2], 2)),
           x = "X", y = "Y",
-          caption = tr("Faixa azul: IC 95% de E(Y|X) | Faixa cinza: predição 95% de Y", "Blue band: 95% CI of E(Y|X) | Gray band: 95% prediction of Y")
+          caption = com_cores(tr("Faixa {destaque_f}: IC 95% de E(Y|X) | Faixa cinza: predição 95% de Y", "{Destaque} band: 95% CI of E(Y|X) | Gray band: 95% prediction of Y"), modo())
         ) +
         tema_grafico(modo())
     })

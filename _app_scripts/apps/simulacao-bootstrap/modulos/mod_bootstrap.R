@@ -362,7 +362,7 @@ mod_bootstrap_server <- function(id, modo = shiny::reactive("light")) {
           ggplot2::aes(colour = grupo, size = pmax(mult, 0.7))
         ) +
         ggplot2::scale_colour_manual(
-          values = c(fora = p$neutro, uma = cores_app$destaque, rep = cores_app$referencia),
+          values = c(fora = p$neutro, uma = paleta_modo(modo())$destaque, rep = paleta_modo(modo())$referencia),
           labels = rotulos_leg,
           drop = FALSE
         ) +
@@ -398,18 +398,18 @@ mod_bootstrap_server <- function(id, modo = shiny::reactive("light")) {
           "rect",
           xmin = r$ic_perc[1], xmax = r$ic_perc[2],
           ymin = -Inf, ymax = Inf,
-          fill = cores_app$destaque, alpha = 0.12
+          fill = paleta_modo(modo())$destaque, alpha = 0.12
         ) +
         ggplot2::geom_histogram(
           ggplot2::aes(y = ggplot2::after_stat(density)),
           bins = if (r$n <= 6L) 18 else 30,
-          fill = cores_app$destaque, alpha = 0.42, colour = p$fundo
+          fill = paleta_modo(modo())$destaque, alpha = 0.42, colour = p$fundo
         ) +
-        ggplot2::geom_vline(xintercept = r$ic_perc, colour = cores_app$destaque, linetype = "dotted", linewidth = 0.9) +
+        ggplot2::geom_vline(xintercept = r$ic_perc, colour = paleta_modo(modo())$destaque, linetype = "dotted", linewidth = 0.9) +
         ggplot2::geom_vline(xintercept = r$theta_hat, colour = p$linha, linewidth = 1.05)
 
       if (!is.null(pr)) {
-        g <- g + ggplot2::geom_vline(xintercept = pr, colour = cores_app$referencia, linetype = "dashed", linewidth = 1.0)
+        g <- g + ggplot2::geom_vline(xintercept = pr, colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 1.0)
       }
 
       sub_txt <- if (!is.null(pr)) {
@@ -418,10 +418,10 @@ mod_bootstrap_server <- function(id, modo = shiny::reactive("light")) {
           "Solid: sample | Dashed: true θ | Band: CI"
         )
       } else {
-        tr(
-          "Traço cheio: amostra | Faixa azul: IC percentil",
-          "Solid line: sample | Blue band: percentile CI"
-        )
+        com_cores(tr(
+          "Traço cheio: amostra | Faixa {destaque_f}: IC percentil",
+          "Solid line: sample | {Destaque} band: percentile CI"
+        ), modo())
       }
 
       g +

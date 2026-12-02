@@ -115,8 +115,8 @@ mod_tamanho_n_ui <- function(id) {
             class = "mb-0",
             shiny::strong(tr("Experimente:", "Try this:")),
             tr(
-              " selecione o Ex. 10.13 (n = 246) e depois corte ε de 0,50 para 0,25: o tamanho salta para 984 (quatro vezes maior). Em seguida, abra o Ex. 10.14 (p = 0,60, ε = 0,03) e compare a curva azul com a tracejada cinza de p = 0,50.",
-              " select Ex. 10.13 (n = 246) and then halve ε from 0.50 to 0.25: required n jumps to 984 (four times larger). Next, open Ex. 10.14 (p = 0.60, ε = 0.03) and compare the blue curve against the dashed gray conservative curve for p = 0.50."
+              " selecione o Ex. 10.13 (n = 246) e depois corte ε de 0,50 para 0,25: o tamanho salta para 984 (quatro vezes maior). Em seguida, abra o Ex. 10.14 (p = 0,60, ε = 0,03) e compare a curva contínua com a tracejada cinza de p = 0,50.",
+              " select Ex. 10.13 (n = 246) and then halve ε from 0.50 to 0.25: required n jumps to 984 (four times larger). Next, open Ex. 10.14 (p = 0.60, ε = 0.03) and compare the solid curve against the dashed gray conservative curve for p = 0.50."
             )
           )
         )
@@ -278,11 +278,11 @@ mod_tamanho_n_server <- function(id, modo) {
       }
 
       graf +
-        ggplot2::geom_line(colour = cores_app$destaque, linewidth = 1.15) +
+        ggplot2::geom_line(colour = paleta_modo(modo())$destaque, linewidth = 1.15) +
         ggplot2::geom_point(
           data = data.frame(eps = eps_pt, n = r$n_fin),
           ggplot2::aes(x = eps, y = n),
-          colour = cores_app$referencia,
+          colour = paleta_modo(modo())$referencia,
           size = 3.4
         ) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +

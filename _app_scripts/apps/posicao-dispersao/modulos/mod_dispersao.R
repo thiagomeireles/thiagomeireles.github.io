@@ -324,11 +324,11 @@ mod_dispersao_server <- function(id, modo = shiny::reactive("light")) {
         grafico <- ggplot2::ggplot(data.frame(x = x), ggplot2::aes(x = x)) +
           ggplot2::geom_rect(
             data = faixa, ggplot2::aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf),
-            inherit.aes = FALSE, fill = cores_app$destaque, alpha = 0.14
+            inherit.aes = FALSE, fill = paleta_modo(modo())$destaque, alpha = 0.14
           ) +
           ggplot2::geom_dotplot(
             binwidth = max(diff(range(c(x, inf, sup))) / 28, 1e-3),
-            fill = cores_app$destaque, colour = pal$fundo, dotsize = 0.85
+            fill = paleta_modo(modo())$destaque, colour = pal$fundo, dotsize = 0.85
           )
         rotulo_y <- NULL
       } else {
@@ -336,19 +336,19 @@ mod_dispersao_server <- function(id, modo = shiny::reactive("light")) {
         grafico <- ggplot2::ggplot(data.frame(x = x), ggplot2::aes(x = x)) +
           ggplot2::geom_rect(
             data = faixa, ggplot2::aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf),
-            inherit.aes = FALSE, fill = cores_app$destaque, alpha = 0.14
+            inherit.aes = FALSE, fill = paleta_modo(modo())$destaque, alpha = 0.14
           ) +
           ggplot2::geom_histogram(
             ggplot2::aes(y = ggplot2::after_stat(density)),
-            breaks = quebras, fill = cores_app$destaque, colour = pal$fundo, alpha = 0.8
+            breaks = quebras, fill = paleta_modo(modo())$destaque, colour = pal$fundo, alpha = 0.8
           )
         rotulo_y <- tr("Densidade", "Density")
       }
 
       grafico +
         ggplot2::geom_vline(xintercept = med, colour = pal$linha, linewidth = 1.05) +
-        ggplot2::geom_vline(xintercept = c(inf, sup), colour = cores_app$destaque, linetype = "dashed", linewidth = 0.9) +
-        ggplot2::geom_vline(xintercept = x_sel, colour = cores_app$referencia, linewidth = 1) +
+        ggplot2::geom_vline(xintercept = c(inf, sup), colour = paleta_modo(modo())$destaque, linetype = "dashed", linewidth = 0.9) +
+        ggplot2::geom_vline(xintercept = x_sel, colour = paleta_modo(modo())$referencia, linewidth = 1) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = if (length(x) <= 40) NULL else rotulos_eixo()) +
         ggplot2::labs(
@@ -358,10 +358,10 @@ mod_dispersao_server <- function(id, modo = shiny::reactive("light")) {
             fmt_num(inf, ex$digitos), fmt_num(sup, ex$digitos)
           ),
           x = sprintf("%s (%s)", tr("Valor", "Value"), ex$unidade), y = rotulo_y,
-          caption = tr(
-            "Preta: média | Tracejadas azuis: x̄ ± k·dp | Vermelha: observação destacada",
-            "Black: mean | Blue dashed: ȳ ± k·sd | Red: highlighted observation"
-          )
+          caption = com_cores(tr(
+            "{Linha_f}: média | Tracejadas {destaque_f_pl}: x̄ ± k·dp | {Referencia_f}: observação destacada",
+            "{Linha}: mean | {Destaque} dashed: ȳ ± k·sd | {Referencia}: highlighted observation"
+          ), modo())
         ) +
         tema_grafico(modo())
     })
@@ -379,9 +379,9 @@ mod_dispersao_server <- function(id, modo = shiny::reactive("light")) {
       lim_x <- max(3.4, max(abs(z)) * 1.08)
 
       ggplot2::ggplot(d, ggplot2::aes(x = z, y = ordem)) +
-        ggplot2::annotate("rect", xmin = -k, xmax = k, ymin = -Inf, ymax = Inf, fill = cores_app$destaque, alpha = 0.12) +
+        ggplot2::annotate("rect", xmin = -k, xmax = k, ymin = -Inf, ymax = Inf, fill = paleta_modo(modo())$destaque, alpha = 0.12) +
         ggplot2::geom_vline(xintercept = 0, colour = pal$linha, linewidth = 0.9) +
-        ggplot2::geom_vline(xintercept = c(-3, 3), colour = cores_app$referencia, linetype = "dotted", linewidth = 0.85) +
+        ggplot2::geom_vline(xintercept = c(-3, 3), colour = paleta_modo(modo())$referencia, linetype = "dotted", linewidth = 0.85) +
         ggplot2::geom_point(
           data = d[!d$destaque, , drop = FALSE],
           ggplot2::aes(colour = fora_3),
@@ -389,9 +389,9 @@ mod_dispersao_server <- function(id, modo = shiny::reactive("light")) {
         ) +
         ggplot2::geom_point(
           data = d[d$destaque, , drop = FALSE],
-          colour = cores_app$referencia, size = 4.5
+          colour = paleta_modo(modo())$referencia, size = 4.5
         ) +
-        ggplot2::scale_colour_manual(values = c(`FALSE` = cores_app$destaque, `TRUE` = cores_app$referencia)) +
+        ggplot2::scale_colour_manual(values = c(`FALSE` = paleta_modo(modo())$destaque, `TRUE` = paleta_modo(modo())$referencia)) +
         ggplot2::scale_x_continuous(limits = c(-lim_x, lim_x), breaks = seq(-floor(lim_x), floor(lim_x), by = 1)) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
@@ -399,10 +399,10 @@ mod_dispersao_server <- function(id, modo = shiny::reactive("light")) {
           subtitle = tr("Média = 0, desvio padrão = 1 (sem unidade)", "Mean = 0, standard deviation = 1 (unitless)"),
           x = tr("Escore z = (xᵢ − x̄) / dp", "z-score = (yᵢ − ȳ) / sd"),
           y = tr("Posição na amostra ordenada (i)", "Rank in sorted sample (i)"),
-          caption = tr(
-            "Pontilhadas vermelhas: z = −3 e z = +3 | Ponto maior: observação destacada",
-            "Red dotted: z = −3 and z = +3 | Larger dot: highlighted observation"
-          )
+          caption = com_cores(tr(
+            "Pontilhadas {referencia_f_pl}: z = −3 e z = +3 | Ponto maior: observação destacada",
+            "{Referencia} dotted: z = −3 and z = +3 | Larger dot: highlighted observation"
+          ), modo())
         ) +
         tema_grafico(modo())
     })

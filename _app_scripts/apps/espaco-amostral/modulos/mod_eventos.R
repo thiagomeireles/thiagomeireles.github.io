@@ -330,7 +330,7 @@ mod_eventos_server <- function(id, modo = shiny::reactive("light")) {
       df$rotulo <- paste0(df$ponto, "\np = ", fmt_num(df$prob, 3), "\n[", df$pert, "]")
 
       p_modo <- paleta_modo(modo())
-      cor_texto_ativo <- "#ffffff"
+      cor_texto_ativo <- cor_texto_sobre(p_modo$destaque)
       cor_texto_inativo <- p_modo$texto
 
       ggplot2::ggplot(df, ggplot2::aes(x = x, y = y)) +
@@ -348,7 +348,7 @@ mod_eventos_server <- function(id, modo = shiny::reactive("light")) {
           ggplot2::aes(label = rotulo),
           colour = cor_texto_inativo, size = 3.6, lineheight = 0.95
         ) +
-        ggplot2::scale_fill_manual(values = c(sim = cores_app$destaque, nao = p_modo$neutro)) +
+        ggplot2::scale_fill_manual(values = c(sim = paleta_modo(modo())$destaque, nao = p_modo$neutro)) +
         tema_grafico(modo()) +
         ggplot2::theme(
           axis.text = ggplot2::element_blank(),
@@ -357,7 +357,7 @@ mod_eventos_server <- function(id, modo = shiny::reactive("light")) {
         ) +
         ggplot2::labs(
           title = paste(tr("Pontos elementares de Ω em", "Elementary outcomes in"), nome_curto_op()),
-          subtitle = tr("Células azuis pertencem ao evento destacado; cada bloco mostra o elemento, pᵢ e sua região", "Blue tiles belong to the selected event; each tile displays the outcome, pᵢ and its region"),
+          subtitle = com_cores(tr("Células {destaque_f_pl} pertencem ao evento destacado; cada bloco mostra o elemento, pᵢ e sua região", "{Destaque} tiles belong to the selected event; each tile displays the outcome, pᵢ and its region"), modo()),
           caption = tr("Morettin e Bussab, seções 5.1–5.2; Casella e Berger, Teos. 1.1.4 e 1.2.9", "Morettin and Bussab, sections 5.1–5.2; Casella and Berger, Thms. 1.1.4 and 1.2.9")
         )
     })

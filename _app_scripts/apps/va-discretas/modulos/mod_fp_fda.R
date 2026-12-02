@@ -138,8 +138,8 @@ mod_fp_fda_server <- function(id, modo) {
       df <- data.frame(x = m$x, prob = m$prob)
       largura <- if (length(m$x) > 1) 0.55 * min(diff(m$x)) else 0.55
       ggplot2::ggplot(df, ggplot2::aes(x = x, y = prob)) +
-        ggplot2::geom_col(fill = cores_app$destaque, width = largura) +
-        ggplot2::geom_vline(xintercept = m$media, colour = cores_app$referencia, linetype = "dashed", linewidth = 0.9) +
+        ggplot2::geom_col(fill = paleta_modo(modo())$destaque, width = largura) +
+        ggplot2::geom_vline(xintercept = m$media, colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 0.9) +
         ggplot2::scale_x_continuous(breaks = m$x, labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(limits = c(0, max(m$prob) * 1.18), labels = rotulos_eixo()) +
         ggplot2::labs(
@@ -173,10 +173,10 @@ mod_fp_fda_server <- function(id, modo) {
         ggplot2::geom_segment(
           data = segs,
           ggplot2::aes(x = x, xend = xend, y = y, yend = yend),
-          colour = cores_app$destaque, linewidth = 1
+          colour = paleta_modo(modo())$destaque, linewidth = 1
         ) +
-        ggplot2::geom_point(data = pontos_fechados, ggplot2::aes(x = x, y = y), colour = cores_app$destaque, size = 2.8) +
-        ggplot2::geom_point(data = pontos_abertos, ggplot2::aes(x = x, y = y), colour = cores_app$destaque, fill = p$fundo, shape = 21, size = 2.8, stroke = 1) +
+        ggplot2::geom_point(data = pontos_fechados, ggplot2::aes(x = x, y = y), colour = paleta_modo(modo())$destaque, size = 2.8) +
+        ggplot2::geom_point(data = pontos_abertos, ggplot2::aes(x = x, y = y), colour = paleta_modo(modo())$destaque, fill = p$fundo, shape = 21, size = 2.8, stroke = 1) +
         ggplot2::scale_x_continuous(breaks = xs, labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(limits = c(0, 1.05), labels = rotulos_eixo()) +
         ggplot2::labs(

@@ -321,17 +321,17 @@ mod_posicao_server <- function(id, modo = shiny::reactive("light")) {
         grafico <- ggplot2::ggplot(d, ggplot2::aes(x = x)) +
           ggplot2::geom_rect(
             data = faixa_iqr, ggplot2::aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf),
-            inherit.aes = FALSE, fill = cores_app$destaque, alpha = 0.12
+            inherit.aes = FALSE, fill = paleta_modo(modo())$destaque, alpha = 0.12
           ) +
           ggplot2::geom_dotplot(
             binwidth = max(diff(range(x)) / 28, 1e-3),
-            fill = cores_app$destaque, colour = pal$fundo, dotsize = 0.85
+            fill = paleta_modo(modo())$destaque, colour = pal$fundo, dotsize = 0.85
           )
         if (tem_extremo()) {
           grafico <- grafico +
             ggplot2::geom_point(
               data = d[d$extremo, , drop = FALSE], ggplot2::aes(x = x, y = 0.05),
-              shape = 21, size = 5, stroke = 1.3, colour = cores_app$referencia, fill = NA
+              shape = 21, size = 5, stroke = 1.3, colour = paleta_modo(modo())$referencia, fill = NA
             )
         }
         rotulo_y <- tr("Densidade de pontos", "Dot density")
@@ -340,20 +340,20 @@ mod_posicao_server <- function(id, modo = shiny::reactive("light")) {
         grafico <- ggplot2::ggplot(data.frame(x = x), ggplot2::aes(x = x)) +
           ggplot2::geom_rect(
             data = faixa_iqr, ggplot2::aes(xmin = xmin, xmax = xmax, ymin = -Inf, ymax = Inf),
-            inherit.aes = FALSE, fill = cores_app$destaque, alpha = 0.12
+            inherit.aes = FALSE, fill = paleta_modo(modo())$destaque, alpha = 0.12
           ) +
           ggplot2::geom_histogram(
             ggplot2::aes(y = ggplot2::after_stat(density)),
-            breaks = quebras, fill = cores_app$destaque, colour = pal$fundo, alpha = 0.8
+            breaks = quebras, fill = paleta_modo(modo())$destaque, colour = pal$fundo, alpha = 0.8
           )
         rotulo_y <- tr("Densidade", "Density")
       }
 
       grafico +
-        ggplot2::geom_vline(xintercept = qs[c(1, 3)], colour = cores_app$destaque, linetype = "dotted", linewidth = 0.9) +
+        ggplot2::geom_vline(xintercept = qs[c(1, 3)], colour = paleta_modo(modo())$destaque, linetype = "dotted", linewidth = 0.9) +
         ggplot2::geom_vline(xintercept = md, colour = pal$linha, linewidth = 1.1) +
-        ggplot2::geom_vline(xintercept = med, colour = cores_app$referencia, linetype = "dashed", linewidth = 1.1) +
-        ggplot2::geom_vline(xintercept = qp, colour = "#2fb380", linetype = "dotdash", linewidth = 0.95) +
+        ggplot2::geom_vline(xintercept = med, colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 1.1) +
+        ggplot2::geom_vline(xintercept = qp, colour = paleta_modo(modo())$apoio, linetype = "dotdash", linewidth = 0.95) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = if (length(x) <= 40) NULL else rotulos_eixo()) +
         ggplot2::labs(
@@ -365,10 +365,10 @@ mod_posicao_server <- function(id, modo = shiny::reactive("light")) {
           x = sprintf("%s (%s)", tr("Valor", "Value"), ex$unidade),
           y = rotulo_y,
           caption = sprintf(
-            tr(
-              "Contínua: mediana | Tracejada vermelha: média | Faixa azul: Q1 a Q3 | Verde: q(%s)",
-              "Solid: median | Red dashed: mean | Blue band: Q1 to Q3 | Green: q(%s)"
-            ),
+            com_cores(tr(
+              "Contínua: mediana | Tracejada {referencia_f}: média | Faixa {destaque_f}: Q1 a Q3 | {Apoio_f}: q(%s)",
+              "Solid: median | {Referencia} dashed: mean | {Destaque} band: Q1 to Q3 | {Apoio}: q(%s)"
+            ), modo()),
             fmt_num(input$ordem_p, 2)
           )
         ) +

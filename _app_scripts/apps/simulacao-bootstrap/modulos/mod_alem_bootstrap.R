@@ -334,7 +334,7 @@ mod_alem_bootstrap_server <- function(id, modo = shiny::reactive("light")) {
           ggplot2::geom_line(linewidth = 1.05) +
           ggplot2::geom_vline(xintercept = d$phat, colour = p$secundario, linetype = "dotted") +
           ggplot2::geom_point(data = df_pts, size = 3.2) +
-          ggplot2::scale_colour_manual(values = c(p$linha, cores_app$destaque, cores_app$referencia)) +
+          ggplot2::scale_colour_manual(values = c(p$linha, paleta_modo(modo())$destaque, paleta_modo(modo())$referencia)) +
           ggplot2::scale_linetype_manual(values = c("solid", "dashed", "twodash")) +
           ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
           ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
@@ -368,9 +368,9 @@ mod_alem_bootstrap_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::ggplot(df_s2, ggplot2::aes(x = s2, fill = metodo, colour = metodo)) +
           ggplot2::geom_density(alpha = 0.28, linewidth = 0.95) +
           ggplot2::geom_vline(xintercept = d$s2, colour = p$linha, linewidth = 0.95) +
-          ggplot2::geom_vline(xintercept = 4, colour = cores_app$referencia, linetype = "dashed", linewidth = 0.95) +
-          ggplot2::scale_fill_manual(values = c(cores_app$destaque, p$neutro)) +
-          ggplot2::scale_colour_manual(values = c(cores_app$destaque, p$secundario)) +
+          ggplot2::geom_vline(xintercept = 4, colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 0.95) +
+          ggplot2::scale_fill_manual(values = c(paleta_modo(modo())$destaque, p$neutro)) +
+          ggplot2::scale_colour_manual(values = c(paleta_modo(modo())$destaque, p$secundario)) +
           ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
           ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
           tema_grafico(modo()) +
@@ -396,9 +396,9 @@ mod_alem_bootstrap_server <- function(id, modo = shiny::reactive("light")) {
             ggplot2::aes(y = ggplot2::after_stat(density)),
             position = "identity", bins = 35, alpha = 0.45, colour = p$fundo
           ) +
-          ggplot2::geom_vline(xintercept = d$x_max, colour = cores_app$destaque, linewidth = 1.05) +
-          ggplot2::geom_vline(xintercept = d$theta, colour = cores_app$referencia, linetype = "dashed", linewidth = 1.05) +
-          ggplot2::scale_fill_manual(values = c(cores_app$destaque, cores_app$referencia)) +
+          ggplot2::geom_vline(xintercept = d$x_max, colour = paleta_modo(modo())$destaque, linewidth = 1.05) +
+          ggplot2::geom_vline(xintercept = d$theta, colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 1.05) +
+          ggplot2::scale_fill_manual(values = c(paleta_modo(modo())$destaque, paleta_modo(modo())$referencia)) +
           ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
           ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
           tema_grafico(modo()) +

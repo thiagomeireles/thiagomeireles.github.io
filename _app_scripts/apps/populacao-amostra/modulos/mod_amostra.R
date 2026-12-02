@@ -91,7 +91,7 @@ texto_amostra <- function() {
       ),
       shiny::p(
         "Com amostra aleatória simples, cada sorteio erra um pouco para cima ou para baixo. Para a média e a",
-        "proporção, os erros se compensam: os pontos oscilam em torno da linha vermelha, e quanto maior o n, mais",
+        "proporção, os erros se compensam: os pontos oscilam em torno da linha do parâmetro, e quanto maior o n, mais",
         "perto dela eles ficam. A mediana e o desvio padrão têm um pequeno erro sistemático com n pequeno (com",
         "n = 10, o desvio padrão da renda fica, em média, cerca de 8% abaixo de σ), que some quando n cresce."
       ),
@@ -116,7 +116,7 @@ texto_amostra <- function() {
       ),
       shiny::p(
         "With a simple random sample, each draw misses a little high or a little low. For the mean and the",
-        "proportion, the errors balance out: the points scatter around the red line, and the larger n is, the closer",
+        "proportion, the errors balance out: the points scatter around the parameter line, and the larger n is, the closer",
         "they stay to it. The median and the standard deviation have a small systematic error when n is small (with",
         "n = 10, the income standard deviation falls, on average, about 8% below σ), which fades as n grows."
       ),
@@ -403,11 +403,11 @@ mod_amostra_server <- function(id, modo = shiny::reactive("light")) {
           shape = 1, size = 2.1, colour = pal$neutro, alpha = 0.45
         ) +
         ggplot2::geom_point(data = dados[dados$grupo == "populacao", ], size = 2.3, colour = pal$neutro) +
-        ggplot2::geom_point(data = dados[dados$grupo == "sorteado", ], size = 2.8, colour = cores_app$destaque) +
+        ggplot2::geom_point(data = dados[dados$grupo == "sorteado", ], size = 2.8, colour = paleta_modo(modo())$destaque) +
         ggplot2::coord_fixed() +
         ggplot2::labs(
           title = sprintf(tr("A população: %s pessoas", "The population: %s people"), fmt_num(nrow(populacao), 0)),
-          subtitle = sprintf(tr("Em azul, as %s sorteadas para a amostra", "In blue, the %s drawn into the sample"), fmt_num(sum(sorteados), 0)),
+          subtitle = sprintf(com_cores(tr("Em {destaque}, as %s sorteadas para a amostra", "In {destaque}, the %s drawn into the sample"), modo()), fmt_num(sum(sorteados), 0)),
           caption = if (identical(input$selecao, "online")) {
             tr("Círculos vazados: quem não usa internet e nunca entra na pesquisa online", "Hollow circles: people who do not use the internet and never enter the online survey")
           }
@@ -424,16 +424,16 @@ mod_amostra_server <- function(id, modo = shiny::reactive("light")) {
       eixo <- if (identical(medida(), "proporcao")) scales::label_percent(decimal.mark = tr(",", ".")) else rotulos_eixo()
 
       ggplot2::ggplot(dados, ggplot2::aes(x = sorteio, y = valor)) +
-        ggplot2::geom_hline(yintercept = parametro(), colour = cores_app$referencia, linewidth = 1) +
-        ggplot2::geom_point(colour = cores_app$destaque, alpha = 0.45, size = 2.2) +
-        ggplot2::geom_point(data = utils::tail(dados, 1), colour = cores_app$destaque, size = 4) +
+        ggplot2::geom_hline(yintercept = parametro(), colour = paleta_modo(modo())$referencia, linewidth = 1) +
+        ggplot2::geom_point(colour = paleta_modo(modo())$destaque, alpha = 0.45, size = 2.2) +
+        ggplot2::geom_point(data = utils::tail(dados, 1), colour = paleta_modo(modo())$destaque, size = 4) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo(), limits = c(1, max(10, nrow(dados)))) +
         ggplot2::scale_y_continuous(labels = eixo) +
         ggplot2::labs(
           title = tr("Uma estatística por amostra", "One statistic per sample"),
           subtitle = sprintf(tr("%s (%s) de cada amostra sorteada", "%s (%s) of each sample drawn"), m$rotulo, m$estatistica),
           x = tr("Amostra", "Sample"), y = NULL,
-          caption = sprintf(tr("Linha vermelha: o parâmetro (%s)", "Red line: the parameter (%s)"), m$parametro)
+          caption = sprintf(com_cores(tr("Linha {referencia_f}: o parâmetro (%s)", "{Referencia} line: the parameter (%s)"), modo()), m$parametro)
         ) +
         tema_grafico(modo())
     })
@@ -473,18 +473,18 @@ mod_amostra_server <- function(id, modo = shiny::reactive("light")) {
       base +
         ggplot2::geom_histogram(
           data = data.frame(valor = est), ggplot2::aes(x = valor),
-          bins = 25, fill = cores_app$destaque, colour = pal$fundo, alpha = 0.8
+          bins = 25, fill = paleta_modo(modo())$destaque, colour = pal$fundo, alpha = 0.8
         ) +
-        ggplot2::geom_vline(xintercept = parametro(), colour = cores_app$referencia, linewidth = 1.2) +
+        ggplot2::geom_vline(xintercept = parametro(), colour = paleta_modo(modo())$referencia, linewidth = 1.2) +
         ggplot2::geom_vline(xintercept = mean(est), colour = pal$linha, linetype = "dashed", linewidth = 0.9) +
         ggplot2::scale_x_continuous(labels = eixo) +
         ggplot2::scale_y_continuous(labels = NULL) +
         ggplot2::labs(
           caption = sprintf(
-            tr(
-              "Linha vermelha: o parâmetro (%s). Tracejada: a média das estatísticas. A distância entre as duas é o viés.",
-              "Red line: the parameter (%s). Dashed: the mean of the statistics. The gap between them is the bias."
-            ),
+            com_cores(tr(
+              "Linha {referencia_f}: o parâmetro (%s). Tracejada: a média das estatísticas. A distância entre as duas é o viés.",
+              "{Referencia} line: the parameter (%s). Dashed: the mean of the statistics. The gap between them is the bias."
+            ), modo()),
             m$parametro
           )
         )
@@ -507,7 +507,7 @@ mod_amostra_server <- function(id, modo = shiny::reactive("light")) {
           ggplot2::ggplot(dados, ggplot2::aes(x = grupo, y = valor, fill = grupo)) +
             ggplot2::geom_col(width = 0.55) +
             ggplot2::geom_text(ggplot2::aes(label = fmt_pct(valor, 1)), vjust = -0.5, colour = pal$texto, size = 5) +
-            ggplot2::scale_fill_manual(values = c(pal$neutro, cores_app$destaque)) +
+            ggplot2::scale_fill_manual(values = c(pal$neutro, paleta_modo(modo())$destaque)) +
             ggplot2::scale_y_continuous(labels = scales::label_percent(decimal.mark = tr(",", ".")), limits = c(0, 1.08)) +
             ggplot2::labs(
               title = tr("Quem usa internet", "Who uses the internet"),
@@ -533,14 +533,14 @@ mod_amostra_server <- function(id, modo = shiny::reactive("light")) {
         ) +
         ggplot2::geom_histogram(
           data = dados[dados$grupo == "amostra", ], ggplot2::aes(y = ggplot2::after_stat(density)),
-          breaks = quebras, fill = NA, colour = cores_app$destaque, linewidth = 0.9
+          breaks = quebras, fill = NA, colour = paleta_modo(modo())$destaque, linewidth = 0.9
         ) +
         ggplot2::coord_cartesian(xlim = limites) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = NULL) +
         ggplot2::labs(
           title = tr("A amostra é um retrato menor da população", "The sample is a smaller picture of the population"),
-          subtitle = tr("Barras cinza: população. Contorno azul: amostra.", "Grey bars: population. Blue outline: sample."),
+          subtitle = com_cores(tr("Barras cinza: população. Contorno {destaque}: amostra.", "Grey bars: population. {Destaque} outline: sample."), modo()),
           x = variaveis_pop[[v]]$rotulo, y = NULL,
           caption = tr("Alturas em densidade, para comparar grupos de tamanhos diferentes", "Heights in density, to compare groups of different sizes")
         ) +

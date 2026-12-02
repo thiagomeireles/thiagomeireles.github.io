@@ -96,8 +96,8 @@ mod_alem_amostragem_ui <- function(id) {
             class = "mb-0",
             shiny::strong(tr("Experimente:", "Try this:")),
             tr(
-              " no modo não ignorável, suba n de 60 para 600: as curvas vermelha e laranja ficam mais estreitas, concentrando-se com falsa precisão em um valor abaixo de μ = 50. Depois troque para \"Ignorável dado X (MAR)\" e veja a curva laranja (pós-estratificada) voltar a centrar em μ = 50.",
-              " in nonignorable mode, raise n from 60 to 600: both the red and orange curves narrow around a value below μ = 50, projecting false precision. Then switch to \"Ignorable given X (MAR)\" and watch the orange post-stratified curve recenter right on μ = 50."
+              " no modo não ignorável, suba n de 60 para 600: as curvas da média bruta e da pós-estratificada ficam mais estreitas, concentrando-se com falsa precisão em um valor abaixo de μ = 50. Depois troque para \"Ignorável dado X (MAR)\" e veja a curva pós-estratificada voltar a centrar em μ = 50.",
+              " in nonignorable mode, raise n from 60 to 600: both the raw-mean and post-stratified curves narrow around a value below μ = 50, projecting false precision. Then switch to \"Ignorable given X (MAR)\" and watch the post-stratified curve recenter right on μ = 50."
             )
           )
         )
@@ -155,8 +155,8 @@ mod_alem_amostragem_server <- function(id, modo) {
       ggplot2::ggplot(df, ggplot2::aes(x = media, fill = estimador, colour = estimador)) +
         ggplot2::geom_density(alpha = 0.26, linewidth = 0.95) +
         ggplot2::geom_vline(xintercept = s$mu, colour = p$linha, linetype = "dashed", linewidth = 0.9) +
-        ggplot2::scale_fill_manual(values = c(cores_app$destaque, cores_app$referencia, "#f59f00")) +
-        ggplot2::scale_colour_manual(values = c(cores_app$destaque, cores_app$referencia, "#f59f00")) +
+        ggplot2::scale_fill_manual(values = cores_viridis(3, modo())) +
+        ggplot2::scale_colour_manual(values = cores_viridis(3, modo())) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(

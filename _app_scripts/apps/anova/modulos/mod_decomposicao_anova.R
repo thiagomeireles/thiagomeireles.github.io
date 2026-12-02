@@ -56,12 +56,12 @@ mod_decomposicao_anova_server <- function(id, modo, anova_reativa) {
       ggplot2::ggplot(an$df, ggplot2::aes(x = grupo, y = y, fill = grupo)) +
         ggplot2::geom_boxplot(alpha = 0.65, width = 0.5) +
         ggplot2::geom_jitter(width = 0.12, alpha = 0.6, size = 1.6, colour = p$texto) +
-        ggplot2::geom_hline(yintercept = mu_g, colour = cores_app$referencia, linetype = "dashed", linewidth = 0.9) +
+        ggplot2::geom_hline(yintercept = mu_g, colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 0.9) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = sprintf("F = %s | valor-p = %s", fmt_num(an$f_val, 2), fmt_num(an$p_val, 4)),
           x = tr("Grupo", "Group"), y = "Y",
-          caption = tr("Linha vermelha: média geral ȳ", "Red line: grand mean ȳ")
+          caption = com_cores(tr("Linha {referencia_f}: média geral ȳ", "{Referencia} line: grand mean ȳ"), modo())
         ) +
         tema_grafico(modo())
     })

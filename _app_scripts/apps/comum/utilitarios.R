@@ -9,7 +9,8 @@
 #   - parâmetro ?tema=dark|light na URL (opcional, enviado pela tela cheia do
 #     site); sem ele, o app segue o tema do sistema
 # Saída:
-#   - objetos em memória: idioma, tr(), cores_app, tema_zephyr(), estilo_app(),
+#   - objetos em memória: idioma, tr(), cores_app (legado), cores_viridis(), cor_texto_sobre(),
+#     tema_zephyr(), estilo_app(),
 #     script_tema_inicial(), texto_execucao(), pagina_tema(), item_em_breve(),
 #     referencia_livro(), referencia_artigo(), lista_referencias(),
 #     modo_app(), paleta_modo(), tema_grafico(), fmt_num(), fmt_pct(),
@@ -34,7 +35,8 @@ tr <- function(pt, en) {
   if (identical(idioma, "en")) en else pt
 }
 
-# Cores do Bootswatch zephyr usadas nos gráficos (primary e danger)
+# Legado: azul e vermelho do Bootswatch zephyr. Os gráficos usam as cores viridis de
+# paleta_modo(); este objeto só fica enquanto o app estimacao-ic não migra.
 cores_app <- list(
   destaque   = "#3459e6",
   referencia = "#da292e",
@@ -208,21 +210,87 @@ modo_app <- function(input) {
   shiny::reactive(if (identical(input$modo, "dark")) "dark" else "light")
 }
 
-# Cores dos gráficos conforme o modo (claro ou escuro) escolhido no app
+# Cores dos gráficos conforme o modo (claro ou escuro) escolhido no app.
+# destaque (dados, barras, pontos) e referencia (valor teórico, linha de comparação) vêm da
+# viridis, segura para daltonismo. Nenhum par viridis serve aos dois fundos (o roxo some no
+# escuro e o amarelo no claro), então as cores mudam com o modo: no claro, roxo e verde-azulado
+# (contraste 10,9 e 3,3 com o branco); no escuro, verde e amarelo (7,6 e 12,2 com #212529).
+# Como a cor muda, os textos descrevem o elemento (pontos, tracejado, faixa), não o nome da cor.
 paleta_modo <- function(modo = "light") {
   if (identical(modo, "dark")) {
     list(
       fundo = "#212529", texto = "#dee2e6", secundario = "#adb5bd",
       grade = "#343a40", linha = "#f8f9fa", trajetorias = c(0.45, 1),
-      neutro = "#6c757d"
+      neutro = "#6c757d", destaque = "#3ECC9B", referencia = "#FDE725",
+      apoio = "#25848E"
     )
   } else {
     list(
       fundo = "#ffffff", texto = "#495057", secundario = "#6c757d",
       grade = "#e9ecef", linha = "#212529", trajetorias = c(0.1, 0.75),
-      neutro = "#ced4da"
+      neutro = "#ced4da", destaque = "#472D7B", referencia = "#1F9E89",
+      apoio = "#2F6C8E"
     )
   }
+}
+# apoio: terceira cor (linhas auxiliares). Rótulos sobre preenchimentos: cor_texto_sobre().
+
+# Escala viridis discreta para gráficos com várias categorias, sem os trechos que somem
+# no fundo: no claro, de 0 a 0,6 da escala (contraste mínimo 3,0 com o branco); no escuro,
+# de 0,4 a 1 (mínimo 3,1 com #212529). viridisLite já vem como dependência de scales/ggplot2.
+cores_viridis <- function(n, modo = "light") {
+  faixa <- if (identical(modo, "dark")) c(0.4, 1) else c(0, 0.6)
+  substr(viridisLite::viridis(n, begin = faixa[1], end = faixa[2]), 1, 7)
+}
+
+# Nome da cor de um papel (destaque, referencia, apoio) no modo atual, para legendas dos
+# gráficos: "Linha %s" vira "Linha verde-azulada" no claro e "Linha amarela" no escuro.
+# genero "m"/"f" e plural só afetam o português; maiuscula = TRUE para início de frase.
+nome_cor <- function(papel, modo = "light", genero = "m", plural = FALSE, maiuscula = FALSE) {
+  escuro <- identical(modo, "dark")
+  pt <- switch(papel,
+    destaque   = if (escuro) c("verde", "verde", "verdes", "verdes") else c("roxo", "roxa", "roxos", "roxas"),
+    referencia = if (escuro) c("amarelo", "amarela", "amarelos", "amarelas") else c("verde-azulado", "verde-azulada", "verde-azulados", "verde-azuladas"),
+    apoio      = if (escuro) rep("azul-petróleo", 4) else c("azul", "azul", "azuis", "azuis"),
+    linha      = if (escuro) c("branco", "branca", "brancos", "brancas") else c("preto", "preta", "pretos", "pretas")
+  )
+  en <- switch(papel,
+    destaque   = if (escuro) "green" else "purple",
+    referencia = if (escuro) "yellow" else "teal",
+    apoio      = if (escuro) "dark teal" else "blue",
+    linha      = if (escuro) "white" else "black"
+  )
+  nome <- tr(pt[(if (identical(genero, "f")) 2 else 1) + if (plural) 2 else 0], en)
+  if (maiuscula) paste0(toupper(substr(nome, 1, 1)), substr(nome, 2, nchar(nome))) else nome
+}
+
+# Troca marcadores de cor no texto pelo nome da cor no modo atual. Marcador:
+# {papel[_f][_pl]}, com inicial maiúscula para começar a frase. Ex.:
+# com_cores(tr("Linha {referencia_f}: μ", "{Referencia} line: μ"), modo())
+com_cores <- function(texto, modo = "light") {
+  padrao <- "\\{(destaque|referencia|apoio|linha|Destaque|Referencia|Apoio|Linha)(_f)?(_pl)?\\}"
+  purrr::map_chr(texto, \(t) {
+    achados <- regmatches(t, gregexpr(padrao, t))[[1]]
+    nomes <- purrr::map_chr(achados, \(m) {
+      partes <- regmatches(m, regexec(padrao, m))[[1]]
+      nome_cor(
+        tolower(partes[2]), modo,
+        genero = if (nzchar(partes[3])) "f" else "m",
+        plural = nzchar(partes[4]),
+        maiuscula = partes[2] != tolower(partes[2])
+      )
+    })
+    regmatches(t, gregexpr(padrao, t)) <- list(nomes)
+    t
+  })
+}
+
+# Rótulo sobre uma cor de preenchimento: branco ou quase preto, o que tiver mais contraste (WCAG)
+cor_texto_sobre <- function(cores) {
+  canais <- grDevices::col2rgb(cores) / 255
+  canais <- ifelse(canais <= 0.03928, canais / 12.92, ((canais + 0.055) / 1.055)^2.4)
+  lum <- colSums(canais * c(0.2126, 0.7152, 0.0722))
+  ifelse((lum + 0.05)^2 < 1.05 * 0.0661, "#ffffff", "#212529")
 }
 
 # Título à esquerda, caption à direita (padrão do projeto)

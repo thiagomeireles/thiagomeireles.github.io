@@ -280,7 +280,7 @@ mod_quali_quali_server <- function(id, modo = shiny::reactive("light")) {
         d$rotulo <- sprintf("%s\n(%s %s)", fmt_num(d$obs - d$esp, 1), tr("esp.", "exp."), fmt_num(d$esp, 1))
         limite <- max(2, abs(d$residuo))
         # Texto branco nas caselas de cor forte, a cor do tema nas claras
-        d$cor_texto <- ifelse(abs(d$residuo) > limite / 2, "#ffffff", pal$texto)
+        d$cor_texto <- ifelse(abs(d$residuo) > limite / 2, cor_texto_sobre(ifelse(d$residuo > 0, pal$destaque, pal$referencia)), pal$texto)
 
         return(
           ggplot2::ggplot(d, ggplot2::aes(x = coluna, y = linha, fill = residuo)) +
@@ -288,7 +288,7 @@ mod_quali_quali_server <- function(id, modo = shiny::reactive("light")) {
             ggplot2::geom_text(ggplot2::aes(label = rotulo, colour = cor_texto), size = 4.5, lineheight = 0.9) +
             ggplot2::scale_colour_identity() +
             ggplot2::scale_fill_gradient2(
-              low = cores_app$referencia, mid = pal$fundo, high = cores_app$destaque,
+              low = paleta_modo(modo())$referencia, mid = pal$fundo, high = paleta_modo(modo())$destaque,
               midpoint = 0, limits = c(-limite, limite)
             ) +
             ggplot2::scale_x_discrete(position = "top") +
@@ -296,16 +296,16 @@ mod_quali_quali_server <- function(id, modo = shiny::reactive("light")) {
               title = tr("Observado menos esperado", "Observed minus expected"),
               subtitle = ex$rotulo,
               x = NULL, y = NULL,
-              caption = tr(
+              caption = com_cores(tr(
                 paste(
-                  "Azul: mais casos que o esperado sob independência; vermelho: menos.\n",
+                  "{Destaque}: mais casos que o esperado sob independência; {referencia}: menos.\n",
                   "A cor segue (obs. − esp.) / √esp., e a soma desses valores ao quadrado é o χ²."
                 ),
                 paste(
-                  "Blue: more cases than expected under independence; red: fewer.\n",
+                  "{Destaque}: more cases than expected under independence; {referencia}: fewer.\n",
                   "Color follows (obs. − exp.) / √exp., and the sum of these values squared is χ²."
                 )
-              )
+              ), modo())
             ) +
             tema_grafico(modo()) +
             ggplot2::theme(panel.grid = ggplot2::element_blank(), axis.text = ggplot2::element_text(size = 13, colour = pal$texto))
@@ -322,9 +322,9 @@ mod_quali_quali_server <- function(id, modo = shiny::reactive("light")) {
       )
       d$prop[is.nan(d$prop)] <- 0
       d$rotulo <- ifelse(d$prop >= 0.06, fmt_pct(d$prop, 0), "")
-      cores <- stats::setNames(cores_categorias(ncol(m)), colnames(m))
-      # Texto escuro sobre a cor clara (amarela), branco sobre as demais
-      cores_texto <- stats::setNames(ifelse(cores == "#f4bd61", "#212529", "#ffffff"), colnames(m))
+      cores <- stats::setNames(cores_categorias(ncol(m), modo()), colnames(m))
+      # Rótulo claro ou escuro conforme o contraste com cada cor
+      cores_texto <- stats::setNames(cor_texto_sobre(cores), colnames(m))
 
       ggplot2::ggplot(d, ggplot2::aes(x = prop, y = linha, fill = coluna)) +
         ggplot2::geom_col(width = 0.7, colour = pal$fundo) +

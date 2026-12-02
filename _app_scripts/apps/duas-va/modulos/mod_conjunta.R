@@ -129,13 +129,13 @@ mod_conjunta_server <- function(id, modo, conjunta_reativa) {
       g <- an$grade
       g$rotulo <- paste0(fmt_num(g$p, 4), "\n(", fmt_num(g$p_indep, 4), ")")
       # Texto claro só nas células escuras, para não sumir no fundo
-      g$cor_texto <- ifelse(g$p > max(g$p) / 2, "#ffffff", "#212529")
+      g$cor_texto <- ifelse(g$p > max(g$p) / 2, cor_texto_sobre(p$destaque), p$texto)
 
       ggplot2::ggplot(g, ggplot2::aes(x = factor(x), y = factor(y), fill = p)) +
         ggplot2::geom_tile(colour = p$fundo, linewidth = 1.2) +
         ggplot2::geom_text(ggplot2::aes(label = rotulo, colour = cor_texto), fontface = "bold", size = 3.8) +
         ggplot2::scale_colour_identity() +
-        ggplot2::scale_fill_gradient(low = "#e9ecef", high = cores_app$destaque) +
+        ggplot2::scale_fill_gradient(low = p$grade, high = paleta_modo(modo())$destaque) +
         ggplot2::labs(
           title = tr("p(x, y) e, entre parênteses, p_X(x)·p_Y(y)", "p(x, y) and, in parentheses, p_X(x)·p_Y(y)"),
           x = "X", y = "Y"

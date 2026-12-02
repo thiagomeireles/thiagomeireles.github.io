@@ -315,10 +315,10 @@ mod_estimador_server <- function(id, modo = shiny::reactive("light")) {
       if (isTRUE(input$kde)) {
         curvas <- rbind(curvas, data.frame(x = xs, y = kde()(xs), curva = nome_kde()))
       }
-      cores <- stats::setNames(c(cores_app$referencia, pal$linha), c(tr("Densidade verdadeira f", "True density f"), nome_kde()))
+      cores <- stats::setNames(c(paleta_modo(modo())$referencia, pal$linha), c(tr("Densidade verdadeira f", "True density f"), nome_kde()))
 
       ggplot2::ggplot() +
-        ggplot2::geom_rect(data = classes, ggplot2::aes(xmin = inicio, xmax = fim, ymin = 0, ymax = altura), fill = cores_app$destaque, colour = pal$fundo, alpha = 0.6) +
+        ggplot2::geom_rect(data = classes, ggplot2::aes(xmin = inicio, xmax = fim, ymin = 0, ymax = altura), fill = paleta_modo(modo())$destaque, colour = pal$fundo, alpha = 0.6) +
         ggplot2::geom_line(data = curvas, ggplot2::aes(x = x, y = y, colour = curva, linetype = curva), linewidth = 1.1) +
         ggplot2::scale_colour_manual(values = cores, name = NULL) +
         ggplot2::scale_linetype_manual(values = stats::setNames(c("solid", "dashed"), names(cores)), name = NULL) +
@@ -354,9 +354,9 @@ mod_estimador_server <- function(id, modo = shiny::reactive("light")) {
 
       ggplot2::ggplot(curvas, ggplot2::aes(x = h, y = risco, colour = curva, linetype = curva)) +
         ggplot2::geom_vline(xintercept = input$h, colour = pal$secundario, linewidth = 0.8) +
-        ggplot2::geom_vline(xintercept = h_otimo(), colour = cores_app$referencia, linetype = "dotted", linewidth = 0.9) +
+        ggplot2::geom_vline(xintercept = h_otimo(), colour = paleta_modo(modo())$referencia, linetype = "dotted", linewidth = 0.9) +
         ggplot2::geom_line(linewidth = 1.1) +
-        ggplot2::scale_colour_manual(values = c(cores_app$referencia, "#6f42c1", "#20c997", cores_app$destaque), name = NULL) +
+        ggplot2::scale_colour_manual(values = cores_viridis(4, modo()), name = NULL) +
         ggplot2::scale_linetype_manual(values = c("solid", "dashed", "dashed", "solid"), name = NULL) +
         ggplot2::scale_x_log10(labels = rotulos_eixo()) +
         ggplot2::scale_y_log10(labels = rotulos_eixo()) +
@@ -366,10 +366,10 @@ mod_estimador_server <- function(id, modo = shiny::reactive("light")) {
           title = tr("O risco em função de h", "Risk as a function of h"),
           subtitle = sprintf(tr("Curvas exatas para n = %s; escalas logarítmicas", "Exact curves for n = %s; log scales"), fmt_num(input$n, 0)),
           x = tr("Largura das classes h", "Bin width h"), y = tr("Erro quadrático integrado", "Integrated squared error"),
-          caption = tr(
-            "Vertical cinza: h escolhido | Pontilhada vermelha: h ótimo\nValidação cruzada somada a ∫f² para ficar na escala do MISE",
-            "Grey vertical: chosen h | Red dotted: optimal h\nCross-validation plus ∫f², to sit on the MISE scale"
-          )
+          caption = com_cores(tr(
+            "Vertical cinza: h escolhido | Pontilhada {referencia_f}: h ótimo\nValidação cruzada somada a ∫f² para ficar na escala do MISE",
+            "Grey vertical: chosen h | {Referencia} dotted: optimal h\nCross-validation plus ∫f², to sit on the MISE scale"
+          ), modo())
         ) +
         tema_grafico(modo()) +
         ggplot2::theme(legend.position = "top", legend.justification = "left")

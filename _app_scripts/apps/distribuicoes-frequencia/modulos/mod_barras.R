@@ -233,7 +233,7 @@ mod_barras_server <- function(id, modo = shiny::reactive("light")) {
             ggplot2::scale_x_continuous(limits = c(0, 1.3), expand = c(0, 0)) +
             ggplot2::scale_y_continuous(limits = c(0, 1), expand = c(0, 0)) +
             ggplot2::coord_polar(theta = "y", start = giro_setores(tab), clip = "off") +
-            ggplot2::scale_fill_manual(values = grDevices::colorRampPalette(c("#1f3a9e", "#7d93ef"))(nrow(tab))) +
+            ggplot2::scale_fill_manual(values = cores_viridis(nrow(tab), modo())) +
             ggplot2::labs(
               # Em duas linhas: o círculo tem proporção fixa e estreita a área do título
               title = tr("Setores: o mesmo dado,\nmais difícil de comparar", "Pie chart: same data,\nharder to compare"),
@@ -245,7 +245,7 @@ mod_barras_server <- function(id, modo = shiny::reactive("light")) {
       }
 
       ggplot2::ggplot(tab, ggplot2::aes(x = categoria, y = altura)) +
-        ggplot2::geom_col(fill = cores_app$destaque, width = 0.65) +
+        ggplot2::geom_col(fill = paleta_modo(modo())$destaque, width = 0.65) +
         ggplot2::geom_text(ggplot2::aes(label = rotulo), vjust = -0.5, colour = pal$texto, size = 4.5) +
         ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0, 0.12)), labels = rotulos_eixo()) +
         ggplot2::labs(

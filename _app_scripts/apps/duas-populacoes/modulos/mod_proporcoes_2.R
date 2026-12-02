@@ -62,9 +62,9 @@ mod_proporcoes_2_server <- function(id, modo) {
 
       ggplot2::ggplot(df, ggplot2::aes(x = grupo, y = prop, fill = grupo)) +
         ggplot2::geom_col(width = 0.5) +
-        ggplot2::geom_hline(yintercept = r$p_comb, colour = cores_app$referencia, linetype = "dashed") +
+        ggplot2::geom_hline(yintercept = r$p_comb, colour = paleta_modo(modo())$referencia, linetype = "dashed") +
         ggplot2::geom_text(ggplot2::aes(label = fmt_pct(prop, 1)), vjust = -0.4, colour = p$texto, fontface = "bold") +
-        ggplot2::scale_fill_manual(values = c(cores_app$destaque, p$neutro)) +
+        ggplot2::scale_fill_manual(values = c(paleta_modo(modo())$destaque, p$neutro)) +
         ggplot2::scale_y_continuous(limits = c(0, 1.08), labels = rotulos_eixo()) +
         ggplot2::labs(
           title = sprintf("p̂₁ − p̂₂ = %s", fmt_pct(r$p1 - r$p2, 1)),

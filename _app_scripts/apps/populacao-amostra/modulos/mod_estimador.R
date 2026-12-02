@@ -94,7 +94,7 @@ texto_estimador <- function() {
       ),
       shiny::p(
         shiny::strong("Experimente:"),
-        "comece com \\(n = 2\\) e repare que a linha cinza estaciona bem abaixo da vermelha. Aumente \\(n\\) e as duas",
+        "comece com \\(n = 2\\) e repare que a linha cinza estaciona bem abaixo da linha de \\(\\sigma^2\\). Aumente \\(n\\) e as duas",
         "linhas se aproximam. Depois troque a idade pela renda e confira, na nota da tabela, quanto o divisor \\(n\\)",
         "reduz o EQM. Como as unidades das duas variáveis são diferentes, compare esse percentual, e não o EQM em si."
       )
@@ -121,7 +121,7 @@ texto_estimador <- function() {
       ),
       shiny::p(
         shiny::strong("Try it:"),
-        "start with \\(n = 2\\) and watch the grey line settle well below the red one. Increase \\(n\\) and the two",
+        "start with \\(n = 2\\) and watch the grey line settle well below the \\(\\sigma^2\\) line. Increase \\(n\\) and the two",
         "lines come together. Then switch from age to income and check, in the note under the table, how much divisor",
         "\\(n\\) cuts the MSE. The two variables are in different units, so compare that percentage, not the MSE itself."
       )
@@ -302,20 +302,20 @@ mod_estimador_server <- function(id, modo = shiny::reactive("light")) {
       alvo_n <- sigma2() * (input$n - 1) / input$n
 
       ggplot2::ggplot(dados, ggplot2::aes(x = amostra, y = valor, colour = estimador)) +
-        ggplot2::geom_hline(yintercept = sigma2(), colour = cores_app$referencia, linewidth = 1) +
+        ggplot2::geom_hline(yintercept = sigma2(), colour = paleta_modo(modo())$referencia, linewidth = 1) +
         ggplot2::geom_hline(yintercept = alvo_n, colour = pal$secundario, linetype = "dashed") +
         ggplot2::geom_line(linewidth = 1) +
-        ggplot2::scale_colour_manual(values = c(cores_app$destaque, pal$secundario), name = NULL) +
+        ggplot2::scale_colour_manual(values = c(paleta_modo(modo())$destaque, pal$secundario), name = NULL) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = tr("Média das estimativas, amostra após amostra", "Mean of the estimates, sample after sample"),
           subtitle = sprintf(tr("%s amostras de tamanho n = %d", "%s samples of size n = %d"), fmt_num(k, 0), input$n),
           x = tr("Número de amostras", "Number of samples"), y = variavel()$unidade,
-          caption = tr(
-            "Linha vermelha: σ². Tracejada: (n − 1)/n · σ², para onde vai a média com divisor n",
-            "Red line: σ². Dashed: (n − 1)/n · σ², where the mean with divisor n settles"
-          )
+          caption = com_cores(tr(
+            "Linha {referencia_f}: σ². Tracejada: (n − 1)/n · σ², para onde vai a média com divisor n",
+            "{Referencia} line: σ². Dashed: (n − 1)/n · σ², where the mean with divisor n settles"
+          ), modo())
         ) +
         tema_grafico(modo()) +
         ggplot2::theme(legend.position = "top", legend.justification = "left")

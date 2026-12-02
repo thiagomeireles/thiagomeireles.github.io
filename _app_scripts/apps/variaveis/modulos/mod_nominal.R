@@ -213,7 +213,7 @@ mod_nominal_server <- function(id, modo = shiny::reactive("light")) {
       ggplot2::ggplot(f, ggplot2::aes(x = valor, y = categoria, fill = e_moda)) +
         ggplot2::geom_col(width = 0.7) +
         ggplot2::geom_text(ggplot2::aes(label = rotulo), hjust = -0.15, size = 4.5, colour = pal$texto) +
-        ggplot2::scale_fill_manual(values = c(`TRUE` = cores_app$destaque, `FALSE` = pal$neutro)) +
+        ggplot2::scale_fill_manual(values = c(`TRUE` = paleta_modo(modo())$destaque, `FALSE` = pal$neutro)) +
         ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0, 0.18)), labels = rotulos_eixo()) +
         ggplot2::labs(
           title = tr("Frequência de cada categoria", "Frequency of each category"),

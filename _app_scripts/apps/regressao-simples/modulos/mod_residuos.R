@@ -61,8 +61,8 @@ mod_residuos_server <- function(id, modo) {
       r <- reg()
       df <- data.frame(fit = r$ajustados, res = r$residuos)
       ggplot2::ggplot(df, ggplot2::aes(x = fit, y = res)) +
-        ggplot2::geom_hline(yintercept = 0, colour = cores_app$referencia, linetype = "dashed") +
-        ggplot2::geom_point(colour = cores_app$destaque, alpha = 0.75, size = 2.1) +
+        ggplot2::geom_hline(yintercept = 0, colour = paleta_modo(modo())$referencia, linetype = "dashed") +
+        ggplot2::geom_point(colour = paleta_modo(modo())$destaque, alpha = 0.75, size = 2.1) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = sprintf("R² = %s | S_e = %s", fmt_num(r$r2, 3), fmt_num(r$s_e, 2)),
@@ -76,8 +76,8 @@ mod_residuos_server <- function(id, modo) {
       r <- reg()
       df <- data.frame(res = r$residuos)
       ggplot2::ggplot(df, ggplot2::aes(sample = res)) +
-        ggplot2::stat_qq(colour = cores_app$destaque, alpha = 0.75) +
-        ggplot2::stat_qq_line(colour = cores_app$referencia) +
+        ggplot2::stat_qq(colour = paleta_modo(modo())$destaque, alpha = 0.75) +
+        ggplot2::stat_qq_line(colour = paleta_modo(modo())$referencia) +
         ggplot2::labs(
           x = tr("Quantis teóricos", "Theoretical quantiles"),
           y = tr("Resíduos observados", "Observed residuals")

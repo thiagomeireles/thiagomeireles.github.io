@@ -190,8 +190,8 @@ mod_aas_fpc_server <- function(id, modo) {
 
         ggplot2::ggplot(df, ggplot2::aes(x = x, y = prob, fill = esquema)) +
           ggplot2::geom_col(position = ggplot2::position_dodge(width = largura), width = largura * 0.9) +
-          ggplot2::geom_vline(xintercept = s$pop$mu, colour = cores_app$referencia, linetype = "dashed", linewidth = 0.9) +
-          ggplot2::scale_fill_manual(values = c(p$neutro, cores_app$destaque)) +
+          ggplot2::geom_vline(xintercept = s$pop$mu, colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 0.9) +
+          ggplot2::scale_fill_manual(values = c(p$neutro, paleta_modo(modo())$destaque)) +
           ggplot2::scale_x_continuous(breaks = 1:7, labels = rotulos_eixo()) +
           ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
           ggplot2::labs(
@@ -214,7 +214,7 @@ mod_aas_fpc_server <- function(id, modo) {
 
         ggplot2::ggplot(df_com, ggplot2::aes(x = media)) +
           ggplot2::geom_density(fill = p$neutro, colour = p$secundario, alpha = 0.32, linewidth = 0.9) +
-          ggplot2::geom_vline(xintercept = s$pop$mu, colour = cores_app$destaque, linewidth = 1.4) +
+          ggplot2::geom_vline(xintercept = s$pop$mu, colour = paleta_modo(modo())$destaque, linewidth = 1.4) +
           ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
           ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
           ggplot2::labs(
@@ -223,7 +223,7 @@ mod_aas_fpc_server <- function(id, modo) {
               s$pop$pop_n, s$n_am
             ),
             subtitle = sprintf(
-              tr("FPC = 0: sem reposição toda amostra devolve exatamente μ = %s (linha azul)", "FPC = 0: without replacement every sample equals μ = %s (blue line)"),
+              com_cores(tr("FPC = 0: sem reposição toda amostra devolve exatamente μ = %s (linha {destaque_f})", "FPC = 0: without replacement every sample equals μ = %s ({destaque} line)"), modo()),
               fmt_num(s$pop$mu, 2)
             ),
             x = "X̄",
@@ -242,9 +242,9 @@ mod_aas_fpc_server <- function(id, modo) {
 
         ggplot2::ggplot(df, ggplot2::aes(x = media, fill = esquema, colour = esquema)) +
           ggplot2::geom_density(alpha = 0.28, linewidth = 0.9) +
-          ggplot2::geom_vline(xintercept = s$pop$mu, colour = cores_app$referencia, linetype = "dashed", linewidth = 0.9) +
-          ggplot2::scale_fill_manual(values = c(p$neutro, cores_app$destaque)) +
-          ggplot2::scale_colour_manual(values = c(p$secundario, cores_app$destaque)) +
+          ggplot2::geom_vline(xintercept = s$pop$mu, colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 0.9) +
+          ggplot2::scale_fill_manual(values = c(p$neutro, paleta_modo(modo())$destaque)) +
+          ggplot2::scale_colour_manual(values = c(p$secundario, paleta_modo(modo())$destaque)) +
           ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
           ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
           ggplot2::labs(

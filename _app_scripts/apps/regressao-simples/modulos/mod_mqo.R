@@ -57,11 +57,11 @@ mod_mqo_server <- function(id, modo) {
 
       g <- ggplot2::ggplot(df, ggplot2::aes(x = x, y = y)) +
         ggplot2::geom_segment(ggplot2::aes(xend = x, yend = y_man), colour = p$neutro, linetype = "dotted") +
-        ggplot2::geom_point(colour = cores_app$destaque, size = 2.3) +
-        ggplot2::geom_abline(intercept = input$a_man, slope = input$b_man, colour = cores_app$referencia, linewidth = 1.0)
+        ggplot2::geom_point(colour = paleta_modo(modo())$destaque, size = 2.3) +
+        ggplot2::geom_abline(intercept = input$a_man, slope = input$b_man, colour = paleta_modo(modo())$referencia, linewidth = 1.0)
 
       if (isTRUE(input$mostrar_mqo)) {
-        g <- g + ggplot2::geom_abline(intercept = r$alpha_hat, slope = r$beta_hat, colour = cores_app$destaque, linetype = "dashed", linewidth = 1.0)
+        g <- g + ggplot2::geom_abline(intercept = r$alpha_hat, slope = r$beta_hat, colour = paleta_modo(modo())$destaque, linetype = "dashed", linewidth = 1.0)
       }
 
       g +
@@ -69,7 +69,7 @@ mod_mqo_server <- function(id, modo) {
         ggplot2::labs(
           title = sprintf("MQO: ŷ = %s + %s·x (R² = %s)", fmt_num(r$alpha_hat, 2), fmt_num(r$beta_hat, 2), fmt_num(r$r2, 3)),
           x = "X", y = "Y",
-          caption = tr("Vermelha sólida: reta manual | Azul tracejada: MQO", "Solid red: manual line | Dashed blue: OLS")
+          caption = com_cores(tr("{Referencia_f} sólida: reta manual | {Destaque_f} tracejada: MQO", "Solid {referencia}: manual line | Dashed {destaque}: OLS"), modo())
         ) +
         tema_grafico(modo())
     })

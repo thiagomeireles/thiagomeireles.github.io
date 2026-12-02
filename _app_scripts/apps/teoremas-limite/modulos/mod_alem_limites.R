@@ -77,7 +77,7 @@ texto_alem_limites <- function() {
       shiny::p(
         shiny::strong("Experimente:"),
         "selecione a Cauchy padrão. No gráfico da esquerda, a média acumulada ainda salta perto do fim da",
-        "trajetória, enquanto a mediana acumulada (linha verde) se aproxima de 0 e oscila cada vez menos. No",
+        "trajetória, enquanto a curva da mediana acumulada se aproxima de 0 e oscila cada vez menos. No",
         "gráfico da direita, confirme que a distância interquartil de \\(\\bar{X}_n\\) fica perto de 2,0 tanto em",
         "\\(n = 5\\) quanto em \\(n = 200\\)."
       )
@@ -115,7 +115,7 @@ texto_alem_limites <- function() {
       shiny::p(
         shiny::strong("Try it:"),
         "choose the standard Cauchy. In the left-hand plot, the running mean still jumps near the end of the",
-        "path, while the running median (green curve) approaches 0 and fluctuates less and less. In the",
+        "path, while the running median curve approaches 0 and fluctuates less and less. In the",
         "right-hand plot, check that the IQR of \\(\\bar{X}_n\\) stays near 2.0 at both \\(n = 5\\) and \\(n = 200\\)."
       )
     )
@@ -267,7 +267,7 @@ mod_alem_limites_server <- function(id, modo = shiny::reactive("light")) {
       ggplot2::ggplot(df, ggplot2::aes(x = n, y = valor, colour = serie)) +
         ggplot2::geom_hline(yintercept = 0, colour = pal$linha, linetype = "dashed") +
         ggplot2::geom_line(linewidth = 0.95) +
-        ggplot2::scale_colour_manual(values = c(cores_app$referencia, cor_mediana(modo())), name = NULL) +
+        ggplot2::scale_colour_manual(values = c(paleta_modo(modo())$referencia, cor_mediana(modo())), name = NULL) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
@@ -298,8 +298,8 @@ mod_alem_limites_server <- function(id, modo = shiny::reactive("light")) {
 
       ggplot2::ggplot(df_dens, ggplot2::aes(x = x, y = y, fill = grupo, colour = grupo)) +
         ggplot2::geom_area(position = "identity", alpha = 0.35, linewidth = 1) +
-        ggplot2::scale_fill_manual(values = c(pal$neutro, cores_app$destaque), name = NULL) +
-        ggplot2::scale_colour_manual(values = c(pal$secundario, cores_app$destaque), name = NULL) +
+        ggplot2::scale_fill_manual(values = c(pal$neutro, paleta_modo(modo())$destaque), name = NULL) +
+        ggplot2::scale_colour_manual(values = c(pal$secundario, paleta_modo(modo())$destaque), name = NULL) +
         ggplot2::coord_cartesian(xlim = c(-lim, lim)) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +

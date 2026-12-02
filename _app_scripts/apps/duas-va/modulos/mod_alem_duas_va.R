@@ -150,8 +150,8 @@ mod_alem_duas_va_server <- function(id, modo, conjunta_reativa) {
       rho <- amostra$rho
       r_amostral <- stats::cor(df$x, df$y)
       ggplot2::ggplot(df, ggplot2::aes(x = x, y = y)) +
-        ggplot2::geom_point(colour = cores_app$destaque, alpha = 0.55, size = 1.9) +
-        ggplot2::geom_abline(intercept = 0, slope = rho, colour = cores_app$referencia, linewidth = 1.0) +
+        ggplot2::geom_point(colour = paleta_modo(modo())$destaque, alpha = 0.55, size = 1.9) +
+        ggplot2::geom_abline(intercept = 0, slope = rho, colour = paleta_modo(modo())$referencia, linewidth = 1.0) +
         ggplot2::coord_fixed(ratio = 1, xlim = c(-3.5, 3.5), ylim = c(-3.5, 3.5)) +
         ggplot2::labs(
           title = sprintf(tr("ρ = %s; r da amostra = %s", "ρ = %s; sample r = %s"), fmt_num(rho, 2), fmt_num(r_amostral, 2)),
@@ -160,9 +160,9 @@ mod_alem_duas_va_server <- function(id, modo, conjunta_reativa) {
             fmt_num(rho, 2), fmt_num(sqrt(1 - rho^2), 3)
           ),
           x = "X", y = "Y",
-          caption = tr("Médias 0, desvios padrão 1. Linha vermelha: E(Y | X = x).", "Means 0, standard deviations 1. Red line: E(Y | X = x).")
+          caption = com_cores(tr("Médias 0, desvios padrão 1. Linha {referencia_f}: E(Y | X = x).", "Means 0, standard deviations 1. {Referencia} line: E(Y | X = x)."), modo())
         ) +
         tema_grafico(modo())
-    })
+    }, bg = "transparent")
   })
 }

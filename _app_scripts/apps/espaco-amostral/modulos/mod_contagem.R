@@ -368,8 +368,8 @@ mod_contagem_server <- function(id, modo = shiny::reactive("light")) {
         df <- distribuicao_com_reposicao_3()
         df$conjunto <- factor(df$conjunto, levels = df$conjunto)
         ggplot2::ggplot(df, ggplot2::aes(x = conjunto, y = prob_real)) +
-          ggplot2::geom_col(fill = cores_app$destaque, width = 0.62) +
-          ggplot2::geom_hline(yintercept = 1 / 6, colour = cores_app$referencia, linetype = "dashed", linewidth = 0.9) +
+          ggplot2::geom_col(fill = paleta_modo(modo())$destaque, width = 0.62) +
+          ggplot2::geom_hline(yintercept = 1 / 6, colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 0.9) +
           ggplot2::geom_text(
             ggplot2::aes(label = paste0(n_ord, "/9")),
             vjust = -0.45, size = 3.9, colour = p_modo$texto
@@ -378,7 +378,7 @@ mod_contagem_server <- function(id, modo = shiny::reactive("light")) {
           tema_grafico(modo()) +
           ggplot2::labs(
             title = tr("Probabilidade real nos 6 conjuntos não ordenados", "True probability across the 6 unordered sets"),
-            subtitle = tr("Tracejado vermelho: 1/6 ≈ 0,167 (erro de tratar os 6 conjuntos como equiprováveis)", "Dashed red: 1/6 ≈ 0.167 (mistake of treating the 6 sets as equally likely)"),
+            subtitle = com_cores(tr("Tracejado {referencia}: 1/6 ≈ 0,167 (erro de tratar os 6 conjuntos como equiprováveis)", "Dashed {referencia}: 1/6 ≈ 0.167 (mistake of treating the 6 sets as equally likely)"), modo()),
             x = tr("Conjunto não ordenado em r = 2 sorteios de {1, 2, 3}", "Unordered set in r = 2 draws from {1, 2, 3}"),
             y = tr("Probabilidade verdadeira", "True probability"),
             caption = tr("Casella e Berger, Exemplo 1.2.19", "Casella and Berger, Example 1.2.19")
@@ -386,7 +386,7 @@ mod_contagem_server <- function(id, modo = shiny::reactive("light")) {
       } else {
         df <- distribuicao_medias_cb1220()
         ggplot2::ggplot(df, ggplot2::aes(x = media, y = prob_real)) +
-          ggplot2::geom_col(fill = cores_app$destaque, width = 0.22) +
+          ggplot2::geom_col(fill = paleta_modo(modo())$destaque, width = 0.22) +
           ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
           ggplot2::scale_y_continuous(labels = rotulos_eixo(), expand = ggplot2::expansion(mult = c(0, 0.08))) +
           tema_grafico(modo()) +

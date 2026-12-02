@@ -46,9 +46,9 @@ mod_curva_poder_server <- function(id, modo) {
 
       ggplot2::ggplot(df, ggplot2::aes(x = mu, y = poder, colour = n_rot)) +
         ggplot2::geom_line(linewidth = 1.0) +
-        ggplot2::geom_hline(yintercept = input$alpha_pod, colour = cores_app$referencia, linetype = "dashed") +
+        ggplot2::geom_hline(yintercept = input$alpha_pod, colour = paleta_modo(modo())$referencia, linetype = "dashed") +
         ggplot2::geom_vline(xintercept = 50, colour = p$secundario, linetype = "dotted") +
-        ggplot2::scale_colour_manual(values = c(p$neutro, cores_app$destaque, "#2b8a3e")) +
+        ggplot2::scale_colour_manual(values = c(p$neutro, paleta_modo(modo())$destaque, p$apoio)) +
         ggplot2::scale_y_continuous(limits = c(0, 1.03), labels = rotulos_eixo()) +
         ggplot2::labs(
           title = tr("Curva de poder por distância até μ₀ = 50", "Power curve by distance from μ₀ = 50"),

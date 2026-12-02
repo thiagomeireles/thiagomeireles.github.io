@@ -196,16 +196,16 @@ mod_quali_quanti_server <- function(id, modo = shiny::reactive("light")) {
 
       if (isTRUE(input$pontos)) {
         grafico <- grafico +
-          ggplot2::geom_jitter(height = 0.18, width = 0, colour = cores_app$destaque, alpha = if (nrow(d) > 800) 0.15 else 0.3, size = 1.5)
+          ggplot2::geom_jitter(height = 0.18, width = 0, colour = paleta_modo(modo())$destaque, alpha = if (nrow(d) > 800) 0.15 else 0.3, size = 1.5)
       }
 
       grafico +
         ggplot2::geom_boxplot(
           width = 0.55, fill = pal$neutro, colour = pal$texto, alpha = if (isTRUE(input$pontos)) 0.5 else 1,
-          outlier.colour = cores_app$referencia, outlier.alpha = 0.6,
+          outlier.colour = paleta_modo(modo())$referencia, outlier.alpha = 0.6,
           outlier.shape = if (isTRUE(input$pontos)) NA else 19
         ) +
-        ggplot2::geom_point(data = medias, ggplot2::aes(x = media, y = grupo), shape = 23, size = 4, fill = cores_app$referencia, colour = pal$fundo) +
+        ggplot2::geom_point(data = medias, ggplot2::aes(x = media, y = grupo), shape = 23, size = 4, fill = paleta_modo(modo())$referencia, colour = pal$fundo) +
         ggplot2::scale_y_discrete(limits = rev(levels(d$grupo))) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
@@ -222,12 +222,12 @@ mod_quali_quanti_server <- function(id, modo = shiny::reactive("light")) {
               fmt_num(r$n, 0)
             ),
             if (isTRUE(input$pontos)) {
-              tr("\nPontos azuis: cada observação", "\nBlue dots: each observation")
+              com_cores(tr("\nPontos {destaque_pl}: cada observação", "\n{Destaque} dots: each observation"), modo())
             } else {
-              tr(
-                "\nPontos vermelhos: possíveis valores atípicos, a mais de 1,5 × d_q da caixa",
-                "\nRed dots: potential outliers, more than 1.5 × IQR beyond the box"
-              )
+              com_cores(tr(
+                "\nPontos {referencia_pl}: possíveis valores atípicos, a mais de 1,5 × d_q da caixa",
+                "\n{Referencia} dots: potential outliers, more than 1.5 × IQR beyond the box"
+              ), modo())
             }
           )
         ) +

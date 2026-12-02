@@ -37,8 +37,8 @@ mod_pressupostos_anova_server <- function(id, modo, anova_reativa) {
       p <- paleta_modo(modo())
       df <- data.frame(ajust = an$ajustados, res = an$residuos)
       ggplot2::ggplot(df, ggplot2::aes(x = ajust, y = res)) +
-        ggplot2::geom_hline(yintercept = 0, colour = cores_app$referencia, linetype = "dashed") +
-        ggplot2::geom_jitter(width = 0.25, colour = cores_app$destaque, alpha = 0.7, size = 2.0) +
+        ggplot2::geom_hline(yintercept = 0, colour = paleta_modo(modo())$referencia, linetype = "dashed") +
+        ggplot2::geom_jitter(width = 0.25, colour = paleta_modo(modo())$destaque, alpha = 0.7, size = 2.0) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = tr("Dispersão dos resíduos por média de grupo", "Residual spread across group means"),
@@ -53,8 +53,8 @@ mod_pressupostos_anova_server <- function(id, modo, anova_reativa) {
       shiny::req(an)
       df <- data.frame(res = an$residuos)
       ggplot2::ggplot(df, ggplot2::aes(sample = res)) +
-        ggplot2::stat_qq(colour = cores_app$destaque, alpha = 0.75) +
-        ggplot2::stat_qq_line(colour = cores_app$referencia) +
+        ggplot2::stat_qq(colour = paleta_modo(modo())$destaque, alpha = 0.75) +
+        ggplot2::stat_qq_line(colour = paleta_modo(modo())$referencia) +
         ggplot2::labs(
           title = tr("Gráfico Q-Q dos resíduos", "Normal Q-Q plot of residuals"),
           x = tr("Quantis teóricos", "Theoretical quantiles"),

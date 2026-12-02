@@ -51,8 +51,8 @@ mod_alem_reg_server <- function(id, modo) {
     output$grafico_hc <- shiny::renderPlot({
       r <- reg()
       ggplot2::ggplot(r$df, ggplot2::aes(x = x, y = y)) +
-        ggplot2::geom_point(colour = cores_app$destaque, alpha = 0.7, size = 2.1) +
-        ggplot2::geom_abline(intercept = r$alpha_hat, slope = r$beta_hat, colour = cores_app$referencia, linewidth = 1.0) +
+        ggplot2::geom_point(colour = paleta_modo(modo())$destaque, alpha = 0.7, size = 2.1) +
+        ggplot2::geom_abline(intercept = r$alpha_hat, slope = r$beta_hat, colour = paleta_modo(modo())$referencia, linewidth = 1.0) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = sprintf("β̂ = %s (EP OLS = %s vs. EP HC1 = %s)", fmt_num(r$beta_hat, 3), fmt_num(r$ep_ols, 3), fmt_num(r$ep_hc1, 3)),

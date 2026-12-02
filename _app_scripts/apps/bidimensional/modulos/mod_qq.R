@@ -185,8 +185,8 @@ mod_qq_server <- function(id, modo = shiny::reactive("light")) {
       limites <- range(c(d$qa, d$qb))
 
       ggplot2::ggplot(d, ggplot2::aes(x = qa, y = qb)) +
-        ggplot2::geom_abline(intercept = 0, slope = 1, colour = cores_app$referencia, linetype = "dashed", linewidth = 1) +
-        ggplot2::geom_point(colour = cores_app$destaque, size = 2.6, alpha = 0.8) +
+        ggplot2::geom_abline(intercept = 0, slope = 1, colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 1) +
+        ggplot2::geom_point(colour = paleta_modo(modo())$destaque, size = 2.6, alpha = 0.8) +
         ggplot2::coord_equal(xlim = limites, ylim = limites) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
@@ -207,16 +207,16 @@ mod_qq_server <- function(id, modo = shiny::reactive("light")) {
       d <- data.frame(turma = factor(rep(rotulos, each = length(a$a)), levels = rev(rotulos)), nota = c(a$a, a$b))
 
       ggplot2::ggplot(d, ggplot2::aes(x = nota, y = turma, fill = turma)) +
-        ggplot2::geom_boxplot(width = 0.5, colour = pal$texto, outlier.colour = cores_app$referencia) +
-        ggplot2::scale_fill_manual(values = stats::setNames(c(pal$neutro, cores_app$destaque), rotulos)) +
+        ggplot2::geom_boxplot(width = 0.5, colour = pal$texto, outlier.colour = paleta_modo(modo())$referencia) +
+        ggplot2::scale_fill_manual(values = stats::setNames(c(pal$neutro, paleta_modo(modo())$destaque), rotulos)) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = tr("As mesmas amostras em box plots", "The same samples as box plots"),
           x = tr("Nota (pontos)", "Score (points)"), y = NULL,
-          caption = tr(
-            "Quartis do R (type = 7) | Pontos vermelhos: a mais de 1,5 × d_q da caixa",
-            "R default quartiles (type = 7) | Red dots: more than 1.5 × IQR beyond the box"
-          )
+          caption = com_cores(tr(
+            "Quartis do R (type = 7) | Pontos {referencia_pl}: a mais de 1,5 × d_q da caixa",
+            "R default quartiles (type = 7) | {Referencia} dots: more than 1.5 × IQR beyond the box"
+          ), modo())
         ) +
         tema_grafico(modo()) +
         ggplot2::theme(panel.grid.major.y = ggplot2::element_blank(), axis.text.y = ggplot2::element_text(size = 13, colour = pal$texto))

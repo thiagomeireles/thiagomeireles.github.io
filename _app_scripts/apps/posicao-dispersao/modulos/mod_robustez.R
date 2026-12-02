@@ -249,15 +249,15 @@ mod_robustez_server <- function(id, modo = shiny::reactive("light")) {
       lim <- stats::quantile(abs(d$valor), 0.99)
 
       ggplot2::ggplot(d, ggplot2::aes(x = valor, y = estimador)) +
-        ggplot2::geom_vline(xintercept = 0, colour = cores_app$referencia, linetype = "dashed", linewidth = 0.95) +
-        ggplot2::geom_boxplot(width = 0.5, fill = cores_app$destaque, colour = pal$texto, alpha = 0.75, outlier.alpha = 0.35) +
+        ggplot2::geom_vline(xintercept = 0, colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 0.95) +
+        ggplot2::geom_boxplot(width = 0.5, fill = paleta_modo(modo())$destaque, colour = pal$texto, alpha = 0.75, outlier.alpha = 0.35) +
         ggplot2::coord_cartesian(xlim = c(-lim, lim)) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = tr("Distribuição amostral dos estimadores", "Sampling distribution of the estimators"),
           subtitle = sprintf(tr("%s amostras de tamanho n = %d (μ = 0)", "%s samples of size n = %d (μ = 0)"), fmt_num(input$k_rep, 0), input$n),
           x = tr("Estimativa", "Estimate"), y = NULL,
-          caption = tr("Tracejada vermelha: parâmetro verdadeiro μ = 0", "Red dashed: true parameter μ = 0")
+          caption = com_cores(tr("Tracejada {referencia_f}: parâmetro verdadeiro μ = 0", "{Referencia} dashed: true parameter μ = 0"), modo())
         ) +
         tema_grafico(modo()) +
         ggplot2::theme(panel.grid.major.y = ggplot2::element_blank(), axis.text.y = ggplot2::element_text(size = 12, colour = pal$texto))
@@ -287,7 +287,7 @@ mod_robustez_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::geom_vline(xintercept = input$contaminacao_x, colour = pal$secundario, linetype = "dotted") +
         ggplot2::geom_line(linewidth = 1.1) +
         ggplot2::geom_point(data = ponto, size = 3.2, show.legend = FALSE) +
-        ggplot2::scale_colour_manual(values = c(cores_app$referencia, "#287bb5", "#2fb380", cores_app$destaque), name = NULL) +
+        ggplot2::scale_colour_manual(values = cores_viridis(4, modo()), name = NULL) +
         ggplot2::scale_linetype_manual(values = c("solid", "dashed", "dotdash", "solid"), name = NULL) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
@@ -326,7 +326,7 @@ mod_robustez_server <- function(id, modo = shiny::reactive("light")) {
 
       ggplot2::ggplot(d, ggplot2::aes(x = u, y = perda, colour = tipo, linetype = tipo)) +
         ggplot2::geom_line(linewidth = 1) +
-        ggplot2::scale_colour_manual(values = c(cores_app$referencia, "#2fb380", cores_app$destaque, "#f4bd61"), name = NULL) +
+        ggplot2::scale_colour_manual(values = cores_viridis(4, modo()), name = NULL) +
         ggplot2::scale_linetype_manual(values = c("solid", "dotdash", "solid", "dashed"), name = NULL) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +

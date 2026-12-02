@@ -331,7 +331,7 @@ mod_normal_server <- function(id, modo = shiny::reactive("light")) {
       comparar <- p$dist == "t" && isTRUE(input$comparar)
 
       grafico <- ggplot2::ggplot(dados, ggplot2::aes(x = x)) +
-        ggplot2::geom_ribbon(ggplot2::aes(ymin = 0, ymax = area), fill = cores_app$destaque, alpha = 0.45) +
+        ggplot2::geom_ribbon(ggplot2::aes(ymin = 0, ymax = area), fill = paleta_modo(modo())$destaque, alpha = 0.45) +
         ggplot2::geom_line(ggplot2::aes(y = y), linewidth = 1.1, colour = pal$linha)
 
       if (comparar) {
@@ -339,11 +339,11 @@ mod_normal_server <- function(id, modo = shiny::reactive("light")) {
           ggplot2::geom_line(
             data = data.frame(x = x, z = stats::dnorm(x)),
             ggplot2::aes(y = z),
-            linetype = "dashed", linewidth = 0.9, colour = cores_app$referencia
+            linetype = "dashed", linewidth = 0.9, colour = paleta_modo(modo())$referencia
           )
       }
 
-      legenda_area <- tr("Área azul: probabilidade calculada", "Blue area: computed probability")
+      legenda_area <- com_cores(tr("Área {destaque_f}: probabilidade calculada", "{Destaque} area: computed probability"), modo())
 
       grafico +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
@@ -352,7 +352,7 @@ mod_normal_server <- function(id, modo = shiny::reactive("light")) {
           title    = titulo,
           subtitle = sprintf("%s = %s | %s", p$rotulo, fmt_num(p$prob, 4), p$momentos),
           x = tr("Valor", "Value"), y = tr("Densidade", "Density"),
-          caption  = if (comparar) paste(legenda_area, tr("| Tracejado vermelho: normal padrão Z", "| Red dashed: standard normal Z")) else legenda_area
+          caption  = if (comparar) paste(legenda_area, com_cores(tr("| Tracejado {referencia}: normal padrão Z", "| {Referencia} dashed: standard normal Z"), modo())) else legenda_area
         ) +
         tema_grafico(modo())
     }, alt = shiny::reactive({

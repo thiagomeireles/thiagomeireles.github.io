@@ -187,7 +187,7 @@ mod_lgn_server <- function(id, modo = shiny::reactive("light")) {
 
       if (isTRUE(input$faixa)) {
         grafico <- grafico +
-          ggplot2::geom_ribbon(data = faixa, ggplot2::aes(x = n, ymin = inf, ymax = sup), fill = cores_app$destaque, alpha = 0.18)
+          ggplot2::geom_ribbon(data = faixa, ggplot2::aes(x = n, ymin = inf, ymax = sup), fill = paleta_modo(modo())$destaque, alpha = 0.18)
       }
 
       grafico <- grafico +

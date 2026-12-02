@@ -103,7 +103,7 @@ mod_cov_comb_server <- function(id, modo, conjunta_reativa) {
       ggplot2::ggplot(df, ggplot2::aes(x = comp, y = valor, fill = comp)) +
         ggplot2::geom_col(width = 0.58) +
         ggplot2::geom_hline(yintercept = 0, colour = p$secundario) +
-        ggplot2::scale_fill_manual(values = c(p$neutro, cores_app$referencia, cores_app$destaque)) +
+        ggplot2::scale_fill_manual(values = c(p$neutro, paleta_modo(modo())$referencia, paleta_modo(modo())$destaque)) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = sprintf("Var(%s) = %s", fmt_combinacao(input$coef_a, input$coef_b), fmt_num(c_lin$var_total, 4)),

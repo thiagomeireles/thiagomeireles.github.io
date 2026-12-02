@@ -226,7 +226,7 @@ mod_histograma_server <- function(id, modo = shiny::reactive("light")) {
       grafico <- ggplot2::ggplot() +
         ggplot2::geom_rect(
           data = cl, ggplot2::aes(xmin = inicio, xmax = fim, ymin = 0, ymax = topo),
-          fill = cores_app$destaque, colour = pal$fundo, alpha = 0.85
+          fill = paleta_modo(modo())$destaque, colour = pal$fundo, alpha = 0.85
         )
 
       if (isTRUE(input$pontos)) {

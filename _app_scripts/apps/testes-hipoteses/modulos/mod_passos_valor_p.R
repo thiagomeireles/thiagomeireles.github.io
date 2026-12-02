@@ -84,15 +84,15 @@ mod_passos_valor_p_server <- function(id, modo) {
       df <- data.frame(x = xs, y = ys)
 
       g <- ggplot2::ggplot(df, ggplot2::aes(x = x, y = y)) +
-        ggplot2::geom_line(colour = cores_app$destaque, linewidth = 1.0)
+        ggplot2::geom_line(colour = paleta_modo(modo())$destaque, linewidth = 1.0)
 
       if (!is.na(r$crit[1])) {
         df_esq <- df[df$x <= r$crit[1], , drop = FALSE]
-        g <- g + ggplot2::geom_area(data = df_esq, fill = cores_app$referencia, alpha = 0.35)
+        g <- g + ggplot2::geom_area(data = df_esq, fill = paleta_modo(modo())$referencia, alpha = 0.35)
       }
       if (!is.na(r$crit[2])) {
         df_dir <- df[df$x >= r$crit[2], , drop = FALSE]
-        g <- g + ggplot2::geom_area(data = df_dir, fill = cores_app$referencia, alpha = 0.35)
+        g <- g + ggplot2::geom_area(data = df_dir, fill = paleta_modo(modo())$referencia, alpha = 0.35)
       }
 
       stat_lim <- min(max(r$stat, -4.1), 4.1)
@@ -103,7 +103,7 @@ mod_passos_valor_p_server <- function(id, modo) {
           title = sprintf(tr("Estatística observada = %s | valor-p = %s", "Observed statistic = %s | p-value = %s"), fmt_num(r$stat, 3), fmt_num(r$valor_p, 4)),
           x = if (r$tipo == "media_t") sprintf("t(%d)", r$gl) else "Z",
           y = tr("Densidade", "Density"),
-          caption = tr("Área vermelha: região crítica α | Linha tracejada: estatística observada", "Red area: critical region α | Dashed line: observed statistic")
+          caption = com_cores(tr("Área {referencia_f}: região crítica α | Linha tracejada: estatística observada", "{Referencia} area: critical region α | Dashed line: observed statistic"), modo())
         ) +
         tema_grafico(modo())
     })

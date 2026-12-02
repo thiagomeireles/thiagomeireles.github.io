@@ -75,7 +75,7 @@ mod_aderencia_server <- function(id, modo) {
 
       ggplot2::ggplot(df, ggplot2::aes(x = face, y = freq, fill = tipo)) +
         ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.65), width = 0.6) +
-        ggplot2::scale_fill_manual(values = c(cores_app$destaque, p$neutro)) +
+        ggplot2::scale_fill_manual(values = c(paleta_modo(modo())$destaque, p$neutro)) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = sprintf("χ² = %s | gl = %d | valor-p = %s", fmt_num(r$chi2, 2), r$gl, fmt_num(r$valor_p, 4)),

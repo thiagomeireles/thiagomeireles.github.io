@@ -61,9 +61,9 @@ mod_alem_anova_server <- function(id, modo) {
       )
 
       ggplot2::ggplot(df_plot, ggplot2::aes(x = grupo, y = valor, colour = tipo)) +
-        ggplot2::geom_hline(yintercept = df$geral[1], colour = cores_app$referencia, linetype = "dashed") +
+        ggplot2::geom_hline(yintercept = df$geral[1], colour = paleta_modo(modo())$referencia, linetype = "dashed") +
         ggplot2::geom_point(size = 3.2, position = ggplot2::position_dodge(width = 0.3)) +
-        ggplot2::scale_colour_manual(values = c(p$neutro, cores_app$destaque)) +
+        ggplot2::scale_colour_manual(values = c(p$neutro, paleta_modo(modo())$destaque)) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = tr("Encolhimento (shrinkage) proporcional ao tamanho do grupo", "Shrinkage proportional to group size"),

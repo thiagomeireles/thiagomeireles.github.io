@@ -370,12 +370,12 @@ mod_alem_server <- function(id, modo = shiny::reactive("light")) {
       curvas$tipo <- factor(curvas$tipo, levels = nomes_c)
 
       ggplot2::ggplot(d, ggplot2::aes(x = x, y = y)) +
-        ggplot2::geom_point(colour = cores_app$destaque, alpha = if (nrow(d) > 600) 0.3 else 0.55, size = 2) +
+        ggplot2::geom_point(colour = paleta_modo(modo())$destaque, alpha = if (nrow(d) > 600) 0.3 else 0.55, size = 2) +
         ggplot2::geom_line(
           data = curvas, ggplot2::aes(x = x, y = y, colour = tipo, linetype = tipo),
           linewidth = 1.15
         ) +
-        ggplot2::scale_colour_manual(values = c(cores_app$referencia, pal$linha), name = NULL) +
+        ggplot2::scale_colour_manual(values = c(paleta_modo(modo())$referencia, pal$linha), name = NULL) +
         ggplot2::scale_linetype_manual(values = c("solid", "dashed"), name = NULL) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +

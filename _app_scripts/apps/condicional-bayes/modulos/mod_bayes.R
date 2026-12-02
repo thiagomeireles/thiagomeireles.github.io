@@ -353,7 +353,7 @@ mod_bayes_server <- function(id, modo) {
           position = ggplot2::position_dodge(width = 0.68),
           vjust = -0.35, size = if (n_h == 3) 3.3 else 3.8, colour = p$texto
         ) +
-        ggplot2::scale_fill_manual(values = c(p$neutro, cores_app$destaque)) +
+        ggplot2::scale_fill_manual(values = c(p$neutro, paleta_modo(modo())$destaque)) +
         ggplot2::scale_x_discrete(labels = \(x) sub(": ", ":\n", x)) +
         ggplot2::scale_y_continuous(limits = c(0, 1.12), labels = rotulos_eixo()) +
         ggplot2::labs(
@@ -387,7 +387,7 @@ mod_bayes_server <- function(id, modo) {
         niveis
       )
       cores_cat <- stats::setNames(
-        c(c(cores_app$destaque, cores_app$referencia, "#f59f00")[seq_len(n_h)], p$grade),
+        c(cores_viridis(n_h, modo()), p$grade),
         niveis
       )
       em_a <- cont[seq_len(n_h)]

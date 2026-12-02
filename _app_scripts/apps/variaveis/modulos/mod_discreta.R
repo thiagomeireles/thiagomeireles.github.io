@@ -173,10 +173,10 @@ mod_discreta_server <- function(id, modo = shiny::reactive("light")) {
       topo <- max(f$n)
 
       ggplot2::ggplot(f, ggplot2::aes(x = valor, y = n)) +
-        ggplot2::geom_col(width = 0.6, fill = cores_app$destaque, alpha = 0.85) +
-        ggplot2::geom_vline(xintercept = r$media, colour = cores_app$referencia, linetype = "dashed", linewidth = 1) +
+        ggplot2::geom_col(width = 0.6, fill = paleta_modo(modo())$destaque, alpha = 0.85) +
+        ggplot2::geom_vline(xintercept = r$media, colour = paleta_modo(modo())$referencia, linetype = "dashed", linewidth = 1) +
         ggplot2::geom_vline(xintercept = r$mediana, colour = pal$linha, linewidth = 1) +
-        ggplot2::annotate("label", x = r$media, y = topo * 1.08, label = tr("média", "mean"), colour = cores_app$referencia, fill = pal$fundo, size = 4) +
+        ggplot2::annotate("label", x = r$media, y = topo * 1.08, label = tr("média", "mean"), colour = paleta_modo(modo())$referencia, fill = pal$fundo, size = 4) +
         ggplot2::annotate("label", x = r$mediana, y = topo * 1.18, label = tr("mediana", "median"), colour = pal$linha, fill = pal$fundo, size = 4) +
         ggplot2::scale_x_continuous(breaks = function(l) unique(round(scales::breaks_pretty()(l)))) +
         ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0, 0.05))) +
