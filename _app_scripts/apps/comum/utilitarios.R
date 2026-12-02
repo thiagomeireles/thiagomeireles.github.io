@@ -11,7 +11,7 @@
 # Saída:
 #   - objetos em memória: idioma, tr(), cores_viridis(), cor_texto_sobre(),
 #     nome_cor(), com_cores(), tema_zephyr(), estilo_app(),
-#     script_tema_inicial(), texto_execucao(), pagina_tema(), item_em_breve(),
+#     script_tema_inicial(), script_contagem(), texto_execucao(), pagina_tema(), item_em_breve(),
 #     referencia_livro(), referencia_artigo(), lista_referencias(),
 #     modo_app(), paleta_modo(), tema_grafico(), fmt_num(), fmt_pct(),
 #     sep_milhar(), tabela_html()
@@ -92,17 +92,43 @@ script_tema_inicial <- function() {
   ")))
 }
 
+# Contagem anônima de abas abertas (GoatCounter, sem cookies). A abertura do app
+# não é contada aqui (no_onload), porque a página de tela cheia do site já conta.
+# Cada troca de aba vira o evento app/<caminho do app no Space>/<value da aba>,
+# ex.: app/amostragem/sobre ou app/en/sampling/sobre. Em localhost nada é contado.
+script_contagem <- function(codigo = "thiagomeireles") {
+  shiny::tags$head(
+    shiny::tags$script(shiny::HTML("window.goatcounter = { no_onload: true };")),
+    shiny::tags$script(
+      `data-goatcounter` = sprintf("https://%s.goatcounter.com/count", codigo),
+      async = NA,
+      src = "//gc.zgo.at/count.js"
+    ),
+    shiny::tags$script(shiny::HTML("
+      document.addEventListener('shown.bs.tab', function (e) {
+        var aba = e.target && e.target.getAttribute('data-value');
+        if (!aba || !window.goatcounter || !window.goatcounter.count) return;
+        var app = window.location.pathname.replace(/^\\/+|\\/+$/g, '') || 'app';
+        window.goatcounter.count({ path: 'app/' + app + '/' + aba, title: e.target.textContent.trim(), event: true });
+      });
+    "))
+  )
+}
+
 # Como o app roda (aba Sobre)
 texto_execucao <- function() {
   tr(
     paste(
       "O aplicativo roda em R no servidor (Shiny Server, hospedado no Hugging Face). Os dados são",
-      "simulados e nada do que você escolhe aqui fica guardado. Se o servidor estiver parado, a primeira",
-      "abertura pode levar até um minuto."
+      "simulados. Para saber quais tópicos são mais usados, o app conta quais abas são abertas, de forma",
+      "anônima e sem cookies (GoatCounter); nada do que você escolhe nos controles é registrado e nenhum",
+      "dado pessoal é coletado. Se o servidor estiver parado, a primeira abertura pode levar até um minuto."
     ),
     paste(
-      "The app runs in R on a server (Shiny Server, hosted on Hugging Face). The data are simulated",
-      "and nothing you choose here is stored. If the server is asleep, the first load can take up to a minute."
+      "The app runs in R on a server (Shiny Server, hosted on Hugging Face). The data are simulated.",
+      "To see which topics are used most, the app counts which tabs are opened, anonymously and without",
+      "cookies (GoatCounter); nothing you choose in the controls is recorded, and no personal data are",
+      "collected. If the server is asleep, the first load can take up to a minute."
     )
   )
 }
@@ -190,7 +216,7 @@ pagina_tema <- function(titulo, ..., descricao, versao = tr("0.2 (novembro de 20
     title        = titulo,
     window_title = paste(titulo, tr("| Estatística na prática", "| Statistics in practice")),
     theme        = tema_zephyr(),
-    header       = shiny::tagList(script_tema_inicial(), estilo_app()),
+    header       = shiny::tagList(script_tema_inicial(), script_contagem(), estilo_app()),
     ...,
     bslib::nav_spacer(),
     bslib::nav_panel(tr("Sobre", "About"), value = "sobre", pagina_sobre(titulo, descricao, versao, referencias)),

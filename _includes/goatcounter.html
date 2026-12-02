@@ -1,10 +1,32 @@
 {%- comment -%}
-Include: goatcounter (contagem de visitas, sem cookies)
+Include: goatcounter (contagem de visitas e eventos, sem cookies)
 Autor: Thiago Meireles | Atualizado: 2026-12-02
 Entrada: site.goatcounter (código do painel em _config.yml)
-Saída: script do GoatCounter no <head>; visitas em localhost não são contadas pelo próprio script
+Saída: script do GoatCounter no <head>, que conta a visita à página, e eventos de clique:
+       - links para fora do site: link/<domínio><caminho>
+       - PDFs (do site ou de fora): pdf/<arquivo>
+       - elementos com data-goatcounter-click="<nome>" (ex.: botão do Pix), contados pelo próprio count.js
+       Visitas e eventos em localhost não são contados pelo próprio script.
 {%- endcomment -%}
 {%- if site.goatcounter %}
 <script data-goatcounter="https://{{ site.goatcounter }}.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
+<script>
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest && e.target.closest("a[href]");
+    if (!link || link.hasAttribute("data-goatcounter-click")) return;
+    var url;
+    try { url = new URL(link.href, location.href); } catch (erro) { return; }
+    if (!/^https?:$/.test(url.protocol)) return;
+    var pdf = /\.pdf$/i.test(url.pathname);
+    var externo = url.hostname !== location.hostname;
+    if (!pdf && !externo) return;
+    var caminho = pdf ? "pdf/" + url.pathname.split("/").pop()
+                      : "link/" + url.hostname + url.pathname.replace(/\/$/, "");
+    var titulo = (link.textContent || link.title || "").replace(/\s+/g, " ").trim().slice(0, 100);
+    if (window.goatcounter && window.goatcounter.count) {
+      window.goatcounter.count({ path: caminho, title: titulo || caminho, event: true });
+    }
+  });
+</script>
 {%- endif %}
