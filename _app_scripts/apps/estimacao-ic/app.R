@@ -26,7 +26,7 @@ c(list.files(pasta_comum, pattern = "\\.R$", full.names = TRUE), modulos) |>
 
 ui <- pagina_tema(
   titulo = tr("Estimação e intervalos de confiança", "Estimation and confidence intervals"),
-  versao = tr("0.2 (dezembro de 2026)", "0.2 (December 2026)"),
+  versao = tr("0.3 (dezembro de 2026)", "0.3 (December 2026)"),
   descricao = tr(
     paste(
       "Como avaliar estimadores pontuais e construir estimadores intervalares: viés, variância, erro quadrático",

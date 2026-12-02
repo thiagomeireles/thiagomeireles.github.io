@@ -92,6 +92,34 @@ testthat::test_that("funções puras de dados.R reproduzem os livros", {
   testthat::expect_equal(round(pl_i$ic_central, 3), c(0.424, 0.481))
 })
 
+testthat::test_that("números citados nos textos (revisão v0.3) se reproduzem", {
+  # Aba 2: cobertura de Z com S sob normalidade (87,8% em n = 5; 93,0% em n = 15)
+  testthat::expect_equal(round(2 * stats::pt(stats::qnorm(0.975), 4) - 1, 3), 0.878)
+  testthat::expect_equal(round(2 * stats::pt(stats::qnorm(0.975), 14) - 1, 3), 0.930)
+
+  # Aba 3, Experimente: n = 25, p = 0,08, γ = 95%
+  cp25 <- cobertura_exata_prop(n = 25L, p_verd = 0.08, gama = 0.95)
+  testthat::expect_equal(round(unname(cp25$wald["cobertura"]), 3), 0.873)
+  testthat::expect_equal(round(unname(cp25$wilson["cobertura"]), 3), 0.955)
+  testthat::expect_equal(round(unname(cp25$agresti_coull["cobertura"]), 3), 0.955)
+  testthat::expect_equal(round(unname(cp25$clopper_pearson["cobertura"]), 3), 0.988)
+
+  # Ex. 5.1: os quatro métodos coincidem até a segunda casa decimal
+  ex51 <- intervalos_amostra_prop(396L, 1200L, 0.95)
+  metodos <- list(ex51$wald, ex51$wilson, ex51$agresti_coull, ex51$clopper_pearson)
+  purrr::walk(metodos, \(m) testthat::expect_equal(round(m, 2), c(0.30, 0.36)))
+
+  # Ex. 10.4.7 de Casella e Berger: Wald e Wald conservador saem de [0, 1] sem truncar
+  cb1047 <- intervalos_amostra_prop(1L, 12L, 0.90)
+  testthat::expect_lt(cb1047$wald[1], 0)
+  testthat::expect_lt(cb1047$wald_cons[1], 0)
+
+  # Wilson sem correção não mantém γ em todo p (n = 12, γ = 90%): mínimo perto de 0,80
+  cv12 <- curva_cobertura_prop(12L, 0.90, n_pontos = 2000L)
+  testthat::expect_lt(min(cv12$wilson), 0.85)
+  testthat::expect_gte(min(cv12$clopper_pearson), 0.90)
+})
+
 testthat::test_that("mod_propriedades_server funciona nos três modelos e preserva base ao mudar σ", {
   shiny::testServer(mod_propriedades_server, args = list(modo = shiny::reactiveVal("light")), {
     session$setInputs(pop_est = "normal", n_est = 20, sigma_est = 5, k_est = 500, sortear = 0)
@@ -114,6 +142,7 @@ testthat::test_that("mod_propriedades_server funciona nos três modelos e preser
     session$setInputs(pop_est = "exponencial")
     session$elapse(300)
     testthat::expect_no_error(output$grafico_est)
+    testthat::expect_match(output$grafico_est$alt, tr("exponencial deslocada", "shifted exponential"), fixed = TRUE)
   })
 })
 

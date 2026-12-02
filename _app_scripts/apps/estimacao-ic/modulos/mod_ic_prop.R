@@ -19,8 +19,9 @@ texto_ic_prop <- function() {
         "expõe a diferença entre probabilidade de cobertura num ponto e coeficiente de confiança, definido por Casella",
         "e Berger (Definições 9.1.4 e 9.1.5) como o ínfimo \\(\\inf_p P_p(p \\in [L(Y), U(Y)])\\). Como \\(Y\\) assume",
         "apenas \\(n + 1\\) valores inteiros, a cobertura exata \\(\\sum_{y=0}^n \\binom{n}{y} p^y (1-p)^{n-y} I(p \\in C(y))\\)",
-        "forma uma curva serrilhada em função de \\(p\\), com saltos nos extremos dos intervalos (Casella e Berger,",
-        "seção 9.2.3, Figura 9.2.5, e Exemplo 10.4.7, Figura 10.4.2)."
+        "forma uma curva serrilhada em função de \\(p\\), com saltos nos extremos dos intervalos. Casella e Berger",
+        "mostram o mesmo serrilhado para a Poisson (seção 9.2.3, Figura 9.2.5) e para a binomial (Exemplo 10.4.7,",
+        "Figura 10.4.2)."
       ),
       shiny::p(
         "O intervalo clássico de Wald, \\(\\hat{p} \\pm z_{\\alpha/2}\\sqrt{\\hat{p}(1 - \\hat{p})/n}\\) (Morettin e",
@@ -32,7 +33,10 @@ texto_ic_prop <- function() {
         "por Wilson (1927), base de ", shiny::code("stats::prop.test(correct = FALSE)"), ", inverte",
         "\\(|\\hat{p} - p|/\\sqrt{p(1 - p)/n} \\le z_{\\alpha/2}\\) mantendo \\(p\\) no denominador e resolvendo uma",
         "equação quadrática em \\(p\\) (Casella e Berger, Exemplos 10.4.2 e 10.4.6, eq. 10.4.7; Agresti e Finlay,",
-        "Exercício 5.77), preservando cobertura próxima de \\(\\gamma\\) em todo \\((0, 1)\\)."
+        "Exercício 5.77). Com isso, a cobertura fica perto de \\(\\gamma\\) na maior parte de \\((0, 1)\\), embora",
+        "ainda caia abaixo do nominal em trechos perto das bordas; Casella e Berger (Exemplo 10.4.7) recomendam,",
+        "para \\(n\\) pequeno, a versão com correção de continuidade, a única das três que comparam a manter",
+        "cobertura acima de \\(\\gamma\\)."
       ),
       shiny::p(
         "Duas alternativas aparecem com frequência na literatura aplicada. Agresti e Coull (1998) — adotados por",
@@ -50,7 +54,7 @@ texto_ic_prop <- function() {
         "enquanto Wilson e Agresti-Coull ficam em \\(95{,}5\\%\\) e Clopper-Pearson em \\(98{,}8\\%\\). Em seguida,",
         "no cartão de amostra observada, alterne do Exemplo 5.8 (\\(y = 0\\) em \\(n = 20\\), em que Wald dá",
         "\\([0;\\,0]\\) e Wilson \\([0;\\,0{,}161]\\)) para o Exemplo 5.1 (\\(y = 396\\) em \\(n = 1.200\\)) e",
-        "confira os quatro intervalos coincidindo na terceira casa decimal."
+        "confira os quatro intervalos coincidindo até a segunda casa decimal."
       )
     ),
     shiny::withMathJax(
@@ -60,8 +64,8 @@ texto_ic_prop <- function() {
         "defined by Casella and Berger (Definitions 9.1.4 and 9.1.5) as the infimum \\(\\inf_p P_p(p \\in [L(Y), U(Y)])\\).",
         "Because \\(Y\\) takes only \\(n + 1\\) discrete values, exact coverage",
         "\\(\\sum_{y=0}^n \\binom{n}{y} p^y (1-p)^{n-y} I(p \\in C(y))\\) traces a jagged curve across \\(p\\),",
-        "jumping whenever \\(p\\) crosses an interval endpoint (Casella and Berger, section 9.2.3, Figure 9.2.5, and",
-        "Example 10.4.7, Figure 10.4.2)."
+        "jumping whenever \\(p\\) crosses an interval endpoint. Casella and Berger show the same jagged pattern for",
+        "the Poisson (section 9.2.3, Figure 9.2.5) and for the binomial (Example 10.4.7, Figure 10.4.2)."
       ),
       shiny::p(
         "The classic Wald interval, \\(\\hat{p} \\pm z_{\\alpha/2}\\sqrt{\\hat{p}(1 - \\hat{p})/n}\\) (Morettin and",
@@ -73,7 +77,10 @@ texto_ic_prop <- function() {
         "interval proposed by Wilson (1927), used in ", shiny::code("stats::prop.test(correct = FALSE)"), ", inverts",
         "\\(|\\hat{p} - p|/\\sqrt{p(1 - p)/n} \\le z_{\\alpha/2}\\) by keeping \\(p\\) in the denominator and solving",
         "a quadratic equation in \\(p\\) (Casella and Berger, Examples 10.4.2 and 10.4.6, eq. 10.4.7; Agresti and",
-        "Finlay, Exercise 5.77), holding coverage close to \\(\\gamma\\) across \\((0, 1)\\)."
+        "Finlay, Exercise 5.77). Its coverage thus stays close to \\(\\gamma\\) over most of \\((0, 1)\\), although",
+        "it still dips below nominal in stretches near the boundaries; for small \\(n\\), Casella and Berger",
+        "(Example 10.4.7) recommend the continuity-corrected version, the only one of the three they compare that",
+        "keeps coverage above \\(\\gamma\\)."
       ),
       shiny::p(
         "Two alternatives appear widely in applied work. Agresti and Coull (1998) — presented in Agresti and Finlay",
@@ -91,7 +98,7 @@ texto_ic_prop <- function() {
         "while Wilson and Agresti-Coull sit at \\(95.5\\%\\) and Clopper-Pearson at \\(98.8\\%\\). Next, in the",
         "observed-sample card, switch from Example 5.8 (\\(y = 0\\) out of \\(n = 20\\), where Wald gives \\([0,\\,0]\\)",
         "and Wilson \\([0,\\,0.161]\\)) to Example 5.1 (\\(y = 396\\) out of \\(n = 1{,}200\\)) and confirm that all",
-        "four intervals agree to three decimal places."
+        "four intervals agree to two decimal places."
       )
     )
   )
@@ -102,7 +109,7 @@ cuidados_ic_prop <- function() {
     list(
       "Discretude e cobertura serrilhada" = paste(
         "em variáveis discretas, nenhum procedimento sem aleatorização auxiliar atinge cobertura igual a γ em todo p;",
-        "métodos aproximados oscilam em torno de γ, enquanto os exatos ficam sempre acima (Casella e Berger, Miscellanea 9.5.2; Agresti e Coull, 1998)."
+        "métodos aproximados oscilam em torno de γ, enquanto os exatos ficam sempre em γ ou acima (Casella e Berger, Miscellanea 9.5.2; Agresti e Coull, 1998)."
       ),
       "Wald conservador em Morettin e Bussab" = paste(
         "como p(1 − p) ≤ 1/4, Morettin e Bussab (seção 11.6) apresentam p̂ ± z · √(1/(4n)) como alternativa",
@@ -116,7 +123,7 @@ cuidados_ic_prop <- function() {
     list(
       "Discreteness and jagged coverage" = paste(
         "for discrete data, no non-randomized procedure achieves coverage equal to γ at every p; approximate intervals",
-        "oscillate around γ, whereas exact intervals stay strictly above it (Casella and Berger, Miscellanea 9.5.2; Agresti and Coull, 1998)."
+        "oscillate around γ, whereas exact intervals always stay at or above it (Casella and Berger, Miscellanea 9.5.2; Agresti and Coull, 1998)."
       ),
       "Conservative Wald in Morettin and Bussab" = paste(
         "since p(1 − p) ≤ 1/4, Morettin and Bussab (section 11.6) also present p̂ ± z · √(1/(4n)) as a simple",

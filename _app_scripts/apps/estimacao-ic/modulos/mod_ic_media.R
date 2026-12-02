@@ -21,8 +21,8 @@ texto_ic_media <- function() {
         "quantidade pivotal \\(Z = (\\bar{X} - \\mu)/(\\sigma/\\sqrt{n}) \\sim N(0, 1)\\) inverte o teste bilateral",
         "para gerar \\(\\bar{X} \\pm z_{\\alpha/2}\\,\\sigma/\\sqrt{n}\\), de largura fixa e cobertura exata",
         "\\(\\gamma = 1 - \\alpha\\) (Morettin e Bussab, seção 11.6; Casella e Berger, Exemplos 9.2.1 e 9.2.10).",
-        "Pelo Teorema 9.3.2 de Casella e Berger, dividir \\(\\alpha\\) igualmente entre as duas caudas minimiza o",
-        "comprimento do intervalo porque a densidade do pivô é unimodal e simétrica."
+        "Pelo Teorema 9.3.2 de Casella e Berger (com o Exercício 9.39), dividir \\(\\alpha\\) igualmente entre as duas",
+        "caudas minimiza o comprimento do intervalo porque a densidade do pivô é unimodal e simétrica."
       ),
       shiny::p(
         "Na prática, \\(\\sigma\\) quase nunca é conhecido e precisa ser estimado por \\(S\\), de modo que o erro",
@@ -33,8 +33,8 @@ texto_ic_media <- function() {
         "Agresti e Finlay, seção 5.3; Casella e Berger, Exemplo 9.2.10, eq. 9.2.14). Por outro lado, manter o corte",
         "normal \\(z_{\\alpha/2}\\) junto de \\(S/\\sqrt{n}\\) ignora a variabilidade de \\(S\\) e produz cobertura",
         "verdadeira \\(P(|T_{n-1}| \\le z_{\\alpha/2}) < \\gamma\\): para \\(\\gamma = 95\\%\\), a cobertura real cai",
-        "a \\(87{,}8\\%\\) com \\(n = 5\\) e fica em \\(93{,}0\\%\\) com \\(n = 15\\) (Casella e Berger, Exemplo 10.4.4,",
-        "Tabela 10.4.1)."
+        "a \\(87{,}8\\%\\) com \\(n = 5\\) e fica em \\(93{,}0\\%\\) com \\(n = 15\\), caso que Casella e Berger (Exemplo",
+        "10.4.4, Tabela 10.4.1) simulam e encontram \\(0{,}931\\)."
       ),
       shiny::p(
         "Como o aplicativo aplica os três métodos e qualquer nível \\(\\gamma\\) exatamente às mesmas 100 amostras",
@@ -62,8 +62,8 @@ texto_ic_media <- function() {
         "quantity \\(Z = (\\bar{X} - \\mu)/(\\sigma/\\sqrt{n}) \\sim N(0, 1)\\) inverts the two-sided test to yield",
         "\\(\\bar{X} \\pm z_{\\alpha/2}\\,\\sigma/\\sqrt{n}\\), which has fixed width and exact coverage",
         "\\(\\gamma = 1 - \\alpha\\) (Morettin and Bussab, section 11.6; Casella and Berger, Examples 9.2.1 and 9.2.10).",
-        "By Casella and Berger's Theorem 9.3.2, splitting \\(\\alpha\\) equally between both tails minimizes interval",
-        "length because the pivot's density is unimodal and symmetric."
+        "By Casella and Berger's Theorem 9.3.2 (with Exercise 9.39), splitting \\(\\alpha\\) equally between both tails",
+        "minimizes interval length because the pivot's density is unimodal and symmetric."
       ),
       shiny::p(
         "In practice, \\(\\sigma\\) is almost never known and must be estimated by \\(S\\), turning the estimated",
@@ -74,8 +74,8 @@ texto_ic_media <- function() {
         "Finlay, section 5.3; Casella and Berger, Example 9.2.10, eq. 9.2.14). Keeping the normal cutoff \\(z_{\\alpha/2}\\)",
         "alongside \\(S/\\sqrt{n}\\), on the other hand, ignores the sampling variability of \\(S\\) and yields actual",
         "coverage \\(P(|T_{n-1}| \\le z_{\\alpha/2}) < \\gamma\\): at nominal \\(\\gamma = 95\\%\\), true coverage",
-        "drops to \\(87.8\\%\\) when \\(n = 5\\) and sits at \\(93.0\\%\\) when \\(n = 15\\) (Casella and Berger,",
-        "Example 10.4.4, Table 10.4.1)."
+        "drops to \\(87.8\\%\\) when \\(n = 5\\) and sits at \\(93.0\\%\\) when \\(n = 15\\), the case Casella and Berger",
+        "(Example 10.4.4, Table 10.4.1) simulate, finding \\(0.931\\)."
       ),
       shiny::p(
         "Because the app evaluates all three methods and any confidence level \\(\\gamma\\) on the exact same 100",
@@ -114,7 +114,8 @@ cuidados_ic_media <- function() {
       ),
       "Confiança vs. predição" = paste(
         "o IC cobre a média fixa μ; prever uma nova observação individual X_{n+1} exige o intervalo de predição",
-        "X̄ ± t · S√(1 + 1/n), que não encolhe a zero quando n cresce (Casella e Berger, Miscellanea 9.5.4)."
+        "X̄ ± t · S√(1 + 1/n), que não encolhe a zero quando n cresce (Casella e Berger, Miscellanea 9.5.4, dão a",
+        "versão com σ conhecido, X̄ ± z · σ√(1 + 1/n))."
       )
     ),
     list(
@@ -132,7 +133,8 @@ cuidados_ic_media <- function() {
       ),
       "Confidence vs. prediction" = paste(
         "a CI covers the fixed mean μ; predicting a single future observation X_{n+1} requires the prediction interval",
-        "X̄ ± t · S√(1 + 1/n), which does not shrink to zero as n grows (Casella and Berger, Miscellanea 9.5.4)."
+        "X̄ ± t · S√(1 + 1/n), which does not shrink to zero as n grows (Casella and Berger, Miscellanea 9.5.4, give",
+        "the known-σ version, X̄ ± z · σ√(1 + 1/n))."
       )
     )
   )
@@ -348,8 +350,8 @@ mod_ic_media_server <- function(id, modo = shiny::reactive("light")) {
         shiny::p(
           class = "small text-muted mb-2",
           tr(
-            "Mudança de peso (final − inicial, em libras) de 29 meninas na terapia cognitivo-comportamental (Everitt; o livro arredonda x̄ para 3,01). O intervalo abaixo acompanha o controle γ da barra lateral:",
-            "Weight change (final − initial, in lb) for 29 girls in cognitive behavioral therapy (Everitt; the textbook rounds x̄ to 3.01). The interval below follows the γ slider in the sidebar:"
+            "Mudança de peso (final − inicial, em libras) de 29 meninas na terapia cognitivo-comportamental (Everitt; x̄ = 3,017, que o livro imprime como 3,01). O intervalo abaixo acompanha o controle γ da barra lateral:",
+            "Weight change (final − initial, in lb) for 29 girls in cognitive behavioral therapy (Everitt; x̄ = 3.017, which the textbook prints as 3.01). The interval below follows the γ slider in the sidebar:"
           )
         ),
         tabela_html(df, c("", "num")),

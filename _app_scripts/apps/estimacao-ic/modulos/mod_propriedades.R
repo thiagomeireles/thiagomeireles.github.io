@@ -50,11 +50,13 @@ texto_propriedades <- function() {
       shiny::p(
         class = "mb-0",
         shiny::strong("Experimente:"),
-        " comece na população normal com \\(n = 10\\) e confira a razão \\(\\text{Var}(\\bar{X})/\\text{Var}(\\text{mediana})\\)",
-        "próxima de \\(0{,}64\\) e a queda de EQM de \\(S^2\\) para \\(\\hat{\\sigma}^2\\) e para o divisor \\(n + 1\\).",
+        " comece na população normal com \\(n = 80\\) e confira a razão \\(\\text{Var}(\\bar{X})/\\text{Var}(\\text{mediana})\\)",
+        "perto de \\(0{,}65\\); com \\(n = 10\\) ela sobe para cerca de \\(0{,}72\\), porque \\(2/\\pi\\) é um limite",
+        "assintótico. Veja também a queda de EQM de \\(S^2\\) para \\(\\hat{\\sigma}^2\\) e para o divisor \\(n + 1\\).",
         "Em seguida, troque para a dupla exponencial (Laplace): ambas seguem centradas em \\(\\mu = 50\\), mas a curva",
-        "da mediana fica mais estreita que a de \\(\\bar{X}\\). Por fim, mude para a exponencial deslocada e veja a",
-        "mediana estacionar abaixo da linha tracejada de \\(\\mu = 50\\)."
+        "da mediana fica mais estreita que a de \\(\\bar{X}\\) (razão perto de \\(1{,}5\\) com \\(n = 20\\), ainda abaixo",
+        "do limite \\(2\\)). Por fim, mude para a exponencial deslocada e veja a mediana estacionar abaixo da linha",
+        "tracejada de \\(\\mu = 50\\)."
       )
     ),
     shiny::withMathJax(
@@ -94,11 +96,12 @@ texto_propriedades <- function() {
       shiny::p(
         class = "mb-0",
         shiny::strong("Try it:"),
-        " start with the normal population at \\(n = 10\\) and check that \\(\\text{Var}(\\bar{X})/\\text{Var}(\\text{median})\\)",
-        "sits near \\(0.64\\) while MSE drops from \\(S^2\\) to \\(\\hat{\\sigma}^2\\) and to divisor \\(n + 1\\). Next,",
-        "switch to the double exponential (Laplace): both curves remain centered at \\(\\mu = 50\\), but the median",
-        "becomes narrower than \\(\\bar{X}\\). Finally, switch to the shifted exponential and watch the median settle",
-        "below the dashed line at \\(\\mu = 50\\)."
+        " start with the normal population at \\(n = 80\\) and check that \\(\\text{Var}(\\bar{X})/\\text{Var}(\\text{median})\\)",
+        "sits near \\(0.65\\); at \\(n = 10\\) it rises to about \\(0.72\\), because \\(2/\\pi\\) is an asymptotic limit.",
+        "Also note how MSE drops from \\(S^2\\) to \\(\\hat{\\sigma}^2\\) and to divisor \\(n + 1\\). Next, switch to the",
+        "double exponential (Laplace): both curves remain centered at \\(\\mu = 50\\), but the median becomes narrower",
+        "than \\(\\bar{X}\\) (ratio near \\(1.5\\) at \\(n = 20\\), still below the limit of \\(2\\)). Finally, switch to",
+        "the shifted exponential and watch the median settle below the dashed line at \\(\\mu = 50\\)."
       )
     )
   )
@@ -259,9 +262,9 @@ mod_propriedades_server <- function(id, modo = shiny::reactive("light")) {
     output$vb_are_sub <- shiny::renderText({
       s <- sim()
       if (identical(s$pop, "normal")) {
-        tr("ARE teórica na normal: 2/π ≈ 0,637", "Theoretical ARE under normal: 2/π ≈ 0.637")
+        tr("ARE na normal (n → ∞): 2/π ≈ 0,637", "ARE under normal (n → ∞): 2/π ≈ 0.637")
       } else if (identical(s$pop, "laplace")) {
-        tr("ARE teórica na Laplace: 2,000 (mediana vence)", "Theoretical ARE under Laplace: 2.000 (median wins)")
+        tr("ARE na Laplace (n → ∞): 2,000 (mediana vence)", "ARE under Laplace (n → ∞): 2.000 (median wins)")
       } else {
         sprintf(tr("Mediana populacional = %s (< μ)", "Population median = %s (< μ)"), fmt_num(s$mediana_pop, 2))
       }
@@ -284,7 +287,8 @@ mod_propriedades_server <- function(id, modo = shiny::reactive("light")) {
     output$grafico_est <- shiny::renderPlot({
       s <- sim()
       p <- paleta_modo(modo())
-      rot <- c(tr("Média X̄", "Mean X̄"), tr("Mediana", "Median"))
+      # Sem X̄ na legenda: o macron combinante sai deslocado na fonte do ggplot
+      rot <- c(tr("Média amostral", "Sample mean"), tr("Mediana amostral", "Sample median"))
       df <- data.frame(
         estimativa = c(s$medias, s$medianas),
         estimador = factor(rep(rot, each = length(s$medias)), levels = rot),
@@ -343,7 +347,13 @@ mod_propriedades_server <- function(id, modo = shiny::reactive("light")) {
           "Curvas de densidade amostral da média X̄ e da mediana em %d amostras de tamanho n = %d da população %s.",
           "Sampling density curves of the sample mean X̄ and median across %d samples of size n = %d from the %s population."
         ),
-        s$k_rep, s$n, s$pop
+        s$k_rep, s$n,
+        switch(
+          s$pop,
+          normal = tr("normal", "normal"),
+          laplace = tr("dupla exponencial (Laplace)", "double exponential (Laplace)"),
+          exponencial = tr("exponencial deslocada", "shifted exponential")
+        )
       )
     }))
 

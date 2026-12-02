@@ -306,8 +306,8 @@ presets_amostra_prop <- function() {
       ),
       y = 396L, n = 1200L, gama = 0.95,
       nota = tr(
-        "Exs. 5.1 e 5.3 (seção 5.2, pp. 112–113): com 396 sim e 804 não (ambos ≥ 15), p̂ = 0,33 e ep = 0,0136; todos os métodos coincidem em torno de [0,303; 0,357] (ou [0,295; 0,365] com γ = 99%).",
-        "Exs. 5.1 and 5.3 (section 5.2, pp. 112–113): with 396 yes and 804 no (both ≥ 15), p̂ = 0.33 and se = 0.0136; all four methods agree around [0.303, 0.357] (or [0.295, 0.365] at γ = 99%)."
+        "Exs. 5.1 e 5.3 (seção 5.2, pp. 111–114): com 396 sim e 804 não (ambos ≥ 15), p̂ = 0,33 e ep = 0,0136; os quatro métodos coincidem em torno de [0,303; 0,357] (ou [0,295; 0,365] com γ = 99%), e o livro arredonda para (0,30; 0,36).",
+        "Exs. 5.1 and 5.3 (section 5.2, pp. 111–114): with 396 yes and 804 no (both ≥ 15), p̂ = 0.33 and se = 0.0136; all four methods agree around [0.303, 0.357] (or [0.295, 0.365] at γ = 99%), which the book rounds to (0.30, 0.36)."
       )
     ),
     cb_10_4_7 = list(
@@ -317,8 +317,8 @@ presets_amostra_prop <- function() {
       ),
       y = 1L, n = 12L, gama = 0.90,
       nota = tr(
-        "Ex. 10.4.7 (seção 10.4.2, Figuras 10.4.1–10.4.2): com n = 12 e γ = 90%, Wald gera extremo inferior negativo antes de truncar e perde cobertura perto das bordas, enquanto o intervalo escore mantém o nível nominal.",
-        "Ex. 10.4.7 (section 10.4.2, Figures 10.4.1–10.4.2): with n = 12 and γ = 90%, Wald yields a negative lower bound before truncation and undercovers near the boundaries, whereas the score interval maintains nominal coverage."
+        "Ex. 10.4.7 (seção 10.4.2, Figuras 10.4.1–10.4.2): com n = 12 e γ = 90%, Wald dá extremo inferior negativo e cobre bem menos que 90%. No livro, só o escore com correção de continuidade mantém cobertura ≥ 90% em todo p; o Wilson sem correção desta tabela oscila em torno de 90% e chega a cerca de 80% perto das bordas.",
+        "Ex. 10.4.7 (section 10.4.2, Figures 10.4.1–10.4.2): with n = 12 and γ = 90%, Wald yields a negative lower bound and covers well below 90%. In the book, only the continuity-corrected score interval keeps coverage ≥ 90% for every p; the uncorrected Wilson interval in this table oscillates around 90% and dips to about 80% near the boundaries."
       )
     ),
     livre = list(
@@ -345,7 +345,8 @@ intervalos_amostra_prop <- function(y = 0L, n = 20L, gama = 0.95) {
     y = y, n = n, gama = gama, z = z, phat = phat,
     regra_15 = (y >= 15L) && (n - y >= 15L),
     wald = w_bruto,
-    wald_cons = c(max(0, w_cons[1]), min(1, w_cons[2])),
+    # Sem truncar, como o Wald: o cartão Cuidados avisa que ele pode sair de [0, 1]
+    wald_cons = w_cons,
     wilson = w_wilson,
     agresti_coull = w_ac,
     clopper_pearson = w_cp
@@ -425,8 +426,8 @@ presets_mle_bayes <- function() {
       ),
       n = 20L, y = 6L, alpha0 = 0.5, beta0 = 0.5, gama = 0.95,
       nota = tr(
-        "Seção 2.8 (eq. 2.20, p. 53): p(θ) ∝ [J(θ)]^(1/2) resulta em Beta(1/2, 1/2), invariante por reparametrizações biunívocas φ = h(θ) e menos concentrada em 0,50 que a uniforme Beta(1, 1).",
-        "Section 2.8 (eq. 2.20, p. 53): p(θ) ∝ [J(θ)]^(1/2) yields Beta(1/2, 1/2), invariant under one-to-one reparameterizations φ = h(θ) and less concentrated around 0.50 than the uniform Beta(1, 1)."
+        "Seção 2.8 (eq. 2.20, pp. 52–53): p(θ) ∝ [J(θ)]^(1/2) resulta em Beta(1/2, 1/2), invariante por reparametrizações biunívocas φ = h(θ) e com mais massa perto de 0 e de 1 que a uniforme Beta(1, 1).",
+        "Section 2.8 (eq. 2.20, pp. 52–53): p(θ) ∝ [J(θ)]^(1/2) yields Beta(1/2, 1/2), invariant under one-to-one reparameterizations φ = h(θ) and with more mass near 0 and 1 than the uniform Beta(1, 1)."
       )
     ),
     livre = list(

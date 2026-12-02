@@ -17,7 +17,7 @@ texto_alem_estimacao <- function() {
     shiny::withMathJax(
       shiny::p(
         "A inferência frequentista e a bayesiana partem da mesma função de verossimilhança, mas tratam o parâmetro",
-        "desconhecido de maneiras opostas (Morettin e Bussab, cap. 11, seção 11.5; Casella e Berger, seções 7.2.2,",
+        "desconhecido de maneiras opostas (Morettin e Bussab, seções 11.5 e 11.8; Casella e Berger, seções 7.2.2,",
         "7.2.3 e 9.2.4). Em \\(n\\) ensaios de Bernoulli com \\(y\\) sucessos, o estimador de máxima verossimilhança",
         "(MLE) maximiza \\(L(p \\mid y) \\propto p^y(1 - p)^{n-y}\\) em \\(\\hat{p} = y/n\\) sobre \\([0, 1]\\)",
         "(Casella e Berger, Definição 7.2.4 e Exemplo 7.2.7), gozando de invariância funcional \\(\\widehat{\\tau(p)} = \\tau(\\hat{p})\\)",
@@ -58,7 +58,7 @@ texto_alem_estimacao <- function() {
     shiny::withMathJax(
       shiny::p(
         "Frequentist and Bayesian inference start from the same likelihood function yet treat the unknown parameter",
-        "in opposite ways (Morettin and Bussab, ch. 11, section 11.5; Casella and Berger, sections 7.2.2, 7.2.3",
+        "in opposite ways (Morettin and Bussab, sections 11.5 and 11.8; Casella and Berger, sections 7.2.2, 7.2.3",
         "and 9.2.4). Across \\(n\\) Bernoulli trials with \\(y\\) successes, the maximum likelihood estimator (MLE)",
         "maximizes \\(L(p \\mid y) \\propto p^y(1 - p)^{n-y}\\) at \\(\\hat{p} = y/n\\) over \\([0, 1]\\) (Casella",
         "and Berger, Definition 7.2.4 and Example 7.2.7), enjoying functional invariance \\(\\widehat{\\tau(p)} = \\tau(\\hat{p})\\)",
@@ -367,7 +367,7 @@ mod_alem_estimacao_server <- function(id, modo = shiny::reactive("light")) {
       r <- res()
       sprintf(
         tr(
-          "Gráfico comparando a priori Beta(%s, %s), a verossimilhança reescalada (MLE = %s) e a posteriori Beta(%s, %s) com região HPD sombreada.",
+          "Gráfico comparando a priori Beta(%s; %s), a verossimilhança reescalada (MLE = %s) e a posteriori Beta(%s; %s) com região HPD sombreada.",
           "Plot comparing the Beta(%s, %s) prior, rescaled likelihood (MLE = %s) and Beta(%s, %s) posterior with shaded HPD region."
         ),
         fmt_num(r$alpha0, 1), fmt_num(r$beta0, 1), fmt_num(r$mle, 3),
