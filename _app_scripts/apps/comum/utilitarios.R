@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  utilitarios.R (modelo comum a todos os apps de tema)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-11-27
+# Atualizado: 2026-12-02
 #
 # Entrada:
 #   - idioma.txt (opcional): "pt" ou "en", gravado por
@@ -9,8 +9,8 @@
 #   - parâmetro ?tema=dark|light na URL (opcional, enviado pela tela cheia do
 #     site); sem ele, o app segue o tema do sistema
 # Saída:
-#   - objetos em memória: idioma, tr(), cores_app (legado), cores_viridis(), cor_texto_sobre(),
-#     tema_zephyr(), estilo_app(),
+#   - objetos em memória: idioma, tr(), cores_viridis(), cor_texto_sobre(),
+#     nome_cor(), com_cores(), tema_zephyr(), estilo_app(),
 #     script_tema_inicial(), texto_execucao(), pagina_tema(), item_em_breve(),
 #     referencia_livro(), referencia_artigo(), lista_referencias(),
 #     modo_app(), paleta_modo(), tema_grafico(), fmt_num(), fmt_pct(),
@@ -34,14 +34,6 @@ idioma <- idioma_app()
 tr <- function(pt, en) {
   if (identical(idioma, "en")) en else pt
 }
-
-# Legado: azul e vermelho do Bootswatch zephyr. Os gráficos usam as cores viridis de
-# paleta_modo(); este objeto só fica enquanto o app estimacao-ic não migra.
-cores_app <- list(
-  destaque   = "#3459e6",
-  referencia = "#da292e",
-  neutro     = "#adb5bd"
-)
 
 url_temas <- tr("https://thiagomeireles.com.br/aplicativos/", "https://thiagomeireles.com.br/en/apps/")
 
