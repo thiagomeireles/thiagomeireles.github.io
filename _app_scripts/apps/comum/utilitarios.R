@@ -52,11 +52,19 @@ tema_zephyr <- function() {
 }
 
 # Ajustes que o tema não cobre: cores do slider, itens desabilitados do menu e
-# tabelas
+# tabelas. No modo escuro, o azul #3459e6 tem contraste 2,7 com o fundo: onde ele
+# aparece como texto ou traço fino (barra do slider, botão de contorno, borda da
+# caixa marcada), entra o tom claro do próprio tema (#859bf0, contraste 5,8). Onde
+# é preenchimento com texto branco (botões, selos), fica o azul original (5,7).
 estilo_app <- function() {
   shiny::tags$style(shiny::HTML("
     .irs.irs--shiny .irs-bar { background: #3459e6; border-top-color: #3459e6; border-bottom-color: #3459e6; }
     .irs.irs--shiny .irs-single, .irs.irs--shiny .irs-from, .irs.irs--shiny .irs-to { background-color: #3459e6; }
+    [data-bs-theme='dark'] .irs.irs--shiny .irs-bar { background: var(--bs-primary-text-emphasis); border-top-color: var(--bs-primary-text-emphasis); border-bottom-color: var(--bs-primary-text-emphasis); }
+    [data-bs-theme='dark'] .btn-outline-primary { --bs-btn-color: var(--bs-primary-text-emphasis); --bs-btn-border-color: var(--bs-primary-text-emphasis); --bs-btn-disabled-color: var(--bs-primary-text-emphasis); --bs-btn-disabled-border-color: var(--bs-primary-text-emphasis); }
+    [data-bs-theme='dark'] .btn-outline-danger { --bs-btn-color: var(--bs-danger-text-emphasis); --bs-btn-border-color: var(--bs-danger-text-emphasis); }
+    [data-bs-theme='dark'] .form-check-input:checked { border-color: var(--bs-primary-text-emphasis); }
+    [data-bs-theme='dark'] .text-danger { color: var(--bs-danger-text-emphasis) !important; }
     .navbar .dropdown-item.disabled { color: var(--bs-secondary-color); }
     .navbar-brand { white-space: normal; line-height: 1.15; max-width: 13.5rem; font-size: 1.05rem; }
     @media (min-width: 992px) {
