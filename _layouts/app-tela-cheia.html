@@ -1,7 +1,7 @@
 <!doctype html>
 {%- comment -%}
 Layout: app-tela-cheia (um app de tema ocupando a tela inteira)
-Autor: Thiago Meireles | Atualizado: 2026-11-30
+Autor: Thiago Meireles | Atualizado: 2026-12-02
 Entrada: page.slug (pasta do tema em _data/apps.yml), page.idioma ("pt" ou "en"),
          site.apps_servidor (endereço do Space no Hugging Face)
 Saída: página no domínio do site com o app do Space num iframe de tela cheia
@@ -26,6 +26,7 @@ Saída: página no domínio do site com o app do Space num iframe de tela cheia
   <meta name="author" content="Thiago Meireles">
   <title>{{ titulo }} | {{ familia }}</title>
   <link rel="canonical" href="{{ site.url }}{{ page.url }}">
+  {% include goatcounter.html %}
   {%- if tema.revisao %}
   <meta name="robots" content="noindex, nofollow">
   {%- endif %}

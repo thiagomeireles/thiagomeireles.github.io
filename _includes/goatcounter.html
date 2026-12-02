@@ -1,0 +1,10 @@
+{%- comment -%}
+Include: goatcounter (contagem de visitas, sem cookies)
+Autor: Thiago Meireles | Atualizado: 2026-12-02
+Entrada: site.goatcounter (código do painel em _config.yml)
+Saída: script do GoatCounter no <head>; visitas em localhost não são contadas pelo próprio script
+{%- endcomment -%}
+{%- if site.goatcounter %}
+<script data-goatcounter="https://{{ site.goatcounter }}.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+{%- endif %}

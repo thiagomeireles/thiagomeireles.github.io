@@ -45,6 +45,11 @@ giscus:
   theme_dark: "transparent_dark"   # tema dos comentários quando o site está no escuro
   lang: "pt"
 
+# --- CONTAGEM DE VISITAS (GoatCounter, sem cookies) ---
+# Painel em https://thiagomeireles.goatcounter.com. Script em _includes/goatcounter.html,
+# usado por _includes/head-scripts.html e _layouts/app-tela-cheia.html. Apague a linha para desligar.
+goatcounter: "thiagomeireles"
+
 # --- APLICATIVOS (Shiny Server no Hugging Face) ---
 # Space montado por _app_scripts/hf-space/ e publicado por .github/workflows/hf-space.yml.
 # Usado em /aplicativos/, /en/apps/ e nas páginas de tela cheia /apps/<tema>/ (_layouts/app-tela-cheia.html).
