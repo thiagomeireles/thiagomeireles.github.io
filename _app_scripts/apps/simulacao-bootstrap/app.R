@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  app.R (tópico Simulação e bootstrap)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-01
+# Atualizado: 2026-12-02
 #
 # Entrada:
 #   - _app_scripts/apps/comum/utilitarios.R
@@ -25,7 +25,7 @@ c(list.files(pasta_comum, pattern = "\\.R$", full.names = TRUE), modulos) |>
 
 ui <- pagina_tema(
   titulo = tr("Simulação e bootstrap", "Simulation and bootstrap"),
-  versao = tr("0.2 (dezembro de 2026)", "0.2 (December 2026)"),
+  versao = tr("0.3 (dezembro de 2026)", "0.3 (December 2026)"),
   descricao = tr(
     shiny::tagList(
       "Como gerar variáveis aleatórias no computador, aproximar probabilidades e momentos por Monte Carlo e estimar ",

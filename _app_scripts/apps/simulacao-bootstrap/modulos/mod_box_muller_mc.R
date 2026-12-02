@@ -2,7 +2,7 @@
 # Script:  mod_box_muller_mc.R (Aba 2: transformação de Box-Müller e integração
 #          / verificação por Monte Carlo)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-01
+# Atualizado: 2026-12-02
 #
 # Entrada:
 #   - objetos e funções de _app_scripts/apps/simulacao-bootstrap/modulos/dados.R
@@ -30,13 +30,14 @@ texto_box_muller_mc <- function() {
         "Berger, seção 5.5, Teos. 5.5.2, 5.5.9 e 5.5.14), \\(\\hat{\\theta}_M\\) flutua em torno de \\(\\theta\\) com",
         "erro padrão \\(\\text{EP}_{\\text{MC}} = s_g / \\sqrt{M}\\). Posto de outra forma, dividir a incerteza",
         "numérica por \\(10\\) exige multiplicar \\(M\\) por \\(100\\), mas permite mensurar propriedades de amostras",
-        "finitas sem expressão analítica simples, como a cobertura efetiva do intervalo \\(t\\) sob assimetria acentuada",
-        "(Agresti e Finlay, seção 5.3)."
+        "finitas sem expressão analítica simples, como a cobertura efetiva do intervalo \\(t\\) sob assimetria acentuada.",
+        "Agresti e Finlay (seção 5.3) chamam o intervalo \\(t\\) de robusto à falta de normalidade sobretudo quando",
+        "\\(n\\) passa de cerca de 15; a simulação mostra o que acontece abaixo disso."
       ),
       shiny::p(
         shiny::strong("Experimente:"),
         "selecione a cobertura do intervalo \\(t\\) sob \\(\\text{Exp}(\\beta)\\) com \\(n = 12\\) e deslize \\(M\\) de",
-        "\\(200\\) até \\(4.000\\). As mesmas trajetórias se estendem e estabilizam perto de \\(90{,}2\\%\\), abaixo",
+        "\\(200\\) até \\(4.000\\). As mesmas trajetórias se estendem e estabilizam perto de \\(90{,}6\\%\\), abaixo",
         "do nível nominal de \\(95\\%\\): elevar \\(M\\) reduz apenas o ruído da simulação sobre a subcobertura de",
         "\\(n = 12\\), sem alterar o tamanho amostral."
       )
@@ -61,12 +62,13 @@ texto_box_muller_mc <- function() {
         "\\(\\text{SE}_{\\text{MC}} = s_g / \\sqrt{M}\\). Put differently, cutting simulation error by a factor of",
         "\\(10\\) requires \\(100\\) times as many replications, yet makes it straightforward to evaluate finite-sample",
         "behavior that lacks a simple closed form, such as the actual coverage of Student's \\(t\\) interval under",
-        "strong skewness (Agresti and Finlay, section 5.3)."
+        "strong skewness. Agresti and Finlay (section 5.3) call the \\(t\\) interval robust to non-normality mainly",
+        "once \\(n\\) exceeds about 15; the simulation shows what happens below that."
       ),
       shiny::p(
         shiny::strong("Try it:"),
         "select the \\(t\\)-interval coverage under \\(\\text{Exp}(\\beta)\\) with \\(n = 12\\) and slide \\(M\\) from",
-        "\\(200\\) to \\(4,000\\). The exact same paths extend and settle near \\(90.2\\%\\), below the nominal",
+        "\\(200\\) to \\(4,000\\). The exact same paths extend and settle near \\(90.6\\%\\), below the nominal",
         "\\(95\\%\\) level: raising \\(M\\) shrinks simulation noise around the finite-sample undercoverage at",
         "\\(n = 12\\) without changing the sample size."
       )
@@ -248,7 +250,10 @@ mod_box_muller_mc_server <- function(id, modo = shiny::reactive("light")) {
     output$vb_alvo_sub <- shiny::renderText({
       s <- sim()
       if (identical(s$cenario, "cobertura_t")) {
-        tr("Nível nominal sob normalidade: 95,0%", "Normal-theory nominal level: 95.0%")
+        tr(
+          "Simulado com milhões de réplicas; nível nominal: 95,0%",
+          "Simulated with millions of replications; nominal level: 95.0%"
+        )
       } else if (identical(s$cenario, "pi_circulo")) {
         tr("4 × área do quarto de círculo (π/4)", "4 × quarter-circle area (π/4)")
       } else {
@@ -306,8 +311,8 @@ mod_box_muller_mc_server <- function(id, modo = shiny::reactive("light")) {
             x = expression(X[1] == mu + sigma * Z[1]),
             y = expression(X[2] == mu + sigma * Z[2]),
             caption = tr(
-              "Box e Muller (1958); Morettin e Bussab, 9.3",
-              "Box and Muller (1958); Morettin and Bussab, 9.3"
+              "Box e Muller (1958); Morettin e Bussab, Ex. 9.19",
+              "Box and Muller (1958); Morettin and Bussab, Ex. 9.19"
             )
           )
       } else if (identical(s$cenario, "pi_circulo")) {

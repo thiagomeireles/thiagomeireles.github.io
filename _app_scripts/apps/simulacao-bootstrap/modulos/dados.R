@@ -2,7 +2,7 @@
 # Script:  dados.R (geradores, transformação inversa, Monte Carlo e bootstrap
 #          do tópico Simulação e bootstrap)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-01
+# Atualizado: 2026-12-02
 #
 # Entrada:
 #   - nenhuma (carregado por _app_scripts/apps/simulacao-bootstrap/app.R antes
@@ -26,7 +26,9 @@ salarios_mb <- c(
   13.23, 13.60, 13.85, 14.69, 14.71, 15.99, 16.22, 16.61, 17.26, 18.75, 19.40, 23.30
 )
 
-# Tempo desde a publicação de 54 livros (Agresti e Finlay, Exemplo 5.9, Tabela 5.2, em anos)
+# Tempo desde a publicação de 54 livros (Agresti e Finlay, Exemplo 5.9, Tabela 5.2, em anos).
+# O 53.º valor (98) é ilegível no PDF e foi reconstruído pela média 22,6 do livro; a mediana (17)
+# e o IC por postos (11; 19) não dependem dele.
 livros_af <- c(
   3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 7, 7, 8, 9, 10, 10, 10, 10,
   11, 11, 11, 12, 13, 13, 14, 15, 17, 17, 17, 17, 18, 18, 18,
@@ -39,6 +41,9 @@ ex_cb_1019 <- c(2, 4, 9, 12)
 
 # Amostra n = 9 de Casella e Berger (Ex. 10.1.22): gerada de N(mu, 4), x̄ = 2,71 e s² = 4,82
 ex_cb_1022 <- c(-1.81, 0.63, 2.22, 2.41, 2.95, 4.16, 4.24, 4.53, 5.09)
+
+# Cobertura real do IC t de 95% sob Exp(β) com n = 12 (Monte Carlo, ver avaliar_monte_carlo())
+cobertura_t_exp_n12 <- 0.906
 
 formatar_inteiro <- function(x) {
   purrr::map_chr(x, \(v) {
@@ -88,13 +93,13 @@ cartao_cuidados <- function(titulo, itens) {
 presets_lcg <- list(
   longo = list(
     rotulo = tr(
-      "Período longo (a = 16.807, c = 0, m = 2³¹ − 1)",
-      "Long period (a = 16,807, c = 0, m = 2³¹ − 1)"
+      "Período longo (a = 7⁵ = 16.807, c = 0, m = 2³¹ − 1)",
+      "Long period (a = 7⁵ = 16,807, c = 0, m = 2³¹ − 1)"
     ),
     a = 16807, c_inc = 0, m = 2147483647,
     nota = tr(
-      "Período máximo de 2³¹ − 2 ≈ 2,15 × 10⁹ valores antes de repetir; espalha pontos no quadrado unitário sem faixas visíveis (Morettin e Bussab, seção 9.1, Prob. 1).",
-      "Maximum period of 2³¹ − 2 ≈ 2.15 × 10⁹ values before repeating; scatters points across the unit square with no visible stripes (Morettin and Bussab, section 9.1, Prob. 1)."
+      "Multiplicador a = 7⁵, o sugerido por Morettin e Bussab (seção 9.1, Prob. 2). Com m = 2³¹ − 1 (primo), o período chega a 2³¹ − 2 ≈ 2,15 × 10⁹ valores antes de repetir e os pares não formam faixas visíveis no quadrado unitário.",
+      "Multiplier a = 7⁵, the one suggested by Morettin and Bussab (section 9.1, Prob. 2). With m = 2³¹ − 1 (a prime), the period reaches 2³¹ − 2 ≈ 2.15 × 10⁹ values before repeating and the pairs show no visible stripes on the unit square."
     )
   ),
   retas = list(
@@ -267,7 +272,7 @@ avaliar_monte_carlo <- function(
         stringsAsFactors = FALSE
       )
     }) |>
-      (\(lst) do.call(rbind, lst))()
+      purrr::list_rbind()
     bm1 <- bm_sub[[1]]
     x1 <- mu + sigma * bm1$z1[passos]
     z2_1 <- bm1$z2[passos]
@@ -290,15 +295,16 @@ avaliar_monte_carlo <- function(
         stringsAsFactors = FALSE
       )
     }) |>
-      (\(lst) do.call(rbind, lst))()
+      purrr::list_rbind()
     est1 <- mean(dentro_mat[1, ])
     ep_mc <- stats::sd(dentro_mat[1, ]) / sqrt(m_rep)
     detalhe <- list(u1 = u1_sub[1, ], u2 = u2_sub[1, ], dentro = dentro_mat[1, ] > 0)
   } else {
     n_t <- base$n_t
     t_crit <- stats::qt(0.975, df = n_t - 1L)
-    # Cobertura real de X̄ ± t_{0,975; 11} S/√12 sob Exp(beta) (invariante na escala beta > 0): ~0,9017
-    alvo <- if (n_t == 12L) 0.9017 else {
+    # Cobertura real de X̄ ± t_{0,975; 11} S/√12 sob Exp(beta) (invariante na escala beta > 0):
+    # 0,906, conferida em 2026-12-02 com 3 sementes de 2-3 milhões de réplicas (0,9057-0,9058; EP ~0,0002)
+    alvo <- if (n_t == 12L) cobertura_t_exp_n12 else {
       u_ref <- matrix(pmax(stats::runif(25000L * n_t), 1e-12), nrow = 25000L, ncol = n_t)
       x_ref <- -beta_exp * log(u_ref)
       m_ref <- rowMeans(x_ref)
@@ -316,7 +322,7 @@ avaliar_monte_carlo <- function(
         stringsAsFactors = FALSE
       )
     }) |>
-      (\(lst) do.call(rbind, lst))()
+      purrr::list_rbind()
     estat_t1 <- t_sub[[1]][passos]
     cob1 <- as.numeric(abs(estat_t1) <= t_crit)
     est1 <- mean(cob1)
@@ -453,10 +459,11 @@ enumerar_exato_cb1019 <- function(estat = "media") {
   )
 }
 
-# Intervalo por postos de Agresti e Finlay (seção 5.5) para a mediana (95%, n >= 20)
+# Intervalo por postos de Agresti e Finlay (seção 5.5) para a mediana: 95%, postos (n + 1)/2 ± √n,
+# válido para n de pelo menos 20 a 30. Arredonda para fora (piso e teto), como no Ex. 5.9 (20,2 e 34,8 → 20 e 35)
 ic_mediana_postos_af <- function(x) {
   n <- length(x)
-  if (n < 12L) return(NULL)
+  if (n < 20L) return(NULL)
   ord <- sort(x)
   idx <- (n + 1) / 2 + c(-1, 1) * sqrt(n)
   pos_inf <- max(1L, floor(idx[1]))

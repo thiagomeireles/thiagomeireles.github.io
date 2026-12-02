@@ -2,7 +2,7 @@
 # Script:  mod_alem_bootstrap.R (Menu "Para ir além": Método Delta vs.
 #          bootstrap, bootstrap paramétrico e falha na fronteira de U(0, θ))
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-01
+# Atualizado: 2026-12-02
 #
 # Entrada:
 #   - objetos e funções de _app_scripts/apps/simulacao-bootstrap/modulos/dados.R
@@ -96,9 +96,10 @@ cuidados_alem_bootstrap <- function() {
   tr(
     c(
       "Nota sobre a Tabela 10.1.1 de Casella e Berger" = paste(
-        "com n = 24, a variância binomial exata de p̂(1 − p̂) em p = 1/4, 1/2 e 2/3 vale 0,00191, 0,00021 e 0,00111;",
-        "no Ex. 10.1.21, a linha do Método Delta já usa a 2.ª ordem (0,00022) em p̂ = 1/2, enquanto os valores ~0,005",
-        "impressos para Bootstrap e Verdadeira decorrem de errata numérica conhecida no script original do livro."
+        "com n = 24, a variância binomial exata de p̂(1 − p̂) em p = 1/4, 1/2 e 2/3 vale 0,00191, 0,00021 e 0,00111,",
+        "e é isso que o app calcula. A linha do Método Delta do Ex. 10.1.21 (0,00195; 0,00022, já de 2.ª ordem; 0,00102)",
+        "praticamente bate com as fórmulas, mas os valores perto de 0,005 impressos para Bootstrap e Verdadeira não se",
+        "reproduzem com n = 24."
       ),
       "Paramétrico troca risco de modelo por suavidade" = paste(
         "em amostras pequenas como n = 9, simular de N(x̄, s²) evita a discretização de F̂_n, porém impõe curtose em",
@@ -111,9 +112,10 @@ cuidados_alem_bootstrap <- function() {
     ),
     c(
       "Note on Casella and Berger's Table 10.1.1" = paste(
-        "at n = 24, the exact binomial variance of p̂(1 − p̂) for p = 1/4, 1/2 and 2/3 is 0.00191, 0.00021 and 0.00111;",
-        "in Ex. 10.1.21, the Delta Method row already switches to 2nd order (0.00022) at p̂ = 1/2, whereas the ~0.005",
-        "entries printed for Bootstrap and True stem from a known numerical erratum in the book's original script."
+        "at n = 24, the exact binomial variance of p̂(1 − p̂) for p = 1/4, 1/2 and 2/3 is 0.00191, 0.00021 and 0.00111,",
+        "which is what the app computes. The Delta Method row of Ex. 10.1.21 (0.00195; 0.00022, already 2nd order; 0.00102)",
+        "nearly matches the formulas, but the values near 0.005 printed for Bootstrap and True cannot be reproduced",
+        "with n = 24."
       ),
       "Parametric bootstrap trades model risk for smoothness" = paste(
         "for small n such as n = 9, simulating from N(x̄, s²) avoids the discreteness of F̂_n, yet imposes zero",

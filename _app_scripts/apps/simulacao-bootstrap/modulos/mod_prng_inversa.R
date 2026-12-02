@@ -2,7 +2,7 @@
 # Script:  mod_prng_inversa.R (Aba 1: gerador congruencial linear e método da
 #          transformação inversa)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-01
+# Atualizado: 2026-12-02
 #
 # Entrada:
 #   - objetos e funções de _app_scripts/apps/simulacao-bootstrap/modulos/dados.R
@@ -24,9 +24,10 @@ texto_prng_inversa <- function() {
         "paralelas mesmo quando a distribuição marginal parece uniforme (Marsaglia, 1968)."
       ),
       shiny::p(
-        "Dispondo de uma sequência uniforme confiável, o Teorema da Transformação Integral de Probabilidade",
-        "(Casella e Berger, Teo. 2.1.10; Morettin e Bussab, seção 9.2, Teo. 9.1) converte \\(U \\sim U(0, 1)\\) em",
-        "qualquer distribuição-alvo \\(F_X\\). De forma mais específica, aplica-se a inversa generalizada",
+        "Dispondo de uma sequência uniforme confiável, entra a transformação integral de probabilidade: se \\(X\\)",
+        "tem f.d.a. contínua \\(F_X\\), então \\(F_X(X) \\sim U(0, 1)\\) (Morettin e Bussab, seção 9.2, Teo. 9.1;",
+        "Casella e Berger, Teo. 2.1.10). Lido no sentido inverso, o resultado gera qualquer distribuição-alvo a",
+        "partir de \\(U \\sim U(0, 1)\\) pela inversa generalizada",
         "\\(X = F_X^{-1}(U) = \\inf\\{x : F_X(x) \\ge U\\}\\) (Casella e Berger, eqs. 2.1.13 e 5.6.7; Morettin e",
         "Bussab, eq. 9.2): na exponencial de média \\(\\beta\\), \\(F_X(x) = 1 - e^{-x/\\beta}\\) conduz a",
         "\\(X = -\\beta \\ln(1 - U)\\) (Morettin e Bussab, seção 9.3, Ex. 9.10; Casella e Berger, Ex. 5.6.3); já em",
@@ -53,9 +54,10 @@ texto_prng_inversa <- function() {
         "histogram looks uniform (Marsaglia, 1968)."
       ),
       shiny::p(
-        "Given a reliable uniform stream, the Probability Integral Transformation (Casella and Berger, Thm. 2.1.10;",
-        "Morettin and Bussab, section 9.2, Thm. 9.1) maps \\(U \\sim U(0, 1)\\) onto any target distribution",
-        "\\(F_X\\). More specifically, applying the generalized inverse",
+        "Given a reliable uniform stream, the probability integral transformation comes in: if \\(X\\) has a",
+        "continuous cdf \\(F_X\\), then \\(F_X(X) \\sim U(0, 1)\\) (Morettin and Bussab, section 9.2, Thm. 9.1;",
+        "Casella and Berger, Thm. 2.1.10). Read backwards, the result generates any target distribution from",
+        "\\(U \\sim U(0, 1)\\): applying the generalized inverse",
         "\\(X = F_X^{-1}(U) = \\inf\\{x : F_X(x) \\ge U\\}\\) (Casella and Berger, eqs. 2.1.13 and 5.6.7; Morettin",
         "and Bussab, eq. 9.2) gives \\(X = -\\beta \\ln(1 - U)\\) for an exponential with mean \\(\\beta\\) (Morettin",
         "and Bussab, section 9.3, Ex. 9.10; Casella and Berger, Ex. 5.6.3), whereas for discrete models such as the",

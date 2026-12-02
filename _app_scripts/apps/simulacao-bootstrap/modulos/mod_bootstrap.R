@@ -2,7 +2,7 @@
 # Script:  mod_bootstrap.R (Aba 3: reamostragem bootstrap não paramétrica,
 #          erro padrão e intervalo percentil)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-01
+# Atualizado: 2026-12-02
 #
 # Entrada:
 #   - objetos e funções de _app_scripts/apps/simulacao-bootstrap/modulos/dados.R
@@ -29,7 +29,7 @@ texto_bootstrap <- function() {
         "\\(n = 36\\) existem \\(36^{36} \\approx 1{,}06 \\times 10^{56}\\) sequências —, sorteiam-se \\(B\\)",
         "reamostras de Monte Carlo para aproximar o erro padrão por",
         "\\(\\text{EP}_B^*(\\hat{\\theta}) = \\sqrt{(B - 1)^{-1} \\sum_{b=1}^{B} (\\hat{\\theta}_b^* - \\bar{\\theta}^*)^2}\\)",
-        "(Casella e Berger, eq. 10.1.11; Morettin e Bussab, seção 11.9, eq. 11.54) e formar o intervalo percentil",
+        "(Casella e Berger, eq. 10.1.11; Morettin e Bussab, seção 11.9, eqs. 11.53 e 11.54) e formar o intervalo percentil",
         "pelos quantis \\(\\alpha/2\\) e \\(1 - \\alpha/2\\) das estimativas reamostradas (Agresti e Finlay,",
         "seção 5.5; Efron e Tibshirani, 1993), aplicando o mesmo procedimento à mediana, ao desvio padrão ou ao",
         "coeficiente de variação sem derivação algébrica adicional."
@@ -59,7 +59,7 @@ texto_bootstrap <- function() {
         "\\(36^{36} \\approx 1.06 \\times 10^{56}\\) at \\(n = 36\\) — one draws \\(B\\) Monte Carlo resamples to",
         "approximate the standard error via",
         "\\(\\text{SE}_B^*(\\hat{\\theta}) = \\sqrt{(B - 1)^{-1} \\sum_{b=1}^{B} (\\hat{\\theta}_b^* - \\bar{\\theta}^*)^2}\\)",
-        "(Casella and Berger, eq. 10.1.11; Morettin and Bussab, section 11.9, eq. 11.54) and build the percentile",
+        "(Casella and Berger, eq. 10.1.11; Morettin and Bussab, section 11.9, eqs. 11.53 and 11.54) and build the percentile",
         "confidence interval from the \\(\\alpha/2\\) and \\(1 - \\alpha/2\\) quantiles of \\(\\hat{\\theta}_b^*\\)",
         "(Agresti and Finlay, section 5.5; Efron and Tibshirani, 1993), applying the same recipe to medians, standard",
         "deviations or coefficients of variation."
@@ -84,7 +84,8 @@ cuidados_bootstrap <- function() {
       ),
       "Dois limites distintos (B → ∞ vs. n → ∞)" = paste(
         "conforme Casella e Berger (seção 10.1.4), EP*_B converge a EP* quando B → ∞ dentro da amostra fixa",
-        "(aproximador de Monte Carlo), mas EP* só converge ao verdadeiro EP(θ̂) (Morettin e Bussab, seção 11.7) quando n → ∞ sob amostragem iid."
+        "(aproximador de Monte Carlo). Já a convergência de EP* ao verdadeiro EP(θ̂) (Morettin e Bussab, seção 11.7) exige n → ∞",
+        "e vale em muitos casos com amostragem iid, mas não em todos: veja o máximo de U(0, θ) em \"Para ir além\"."
       ),
       "Sem reposição não há bootstrap" = paste(
         "sortear n elementos sem reposição de uma amostra de tamanho n apenas permuta os mesmos números e devolve",
@@ -98,7 +99,8 @@ cuidados_bootstrap <- function() {
       ),
       "Two distinct limits (B → ∞ vs. n → ∞)" = paste(
         "as Casella and Berger (section 10.1.4) note, SE*_B converges to SE* as B → ∞ given the fixed sample",
-        "(Monte Carlo approximator), whereas SE* converges to the true SE(θ̂) (Morettin and Bussab, section 11.7) only as n → ∞ under iid sampling."
+        "(Monte Carlo approximator). Convergence of SE* to the true SE(θ̂) (Morettin and Bussab, section 11.7) requires n → ∞",
+        "and holds in many iid cases, but not all: see the maximum of U(0, θ) under \"Going further\"."
       ),
       "Without replacement there is no bootstrap" = paste(
         "drawing n items without replacement from a sample of size n merely permutes the exact same numbers and",

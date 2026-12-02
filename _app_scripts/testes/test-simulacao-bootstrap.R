@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  test-simulacao-bootstrap.R (testes do app Simulação e bootstrap)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-01
+# Atualizado: 2026-12-02
 #
 # Entrada:
 #   - _app_scripts/apps/comum/utilitarios.R
@@ -77,6 +77,28 @@ testthat::test_that("dados dos livros e funções puras de dados.R batem com as 
   testthat::expect_equal(d_bern$var_delta1, 0)
   testthat::expect_equal(d_bern$var_delta2, 2 * (0.25 / 24)^2)
   testthat::expect_gt(d_bern$var_verdadeira, 0.00020)
+
+  # Tabela 10.1.1 de Casella e Berger: variância binomial exata de p̂(1 − p̂) com n = 24
+  testthat::expect_equal(
+    round(purrr::map_dbl(c(1 / 4, 1 / 2, 2 / 3), \(p) var_exata_p1mp(24L, p)), 5),
+    c(0.00191, 0.00021, 0.00111)
+  )
+
+  # Multiplicador do gerador longo = 7^5 (Morettin e Bussab, seção 9.1, Prob. 2)
+  testthat::expect_equal(presets_lcg$longo$a, 7^5)
+
+  # IC da mediana por postos só a partir de n = 20 (Agresti e Finlay, seção 5.5)
+  testthat::expect_null(ic_mediana_postos_af(1:19))
+
+  # Cobertura de referência do IC t sob Exp, n = 12: confere com simulação nova (EP ~0,00066)
+  cob <- withr::with_seed(2026, {
+    n_t <- 12L
+    x <- matrix(stats::rexp(200000L * n_t), ncol = n_t)
+    m <- rowMeans(x)
+    s <- sqrt((rowSums(x^2) - n_t * m^2) / (n_t - 1L))
+    mean(abs(m - 1) <= stats::qt(0.975, n_t - 1L) * s / sqrt(n_t))
+  })
+  testthat::expect_lt(abs(cob - cobertura_t_exp_n12), 0.003)
 })
 
 testthat::test_that("Aba 1 (PRNG e inversa): presets, modelos discretos/contínuos e gráficos funcionam", {
