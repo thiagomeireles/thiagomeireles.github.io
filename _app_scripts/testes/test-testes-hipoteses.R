@@ -146,7 +146,8 @@ testthat::test_that("v0.3: decisão única com binomial exato e limite unilatera
   notas <- paste(unlist(purrr::map(c(presets_passos_teste(), presets_erros_poder(), presets_multiplos_testes()), "nota")), collapse = " ")
   testthat::expect_false(grepl("subestima a cauda em", notas, fixed = TRUE))
   testthat::expect_false(grepl("seções 6.1 e 6.7", notas, fixed = TRUE))
-  testthat::expect_false(grepl("Section 6.5 (p. 165)", notas, fixed = TRUE))
+  testthat::expect_false(grepl(tr("100 testes independentes sem efeito", "100 independent tests with no real effect"), notas, fixed = TRUE))
+  testthat::expect_true(grepl(tr("π(513) e β(513)", "π(513) and β(513)"), notas, fixed = TRUE))
 })
 
 testthat::test_that("Abas 2, 3 e 4: poder, tamanhos amostrais, ordenação de fatores e múltiplos testes", {

@@ -18,9 +18,9 @@ texto_alem_testes <- function() {
       shiny::p(
         "O nível \\(\\alpha = 0{,}05\\) controla a probabilidade de erro tipo I de um único teste isolado. Quando um",
         "pesquisador vasculha \\(m\\) hipóteses simultâneas nas quais todas as nulas são verdadeiras, cada valor-p",
-        "contínuo distribui-se uniformemente em \\((0, 1)\\) pela transformação integral de probabilidade (Casella e",
-        "Berger, Teorema 2.1.10, usado na prova do Teorema 8.3.27). Agresti e Finlay (seção 6.5, pp. 164–166) tiram",
-        "daí a conta simples: com 100 nulas verdadeiras, esperam-se 5 valores-p \\(\\le 0{,}05\\). Sob independência entre os",
+        "contínuo de uma nula simples distribui-se uniformemente em \\((0, 1)\\) pela transformação integral de probabilidade (Casella e",
+        "Berger, Teorema 2.1.10, usado na prova do Teorema 8.3.27). Agresti e Finlay (seção 6.5, p. 165) fazem a",
+        "conta correspondente: com 100 nulas verdadeiras, esperam-se 5 valores-p \\(\\le 0{,}05\\). Sob independência entre os",
         "\\(m\\) testes, a probabilidade de cometer ao menos um falso positivo — a taxa de erro familiar (FWER) — sobe",
         "para \\(1 - (1 - \\alpha)^m\\): com \\(\\alpha = 5\\%\\), basta testar \\(m = 20\\) variáveis irrelevantes",
         "para essa probabilidade chegar a \\(64{,}2\\%\\), e com \\(m = 100\\) ela atinge \\(99{,}4\\%\\)."
@@ -43,7 +43,7 @@ texto_alem_testes <- function() {
       shiny::p(
         "Mesmo em estudos isolados, ignorar a proporção prévia de hipóteses com efeito real distorce a leitura da",
         "literatura publicada. Agresti e Finlay (seção 6.5, Exemplo 6.8, Figura 6.10, pp. 165–166) ilustram esse",
-        "mecanismo num campo exploratório em que apenas \\(10\\%\\) das hipóteses têm efeito verdadeiro e os estudos",
+        "mecanismo em estudos médicos (Sterne, Smith e Cox, 2001) em que apenas \\(10\\%\\) das hipóteses têm efeito verdadeiro e os estudos",
         "têm poder moderado de \\(50\\%\\): em \\(1.000\\) testes a \\(\\alpha = 5\\%\\), somam-se \\(50\\) acertos",
         "reais (de \\(100\\) efeitos verdadeiros) e \\(45\\) erros tipo I (de \\(900\\) nulas verdadeiras), de modo",
         "que \\(45 / 95 = 47{,}4\\%\\) dos achados anunciados como \"significantes\" não passam de falsos positivos."
@@ -62,9 +62,9 @@ texto_alem_testes <- function() {
       shiny::p(
         "Setting \\(\\alpha = 0.05\\) bounds the type I error probability of a single, pre-planned test. When a",
         "researcher screens \\(m\\) simultaneous hypotheses in which every null is true, each continuous p-value",
-        "follows a uniform distribution on \\((0, 1)\\) by the probability integral transformation (Casella and Berger,",
-        "Theorem 2.1.10, used in the proof of Theorem 8.3.27). Agresti and Finlay (section 6.5, pp. 164–166) draw the",
-        "simple count from it: with 100 true nulls, 5 p-values \\(\\le 0.05\\) are expected. Under independence across the",
+        "under a simple null follows a uniform distribution on \\((0, 1)\\) by the probability integral transformation (Casella and Berger,",
+        "Theorem 2.1.10, used in the proof of Theorem 8.3.27). Agresti and Finlay (section 6.5, p. 165) make the",
+        "matching count: with 100 true nulls, 5 p-values \\(\\le 0.05\\) are expected. Under independence across the",
         "\\(m\\) tests, the probability of at least one false positive — the family-wise error rate (FWER) — climbs",
         "to \\(1 - (1 - \\alpha)^m\\): at \\(\\alpha = 5\\%\\), testing \\(m = 20\\) irrelevant variables already",
         "pushes that probability to \\(64.2\\%\\), and at \\(m = 100\\) it reaches \\(99.4\\%\\)."
@@ -85,8 +85,8 @@ texto_alem_testes <- function() {
       ),
       shiny::p(
         "Even across separate studies, ignoring the prior prevalence of real effects distorts how published findings",
-        "are read. Agresti and Finlay (section 6.5, Example 6.8, Figure 6.10, pp. 165–166) illustrate an exploratory",
-        "field where only \\(10\\%\\) of tested hypotheses have a true effect and studies run at \\(50\\%\\) power:",
+        "are read. Agresti and Finlay (section 6.5, Example 6.8, Figure 6.10, pp. 165–166) illustrate medical",
+        "studies (Sterne, Smith and Cox, 2001) where only \\(10\\%\\) of tested hypotheses have a true effect and studies run at \\(50\\%\\) power:",
         "across \\(1{,}000\\) tests at \\(\\alpha = 5\\%\\), \\(50\\) true detections (out of \\(100\\) real effects)",
         "mix with \\(45\\) type I errors (out of \\(900\\) true nulls), meaning \\(45 / 95 = 47.4\\%\\) of reported",
         "\"discoveries\" are actually false positives."
@@ -123,7 +123,8 @@ cuidados_alem_testes <- function() {
       ),
       "Testes conjuntos em regressão múltipla" = paste(
         "para testar várias restrições lineares num mesmo modelo de regressão, Wooldridge (seção 4.5, pp. 143–150)",
-        "recomenda um único teste F conjunto — que leva em conta a covariância entre estimadores — em vez de olhar",
+        "recomenda um único teste F conjunto, já que estatísticas t isoladas podem enganar quando as variáveis são muito",
+        "correlacionadas (p. 144 e pp. 148–149), em vez de olhar",
         "estatísticas t individuais uma a uma."
       )
     ),
@@ -144,7 +145,8 @@ cuidados_alem_testes <- function() {
       ),
       "Joint F tests in multiple regression" = paste(
         "when testing multiple linear restrictions in a regression model, Wooldridge (section 4.5, pp. 143–150)",
-        "recommends a single joint F test — which accounts for covariance across estimators — rather than inspecting",
+        "recommends a single joint F test, since separate t statistics can mislead when regressors are highly correlated",
+        "(p. 144 and pp. 148–149), rather than inspecting",
         "individual t statistics one at a time."
       )
     )
@@ -347,16 +349,24 @@ mod_alem_testes_server <- function(id, modo = shiny::reactive("light")) {
       )
       formas <- stats::setNames(c(16, 17, 15)[seq_along(niveis)], niveis)
 
-      ggplot2::ggplot(df, ggplot2::aes(x = ordem, y = valor_p)) +
+      # Escala log: em 0 a 1, α, α/m e a rampa do BH ficam espremidos nos 5% de baixo.
+      # Valores-p abaixo do piso ficam presos nele para continuar visíveis.
+      piso <- max(1e-6, min(s$alpha_bonf, min(df$valor_p)) / 2)
+      df$valor_p_graf <- pmax(df$valor_p, piso)
+      rot_log <- function(x) {
+        format(x, scientific = FALSE, drop0trailing = TRUE, trim = TRUE, decimal.mark = tr(",", "."))
+      }
+
+      ggplot2::ggplot(df, ggplot2::aes(x = ordem, y = valor_p_graf)) +
         ggplot2::geom_line(ggplot2::aes(y = limiar_bh), colour = pal$apoio, linetype = "dotdash", linewidth = 0.9) +
         ggplot2::geom_hline(yintercept = s$alpha, colour = pal$referencia, linetype = "dashed", linewidth = 0.85) +
         ggplot2::geom_hline(yintercept = s$alpha_bonf, colour = pal$linha, linetype = "dotted", linewidth = 0.85) +
         ggplot2::geom_point(ggplot2::aes(colour = estado, shape = estado), size = 2.8) +
         ggplot2::scale_colour_manual(values = cores) +
         ggplot2::scale_shape_manual(values = formas) +
-        ggplot2::coord_cartesian(ylim = c(0, 1)) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
-        ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
+        ggplot2::scale_y_log10(breaks = 10^(-6:0), labels = rot_log) +
+        ggplot2::coord_cartesian(ylim = c(piso, 1)) +
         ggplot2::labs(
           title = sprintf(
             tr("Falsos positivos: %d sem correção | %d Bonferroni", "False positives: %d uncorrected | %d Bonferroni"),
@@ -367,7 +377,7 @@ mod_alem_testes_server <- function(id, modo = shiny::reactive("light")) {
             s$m, s$m0, fmt_num(s$alpha, 2), fmt_num(s$alpha_bonf, 4), s$k_bh
           ),
           x = tr("Ordem do valor-p (k = 1, …, m)", "p-value rank (k = 1, …, m)"),
-          y = if (identical(idioma, "en")) expression("Ordered p-value " * P[(k)]) else expression("Valor-p ordenado " * P[(k)]),
+          y = if (identical(idioma, "en")) expression("Ordered p-value " * P[(k)] * " (log scale)") else expression("Valor-p ordenado " * P[(k)] * " (escala log)"),
           caption = com_cores(
             tr(
               "Tracejada {referencia_f}: α | Pontilhada {linha_f}: α/m (Bonferroni) | Traço-ponto {apoio_f}: rampa (k/m)α (BH)",

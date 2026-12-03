@@ -36,7 +36,7 @@ ui <- pagina_tema(
       "Karlin-Rubin. O menu \"Para ir além\" simula a inflação do erro familiar em múltiplos testes, contrastando",
       "Bonferroni (FWER) e Benjamini-Hochberg (FDR), além da proporção de falsas descobertas. O conteúdo segue Morettin",
       "e Bussab (Estatística Básica, cap. 12) e Agresti e Finlay (Statistical Methods for the Social Sciences, cap. 6),",
-      "com Casella e Berger (Statistical Inference, caps. 1, 8 e 9), Wooldridge (Introductory Econometrics, cap. 4 e",
+      "com Casella e Berger (Statistical Inference, caps. 1, 2, 8, 9 e 10), Wooldridge (Introductory Econometrics, cap. 4 e",
       "apêndice C.6), Berger e Sellke (1987) e Benjamini e Hochberg (1995) no aprofundamento."
     ),
     paste(
@@ -47,7 +47,7 @@ ui <- pagina_tema(
       "Neyman-Pearson and Karlin-Rubin optimality. The \"Going further\" menu simulates family-wise error inflation",
       "under multiple testing, contrasting Bonferroni (FWER) and Benjamini-Hochberg (FDR), alongside the false discovery",
       "proportion. Content follows Morettin and Bussab (Estatística Básica, ch. 12) and Agresti and Finlay (Statistical",
-      "Methods for the Social Sciences, ch. 6), with Casella and Berger (Statistical Inference, chs. 1, 8 and 9),",
+      "Methods for the Social Sciences, ch. 6), with Casella and Berger (Statistical Inference, chs. 1, 2, 8, 9 and 10),",
       "Wooldridge (Introductory Econometrics, ch. 4 and appendix C.6), Berger and Sellke (1987) and Benjamini and",
       "Hochberg (1995) in the advanced material."
     )

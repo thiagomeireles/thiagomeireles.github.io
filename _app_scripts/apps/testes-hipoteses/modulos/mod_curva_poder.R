@@ -16,14 +16,15 @@ texto_curva_poder <- function() {
     shiny::withMathJax(
       shiny::p(
         "Em vez de olhar um único ponto alternativo, a função poder — denotada \\(\\pi(\\mu) = 1 - \\beta(\\mu)\\) em",
-        "Morettin e Bussab (seção 12.7, pp. 345–347) e Wooldridge (apêndice C.6, p. 778), e \\(\\beta(\\theta)\\) em",
-        "Casella e Berger (Definição 8.3.1, p. 383) — entrega a probabilidade \\(P_\\mu(\\text{rejeitar } H_0)\\) ao",
+        "Morettin e Bussab (seção 12.7, pp. 345–347) e como \\(\\pi(\\theta)\\) em Wooldridge (apêndice C.6, p. 779), e",
+        "\\(\\beta(\\theta)\\) em",
+        "Casella e Berger (seção 8.3.1, Definição 8.3.1) — entrega a probabilidade \\(P_\\mu(\\text{rejeitar } H_0)\\) ao",
         "longo de todo o eixo paramétrico. Um teste ideal valeria \\(0\\) em \\(\\Theta_0\\) e \\(1\\) fora dele;",
         "com amostra finita, controla-se o tamanho \\(\\sup_{\\theta \\in \\Theta_0} P_\\theta(\\text{rejeitar } H_0) = \\alpha\\)",
         "(Casella e Berger, Definições 8.3.5 e 8.3.6) e busca-se inclinar a curva o mais rápido possível rumo a \\(1\\)",
         "em \\(\\Theta_0^c\\). À medida que \\(n\\) cresce, a curva em formato de funil invertido fecha-se em torno de",
         "\\(\\mu_0\\) (Morettin e Bussab, Exemplos 12.2 e 12.4, Figura 12.9), tornando o teste consistente:",
-        "\\(\\pi(\\mu) \\to 1\\) para qualquer \\(\\mu \\neq \\mu_0\\) quando \\(n \\to \\infty\\) (Wooldridge, apêndice C.6, p. 788)."
+        "\\(\\pi(\\mu) \\to 1\\) para qualquer \\(\\mu \\neq \\mu_0\\) quando \\(n \\to \\infty\\) (Wooldridge, apêndice C.6, p. 789)."
       ),
       shiny::p(
         "Para comparar procedimentos de mesmo nível \\(\\alpha\\), o Lema de Neyman-Pearson (Casella e Berger, Teorema",
@@ -35,7 +36,7 @@ texto_curva_poder <- function() {
         "\\(H_1: \\mu \\neq \\mu_0\\), não existe teste UMP (Exemplo 8.3.19): o teste unilateral à direita supera",
         "levemente o bilateral em \\(\\mu > \\mu_0\\) porque concentra todo \\(\\alpha\\) numa só cauda, mas paga o",
         "preço de afundar abaixo de \\(\\alpha\\) em \\(\\mu < \\mu_0\\). Exigindo que o teste seja não viesado",
-        "(\\(\\pi(\\mu) \\ge \\alpha\\) fora de \\(H_0\\), Definição 8.3.9), o teste bilateral simétrico passa a ser o",
+        "(num teste de tamanho \\(\\alpha\\), \\(\\pi(\\mu) \\ge \\alpha\\) fora de \\(H_0\\); Definição 8.3.9), o teste bilateral simétrico passa a ser o",
         "UMP não viesado (Exemplo 8.3.20, Figura 8.3.3). Esses resultados supõem \\(\\sigma\\) conhecido. Com",
         "\\(\\sigma\\) estimado (opção \\(t\\)), \\(\\sigma\\) vira parâmetro de perturbação e o Teorema de Karlin-Rubin",
         "deixa de se aplicar; por isso, nesse modo o gráfico compara os três testes \\(t\\) sem chamá-los de UMP."
@@ -43,7 +44,8 @@ texto_curva_poder <- function() {
       shiny::p(
         "Na etapa de planejamento do estudo, inverter a função poder determina o menor \\(n\\) capaz de garantir poder",
         "\\(1 - \\beta^*\\) num deslocamento substantivamente relevante \\(\\Delta = |\\mu_1 - \\mu_0|\\) (Morettin e",
-        "Bussab, seção 12.7, p. 347, e Problema 12.30; Casella e Berger, Exemplo 8.3.4; Agresti e Finlay, seção 6.6).",
+        "Bussab, seção 12.7, p. 347, e Problema 12.30; Casella e Berger, Exemplo 8.3.4). Agresti e Finlay (seção 6.6,",
+        "pp. 168–169) mostram que \\(\\beta\\) cai com \\(n\\) e remetem a Cohen (1988) para esse cálculo.",
         "Sob \\(\\sigma\\) conhecido, a aproximação analítica \\(n \\ge [(z_{\\text{crit}} + z_{\\beta^*})\\sigma/\\Delta]^2\\)",
         "mostra que cortar pela metade o efeito mínimo \\(\\Delta\\) quadruplica o tamanho de amostra exigido; quando",
         "\\(\\sigma\\) é estimado por \\(S\\), a distribuição \\(t\\) não central pede alguns graus de liberdade",
@@ -53,7 +55,7 @@ texto_curva_poder <- function() {
         class = "mb-0",
         shiny::strong("Experimente:"),
         " marque a opção \"Comparar testes unilaterais UMP vs. bilateral\" com \\(n = 25\\) e \\(\\alpha = 5\\%\\) para",
-        "reproduzir a Figura 8.3.3 de Casella e Berger e ver onde o unilateral vence de leve numa direção enquanto",
+        "reproduzir o padrão da Figura 8.3.3 de Casella e Berger e ver onde o unilateral vence de leve numa direção enquanto",
         "colapsa a zero na direção oposta. Depois desmarque a caixa, fixe \\(n = 10\\) e alterne entre \\(Z\\) e",
         "\\(t\\) não central para observar a perda de poder causada pela estimação de \\(\\sigma\\)."
       )
@@ -61,14 +63,15 @@ texto_curva_poder <- function() {
     shiny::withMathJax(
       shiny::p(
         "Rather than inspecting a single alternative value, the power function — written \\(\\pi(\\mu) = 1 - \\beta(\\mu)\\)",
-        "in Morettin and Bussab (section 12.7, pp. 345–347) and Wooldridge (appendix C.6, p. 778), and \\(\\beta(\\theta)\\)",
-        "in Casella and Berger (Definition 8.3.1, p. 383) — traces \\(P_\\mu(\\text{reject } H_0)\\) across the entire",
+        "in Morettin and Bussab (section 12.7, pp. 345–347) and as \\(\\pi(\\theta)\\) in Wooldridge (appendix C.6, p. 779),",
+        "and \\(\\beta(\\theta)\\)",
+        "in Casella and Berger (section 8.3.1, Definition 8.3.1) — traces \\(P_\\mu(\\text{reject } H_0)\\) across the entire",
         "parameter axis. An ideal test would equal \\(0\\) on \\(\\Theta_0\\) and \\(1\\) outside it; in finite samples,",
         "one fixes the size \\(\\sup_{\\theta \\in \\Theta_0} P_\\theta(\\text{reject } H_0) = \\alpha\\) (Casella and",
         "Berger, Definitions 8.3.5 and 8.3.6) and seeks the steepest rise toward \\(1\\) on \\(\\Theta_0^c\\). As",
         "\\(n\\) grows, the curve tightens around \\(\\mu_0\\) (Morettin and Bussab, Examples 12.2 and 12.4, Figure 12.9),",
         "making the test consistent: \\(\\pi(\\mu) \\to 1\\) for every \\(\\mu \\neq \\mu_0\\) as \\(n \\to \\infty\\)",
-        "(Wooldridge, appendix C.6, p. 788)."
+        "(Wooldridge, appendix C.6, p. 789)."
       ),
       shiny::p(
         "To compare level-\\(\\alpha\\) rules, the Neyman-Pearson Lemma (Casella and Berger, Theorem 8.3.12 and Corollary",
@@ -79,7 +82,7 @@ texto_curva_poder <- function() {
         "the two-sided alternative \\(H_1: \\mu \\neq \\mu_0\\), however, no UMP test exists (Example 8.3.19): the",
         "right-sided UMP test edges out the two-sided test when \\(\\mu > \\mu_0\\) by putting all \\(\\alpha\\) in one",
         "tail, yet drops below \\(\\alpha\\) whenever \\(\\mu < \\mu_0\\). Once unbiasedness is required",
-        "(\\(\\pi(\\mu) \\ge \\alpha\\) outside \\(H_0\\), Definition 8.3.9), the symmetric two-sided test becomes",
+        "(for a size-\\(\\alpha\\) test, \\(\\pi(\\mu) \\ge \\alpha\\) outside \\(H_0\\); Definition 8.3.9), the symmetric two-sided test becomes",
         "UMP unbiased (Example 8.3.20, Figure 8.3.3). These results assume known \\(\\sigma\\). With \\(\\sigma\\)",
         "estimated (the \\(t\\) option), \\(\\sigma\\) becomes a nuisance parameter and the Karlin-Rubin Theorem no",
         "longer applies, so in that mode the plot compares the three \\(t\\) tests without calling them UMP."
@@ -87,7 +90,8 @@ texto_curva_poder <- function() {
       shiny::p(
         "During study design, inverting the power function gives the smallest \\(n\\) achieving target power",
         "\\(1 - \\beta^*\\) at a substantively meaningful shift \\(\\Delta = |\\mu_1 - \\mu_0|\\) (Morettin and Bussab,",
-        "section 12.7, p. 347, and Problem 12.30; Casella and Berger, Example 8.3.4; Agresti and Finlay, section 6.6).",
+        "section 12.7, p. 347, and Problem 12.30; Casella and Berger, Example 8.3.4). Agresti and Finlay (section 6.6,",
+        "pp. 168–169) show that \\(\\beta\\) falls as \\(n\\) grows and refer to Cohen (1988) for this computation.",
         "With known \\(\\sigma\\), the closed-form approximation \\(n \\ge [(z_{\\text{crit}} + z_{\\beta^*})\\sigma/\\Delta]^2\\)",
         "shows that halving the target effect \\(\\Delta\\) quadruples the required sample size; when \\(\\sigma\\) is",
         "estimated by \\(S\\), the noncentral \\(t\\) distribution requires a few extra observations in small samples."
@@ -96,7 +100,7 @@ texto_curva_poder <- function() {
         class = "mb-0",
         shiny::strong("Try it:"),
         " check \"Compare one-sided UMP vs. two-sided tests\" at \\(n = 25\\) and \\(\\alpha = 5\\%\\) to reproduce",
-        "Casella and Berger's Figure 8.3.3 and see how each one-sided test wins slightly on its own side while",
+        "the pattern of Casella and Berger's Figure 8.3.3 and see how each one-sided test wins slightly on its own side while",
         "collapsing toward zero on the opposite side. Then uncheck it, set \\(n = 10\\) and toggle between \\(Z\\) and",
         "noncentral \\(t\\) to see the small-sample power cost of estimating \\(\\sigma\\)."
       )
@@ -108,8 +112,8 @@ cuidados_curva_poder <- function() {
   tr(
     list(
       "Diferença de símbolos entre os livros" = paste(
-        "Morettin e Bussab (seção 12.7) e Wooldridge (apêndice C.6) usam β(μ) para o erro tipo II e π(μ) para o poder;",
-        "Casella e Berger (Definição 8.3.1) chamam a própria função poder de β(θ); e Agresti e Finlay reservam π para",
+        "Morettin e Bussab (seção 12.7) usam β(μ) para o erro tipo II e π(μ) para o poder; Wooldridge (apêndice C.6,",
+        "p. 779) escreve o poder como π(θ) = 1 − P(tipo II | θ), sem símbolo próprio para o erro tipo II; Casella e Berger (Definição 8.3.1) chamam a própria função poder de β(θ); e Agresti e Finlay reservam π para",
         "a proporção populacional."
       ),
       "Tamanho vs. nível do teste" = paste(
@@ -123,14 +127,14 @@ cuidados_curva_poder <- function() {
       ),
       "Poder observado não acrescenta informação" = shiny::tagList(
         "calcular o poder ", shiny::em("post hoc"), " substituindo Δ pela própria estimativa amostral apenas reescreve o valor-p já obtido.",
-        " O poder que interessa é o calculado em valores de importância prática, fixados antes da coleta; é nesses valores",
-        " que Agresti e Finlay (seção 6.6, p. 169) pedem poder de ao menos 0,80."
+        " O poder que interessa é o calculado em valores de importância prática, fixados antes da coleta; Agresti e Finlay",
+        " (seção 6.6, p. 169) lembram que muitas agências de fomento exigem poder de ao menos 0,80 nesses valores."
       )
     ),
     list(
       "Notation clash across textbooks" = paste(
-        "Morettin and Bussab (section 12.7) and Wooldridge (appendix C.6) write β(μ) for type II error and π(μ) for",
-        "power; Casella and Berger (Definition 8.3.1) denote the power function itself by β(θ); and Agresti and Finlay",
+        "Morettin and Bussab (section 12.7) write β(μ) for type II error and π(μ) for power; Wooldridge (appendix C.6,",
+        "p. 779) writes power as π(θ) = 1 − P(Type II | θ), with no dedicated symbol for type II error; Casella and Berger (Definition 8.3.1) denote the power function itself by β(θ); and Agresti and Finlay",
         "reserve π for a population proportion."
       ),
       "Size vs. level of a test" = paste(
@@ -144,8 +148,8 @@ cuidados_curva_poder <- function() {
       ),
       "Observed (post-hoc) power adds no new evidence" = paste(
         "plugging the sample estimate into Δ after data collection merely repackages the observed p-value. The power",
-        "that matters is computed at values of practical importance, set before data collection; those are the values",
-        "at which Agresti and Finlay (section 6.6, p. 169) ask for power of at least 0.80."
+        "that matters is computed at values of practical importance, set before data collection; Agresti and Finlay",
+        "(section 6.6, p. 169) note that many funding agencies require power of at least 0.80 at those values."
       )
     )
   )

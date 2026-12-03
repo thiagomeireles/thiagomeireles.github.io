@@ -148,8 +148,8 @@ presets_passos_teste <- function() {
       y_prop = 104L, n_prop = 200L, p0 = 0.60,
       s2_obs = 169, sigma2_0 = 100, n_var = 16L,
       nota = tr(
-        "Exs. 12.3 e 12.5 (seções 12.6 e 12.8, pp. 342–343 e 348–349): H₀: p = 0,60 vs. H₁: p < 0,60, p̂ = 104/200 = 0,52 e ep₀ = √(0,24/200) = 0,0346. O corte é p̂_c = 0,543 (0,544 no livro), z₀ = −2,31 e valor-p normal = 0,0105 (0,01 no livro; binomial exato 0,0131), rejeitando H₀.",
-        "Exs. 12.3 and 12.5 (sections 12.6 and 12.8, pp. 342–343 and 348–349): H₀: p = 0.60 vs. H₁: p < 0.60, p̂ = 104/200 = 0.52 and se₀ = √(0.24/200) = 0.0346. The cutoff is p̂_c = 0.543 (0.544 in the book), z₀ = −2.31 and normal p-value = 0.0105 (0.01 in the book; exact binomial 0.0131), rejecting H₀."
+        "Exs. 12.3 e 12.5 (seções 12.6 e 12.8, pp. 342–343 e 348–349): H₀: p = 0,60 vs. H₁: p < 0,60, p̂ = 104/200 = 0,52 e ep₀ = √(0,24/200) = 0,0346. O corte é p̂_c = 0,543 (0,544 no livro), z₀ = −2,31 (−2,30 no livro) e valor-p normal = 0,0105 (0,01 no livro; binomial exato 0,0131), rejeitando H₀.",
+        "Exs. 12.3 and 12.5 (sections 12.6 and 12.8, pp. 342–343 and 348–349): H₀: p = 0.60 vs. H₁: p < 0.60, p̂ = 104/200 = 0.52 and se₀ = √(0.24/200) = 0.0346. The cutoff is p̂_c = 0.543 (0.544 in the book), z₀ = −2.31 (−2.30 in the book) and normal p-value = 0.0105 (0.01 in the book; exact binomial 0.0131), rejecting H₀."
       )
     ),
     af_6_6 = list(
@@ -386,8 +386,8 @@ presets_erros_poder <- function() {
       mu0 = 500, mu1 = 515, sigma = 20, n_media = 16L,
       p0 = 1 / 3, p1 = 0.50, n_prop = 116L,
       nota = tr(
-        "Seção 12.7 (pp. 344–345, Tabela 12.1): para H₀: μ = 500 vs. H₁: μ ≠ 500 com σ = 20, n = 16 e α = 1%, os cortes exatos são 487,12 e 512,88, o que resulta em poder π(515) = 66,4% e β(515) = 33,6% (com os cortes arredondados 487,1 e 512,9 do livro, 66,3% e 33,7%). A Tabela 12.1 tem erros de impressão: β(515) aparece como 34,7%, π(500) como 11,0% em vez de α = 1,0% e β(520) e β(525) como 17,9% e 10,8% em vez de 7,8% e 0,8%.",
-        "Section 12.7 (pp. 344–345, Table 12.1): for H₀: μ = 500 vs. H₁: μ ≠ 500 with σ = 20, n = 16 and α = 1%, exact cutoffs are 487.12 and 512.88, giving power π(515) = 66.4% and β(515) = 33.6% (with the book's rounded cutoffs 487.1 and 512.9, 66.3% and 33.7%). Table 12.1 has misprints: β(515) shows as 34.7%, π(500) as 11.0% instead of α = 1.0%, and β(520) and β(525) as 17.9% and 10.8% instead of 7.8% and 0.8%."
+        "Seção 12.7 (pp. 344–345, Tabela 12.1): para H₀: μ = 500 vs. H₁: μ ≠ 500 com σ = 20, n = 16 e α = 1%, os cortes exatos são 487,12 e 512,88, o que resulta em poder π(515) = 66,4% e β(515) = 33,6% (com os cortes arredondados 487,1 e 512,9 do livro, 66,3% e 33,7%). A Tabela 12.1 tem erros de impressão: π(500) aparece como 11,0% em vez de α = 1,0%; π(502) e π(505) como 11,7% e 15,7% em vez de 1,6% e 5,7%; π(513) e β(513) como 49,0% e 51,0% em vez de 50,8% e 49,2%; e β(515), β(520) e β(525) como 34,7%, 17,9% e 10,8% em vez de 33,7%, 7,8% e 0,8%.",
+        "Section 12.7 (pp. 344–345, Table 12.1): for H₀: μ = 500 vs. H₁: μ ≠ 500 with σ = 20, n = 16 and α = 1%, exact cutoffs are 487.12 and 512.88, giving power π(515) = 66.4% and β(515) = 33.6% (with the book's rounded cutoffs 487.1 and 512.9, 66.3% and 33.7%). Table 12.1 has misprints: π(500) shows as 11.0% instead of α = 1.0%; π(502) and π(505) as 11.7% and 15.7% instead of 1.6% and 5.7%; π(513) and β(513) as 49.0% and 51.0% instead of 50.8% and 49.2%; and β(515), β(520) and β(525) as 34.7%, 17.9% and 10.8% instead of 33.7%, 7.8% and 0.8%."
       )
     ),
     cb_8_3_4 = list(
@@ -399,8 +399,8 @@ presets_erros_poder <- function() {
       mu0 = 50, mu1 = 56, sigma = 6, n_media = 5L,
       p0 = 1 / 3, p1 = 0.50, n_prop = 116L,
       nota = tr(
-        "Exs. 8.3.3 e 8.3.4 (seção 8.3.1, p. 384): para detectar um deslocamento de 1σ (μ₁ = μ₀ + σ = 56) com α = 10% unilateral e β ≤ 20%, a equação 1,282 − √n = −0,842 pede n ≥ 4,51 (4,49 no livro, que arredonda para 1,28 e 0,84); com n = 5 inteiro, o poder chega a 83,0%.",
-        "Exs. 8.3.3 and 8.3.4 (section 8.3.1, p. 384): to detect a 1σ shift (μ₁ = μ₀ + σ = 56) at one-sided α = 10% with β ≤ 20%, solving 1.282 − √n = −0.842 requires n ≥ 4.51 (4.49 in the book, which rounds to 1.28 and 0.84); rounding up to n = 5 gives 83.0% power."
+        "Exs. 8.3.3 e 8.3.4 (seção 8.3.1): para detectar um deslocamento de 1σ (μ₁ = μ₀ + σ = 56) com α = 10% unilateral e β ≤ 20%, a equação 1,282 − √n = −0,842 pede n ≥ 4,51 (4,49 no livro, que arredonda para 1,28 e 0,84); com n = 5 inteiro, o poder chega a 83,0%.",
+        "Exs. 8.3.3 and 8.3.4 (section 8.3.1): to detect a 1σ shift (μ₁ = μ₀ + σ = 56) at one-sided α = 10% with β ≤ 20%, solving 1.282 − √n = −0.842 requires n ≥ 4.51 (4.49 in the book, which rounds to 1.28 and 0.84); rounding up to n = 5 gives 83.0% power."
       )
     ),
     af_6_9 = list(
@@ -653,8 +653,8 @@ presets_multiplos_testes <- function() {
       ),
       m = 100L, alpha = 0.05, prop_h1 = 0, delta_z = 2.0,
       nota = tr(
-        "Seção 6.5 (pp. 164–166): em 100 testes sem efeito real, esperam-se 100 × 0,05 = 5 resultados \"significantes\" apenas pelo acaso. Se os testes forem independentes, a probabilidade de ao menos um falso positivo chega a 1 − 0,95¹⁰⁰ = 99,4% (conta do app; o livro para nos 5 esperados).",
-        "Section 6.5 (pp. 164–166): across 100 tests with no real effect, 100 × 0.05 = 5 \"significant\" results are expected by pure randomness. If the tests are independent, the probability of at least one false positive reaches 1 − 0.95¹⁰⁰ = 99.4% (computed by the app; the book stops at the 5 expected)."
+        "Seção 6.5 (p. 165): em 100 testes sem efeito real, esperam-se 100 × 0,05 = 5 resultados \"significantes\" apenas pelo acaso. Se os testes forem independentes, a probabilidade de ao menos um falso positivo chega a 1 − 0,95¹⁰⁰ = 99,4% (cálculo do app; o livro fica nos 5 esperados).",
+        "Section 6.5 (p. 165): across 100 tests with no real effect, 100 × 0.05 = 5 \"significant\" results are expected by pure randomness. If the tests are independent, the probability of at least one false positive reaches 1 − 0.95¹⁰⁰ = 99.4% (computed by the app; the book stops at the 5 expected)."
       )
     ),
     af_6_8 = list(

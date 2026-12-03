@@ -21,17 +21,18 @@ texto_passos_valor_p <- function() {
         "Morettin e Bussab (seção 12.4) organizam a abordagem clássica de Neyman e Pearson em cinco passos — fixar",
         "\\(H_0\\) e \\(H_1\\), escolher a estatística e sua distribuição sob \\(H_0\\), fixar \\(\\alpha\\) para",
         "construir a região crítica \\(RC\\), calcular o valor amostral e decidir —, ao passo que Agresti e Finlay",
-        "(seções 6.1, 6.4 e 6.8, Tabelas 6.1 e 6.7) integram a tradição de Fisher ao tratar o valor-p (denotado \\(\\hat{\\alpha}\\)",
-        "em Morettin e Bussab, seção 12.8, e \\(P\\) em Agresti e Finlay) como o menor nível \\(\\alpha\\) no qual",
-        "\\(H_0\\) seria rejeitada (Wooldridge, seção 4.2, p. 133, e apêndice C.6)."
+        "(seção 6.4, p. 162; Tabelas 6.1 e 6.7) combinam essa abordagem com a de Fisher e tratam o valor-p (denotado",
+        "\\(\\hat{\\alpha}\\) em Morettin e Bussab, seção 12.8, e \\(P\\) em Agresti e Finlay) como o menor nível",
+        "\\(\\alpha\\) no qual \\(H_0\\) seria rejeitada (Agresti e Finlay, seção 6.2, Exemplo 6.5, p. 154; Wooldridge,",
+        "seção 4.2, p. 133, e apêndice C.6)."
       ),
       shiny::p(
         "Nos testes de média e proporção, a estatística mede a distância entre estimativa e valor nulo em unidades de",
         "erro padrão. Para a média, usa-se \\(Z = (\\bar{X} - \\mu_0)/(\\sigma/\\sqrt{n})\\) quando \\(\\sigma\\) é",
         "conhecido (Morettin e Bussab, seção 12.5, Exemplo 12.2) e \\(T = (\\bar{X} - \\mu_0)/(S/\\sqrt{n}) \\sim t_{n-1}\\)",
-        "quando \\(\\sigma\\) é estimado por \\(S\\), caso que também coincide com o teste da razão de verossimilhanças",
-        "(Morettin e Bussab, seção 12.10, Exemplo 12.10; Agresti e Finlay, seção 6.2; Casella e Berger, Exemplos 8.2.6,",
-        "8.2.8 e 8.3.28–8.3.29). Na proporção, porém, o denominador usa \\(\\text{ep}_0 = \\sqrt{p_0(1 - p_0)/n}\\) e",
+        "quando \\(\\sigma\\) é estimado por \\(S\\) (Morettin e Bussab, seção 12.10, eq. 12.10 e Exemplo 12.10; Agresti e",
+        "Finlay, seção 6.2), caso que também coincide com o teste da razão de verossimilhanças (Casella e Berger,",
+        "Exemplos 8.2.6, 8.2.8 e 8.3.28–8.3.29). Na proporção, porém, o denominador usa \\(\\text{ep}_0 = \\sqrt{p_0(1 - p_0)/n}\\) e",
         "não o erro padrão estimado com \\(\\hat{p}\\), uma vez que a distribuição nula impõe \\(p = p_0\\) (Morettin",
         "e Bussab, seção 12.6, Exemplo 12.3; Agresti e Finlay, seção 6.3, p. 158). Quando \\(np_0 < 10\\) ou",
         "\\(n(1 - p_0) < 10\\), a aproximação normal perde validade e recorre-se à soma direta da distribuição binomial",
@@ -44,13 +45,14 @@ texto_passos_valor_p <- function() {
         "nível \\(\\alpha\\) gera um conjunto de confiança \\(1 - \\alpha\\): rejeitar \\(H_0: \\theta = \\theta_0\\)",
         "contra \\(H_1: \\theta \\neq \\theta_0\\) equivale a \\(\\theta_0\\) cair fora do intervalo correspondente",
         "(Agresti e Finlay, seção 6.4, pp. 161–162; Wooldridge, seção 4.3, p. 139, e apêndice C.6). Num teste",
-        "unilateral, o dual é um limite de confiança unilateral (linha 5b da tabela), e o IC bilateral fica só como",
-        "referência. Na proporção, a",
-        "inversão exata do teste \\(Z\\) produz o intervalo de escore de Wilson (Casella e Berger, Exemplo 10.4.6),",
+        "unilateral, o dual deixa de ser o intervalo bilateral e passa a ser um limite de confiança unilateral (linha",
+        "5b da tabela); por isso, o IC bilateral aparece ali só como referência. Na proporção, a",
+        "inversão do teste \\(Z\\) com \\(\\text{ep}_0\\) (teste escore) produz o intervalo de escore, conhecido como de",
+        "Wilson (Casella e Berger, Exemplos 10.4.2 e 10.4.6),",
         "enquanto o intervalo de Wald substitui \\(p_0\\) por \\(\\hat{p}\\) no erro padrão. Além disso, o intervalo de",
         "confiança protege contra confundir significância estatística com relevância prática: como o erro padrão encolhe",
         "a \\(1/\\sqrt{n}\\), amostras muito grandes geram valores-p minúsculos mesmo para desvios triviais (Agresti e",
-        "Finlay, seção 6.5, Exemplos 6.6 e 6.7; Wooldridge, seção 4.2, Exemplo 4.6, e apêndice C.6, Exemplo C.9)."
+        "Finlay, seção 6.3, p. 159, a partir do Exemplo 6.6, e seção 6.5, Exemplo 6.7, p. 163; Wooldridge, seção 4.2, Exemplo 4.6, e apêndice C.6, Exemplo C.9)."
       ),
       shiny::p(
         class = "mb-0",
@@ -69,18 +71,19 @@ texto_passos_valor_p <- function() {
         "presumption (Morettin and Bussab, sections 12.1 and 12.3; Agresti and Finlay, section 6.1, pp. 144–146).",
         "Morettin and Bussab (section 12.4) organize the classic Neyman-Pearson approach into five steps — set",
         "\\(H_0\\) and \\(H_1\\), pick the test statistic and its null distribution, fix \\(\\alpha\\) to build the",
-        "critical region \\(CR\\), compute the sample statistic and decide — whereas Agresti and Finlay (sections 6.1,",
-        "6.4 and 6.8, Tables 6.1 and 6.7) merge Fisher's approach by treating the p-value (written \\(\\hat{\\alpha}\\) in",
+        "critical region \\(CR\\), compute the sample statistic and decide — whereas Agresti and Finlay (section 6.4,",
+        "p. 162; Tables 6.1 and 6.7) merge it with Fisher's approach, treating the p-value (written \\(\\hat{\\alpha}\\) in",
         "Morettin and Bussab, section 12.8, and \\(P\\) in Agresti and Finlay) as the smallest \\(\\alpha\\) level at",
-        "which \\(H_0\\) would be rejected (Wooldridge, section 4.2, p. 133, and appendix C.6)."
+        "which \\(H_0\\) would be rejected (Agresti and Finlay, section 6.2, Example 6.5, p. 154; Wooldridge, section 4.2,",
+        "p. 133, and appendix C.6)."
       ),
       shiny::p(
         "For means and proportions, the test statistic measures the gap between point estimate and null value in",
         "standard-error units. For a mean, \\(Z = (\\bar{X} - \\mu_0)/(\\sigma/\\sqrt{n})\\) applies when \\(\\sigma\\)",
         "is known (Morettin and Bussab, section 12.5, Example 12.2) and \\(T = (\\bar{X} - \\mu_0)/(S/\\sqrt{n}) \\sim t_{n-1}\\)",
-        "when \\(\\sigma\\) is estimated by \\(S\\), which also matches the likelihood ratio test (Morettin and Bussab,",
-        "section 12.10, Example 12.10; Agresti and Finlay, section 6.2; Casella and Berger, Examples 8.2.6, 8.2.8 and",
-        "8.3.28–8.3.29). For a proportion, however, the denominator uses \\(\\text{se}_0 = \\sqrt{p_0(1 - p_0)/n}\\)",
+        "when \\(\\sigma\\) is estimated by \\(S\\) (Morettin and Bussab, section 12.10, eq. 12.10 and Example 12.10;",
+        "Agresti and Finlay, section 6.2), which also matches the likelihood ratio test (Casella and Berger, Examples",
+        "8.2.6, 8.2.8 and 8.3.28–8.3.29). For a proportion, however, the denominator uses \\(\\text{se}_0 = \\sqrt{p_0(1 - p_0)/n}\\)",
         "rather than the \\(\\hat{p}\\)-based standard error, given that the null distribution enforces \\(p = p_0\\)",
         "(Morettin and Bussab, section 12.6, Example 12.3; Agresti and Finlay, section 6.3, p. 158). Whenever",
         "\\(np_0 < 10\\) or \\(n(1 - p_0) < 10\\), the normal approximation breaks down and exact binomial tail",
@@ -93,13 +96,14 @@ texto_passos_valor_p <- function() {
         "test produces a \\(1 - \\alpha\\) confidence set: rejecting \\(H_0: \\theta = \\theta_0\\) against",
         "\\(H_1: \\theta \\neq \\theta_0\\) is equivalent to \\(\\theta_0\\) falling outside the corresponding interval",
         "(Agresti and Finlay, section 6.4, pp. 161–162; Wooldridge, section 4.3, p. 139, and appendix C.6). For a",
-        "one-sided test, the dual is a one-sided confidence bound (row 5b of the table), and the two-sided CI is shown",
-        "for reference only. For a",
-        "proportion, exact inversion of the \\(Z\\) test yields Wilson's score interval (Casella and Berger, Example",
-        "10.4.6), whereas the Wald interval replaces \\(p_0\\) with \\(\\hat{p}\\) in the standard error. Pairing tests",
+        "one-sided test, the dual is no longer the two-sided interval but a one-sided confidence bound (row 5b of the",
+        "table); the two-sided CI is therefore shown there for reference only. For a",
+        "proportion, inverting the \\(Z\\) test built on \\(\\text{se}_0\\) (the score test) yields the score interval,",
+        "known as Wilson's (Casella and Berger, Examples 10.4.2 and 10.4.6), whereas the Wald interval replaces \\(p_0\\) with \\(\\hat{p}\\) in the standard error. Pairing tests",
         "with confidence intervals also prevents mistaking statistical significance for practical importance: since the",
         "standard error shrinks at rate \\(1/\\sqrt{n}\\), large samples produce tiny p-values even for trivial",
-        "departures (Agresti and Finlay, section 6.5, Examples 6.6 and 6.7; Wooldridge, section 4.2, Example 4.6, and",
+        "departures (Agresti and Finlay, section 6.3, p. 159, building on Example 6.6, and section 6.5, Example 6.7,",
+        "p. 163; Wooldridge, section 4.2, Example 4.6, and",
         "appendix C.6, Example C.9)."
       ),
       shiny::p(
@@ -121,8 +125,8 @@ cuidados_passos_valor_p <- function() {
       "Não rejeitar H₀ não é provar H₀" = paste(
         "quando valor-p > α, H₀ é apenas um dos muitos valores plausíveis dentro do intervalo de confiança; por isso,",
         "Agresti e Finlay (seção 6.3, pp. 158–159), Wooldridge (seção 4.2, p. 135) e Morettin e Bussab (seção 12.10, p. 357)",
-        "recomendam dizer \"não rejeitar H₀\" em vez de \"aceitar H₀\" (termo que Casella e Berger, seção 8.1, mantêm só",
-        "como rótulo de ação em teoria da decisão)."
+        "recomendam dizer \"não rejeitar H₀\" em vez de \"aceitar H₀\" (Casella e Berger, seção 8.1, registram essa",
+        "distinção, mas tratam o teste como escolha entre duas ações e mantêm \"aceitar H₀\" ao longo do texto)."
       ),
       "Hipóteses sobre parâmetros e antes dos dados" = paste(
         "H₀ e H₁ referem-se sempre a parâmetros (μ, p, σ²), nunca a estatísticas amostrais como x̄; além disso, escolher",
@@ -132,20 +136,21 @@ cuidados_passos_valor_p <- function() {
       "Valor-p não é P(H₀ | dados)" = paste(
         "o valor-p calcula P(estatística tão ou mais extrema | H₀), tratando o parâmetro como fixo; no problema bilateral,",
         "Berger e Sellke (1987) mostram que um valor-p perto de 0,05 pode coexistir com probabilidade a posteriori de H₀",
-        "bem mais alta (Casella e Berger, seção 8.2.2 e Miscellanea 8.5.3; Agresti e Finlay, seção 6.5, pp. 164–166)."
+        "bem mais alta (Casella e Berger, seção 8.2.2 e Miscellanea 8.5.3; Agresti e Finlay, seção 6.5, p. 165)."
       ),
       "Dobrar a cauda em distribuições assimétricas ou discretas" = paste(
-        "na qui-quadrado e na binomial com p₀ ≠ 0,50, dobrar a menor cauda é uma convenção simples (Morettin e Bussab,",
-        "seção 12.8, p. 350, e Problema 12.40; Agresti e Finlay, seção 6.7), que pode diferir de somar todas as",
-        "probabilidades ≤ P(y observado), critério usado por stats::binom.test()."
+        "na qui-quadrado e na binomial com p₀ ≠ 0,50, dobrar a menor cauda é uma convenção simples, que Morettin e",
+        "Bussab (seção 12.8, pp. 349–350) só consideram razoável quando a distribuição sob H₀ é simétrica (alternativa",
+        "no Problema 12.40); Agresti e Finlay (seção 6.7, p. 172) a aplicam só com π₀ = 0,50, caso simétrico. Ela pode",
+        "diferir de somar todas as probabilidades ≤ P(y observado), critério usado por stats::binom.test()."
       )
     ),
     list(
       "Failing to reject H₀ does not prove H₀" = paste(
         "when p-value > α, H₀ is merely one of many plausible values inside the confidence interval; Agresti and Finlay",
         "(section 6.3, pp. 158–159), Wooldridge (section 4.2, p. 135) and Morettin and Bussab (section 12.10, p. 357)",
-        "therefore say \"do not reject H₀\" rather than \"accept H₀\" (a phrase Casella and Berger, section 8.1, retain",
-        "only as a decision-theoretic action label)."
+        "therefore say \"do not reject H₀\" rather than \"accept H₀\" (Casella and Berger, section 8.1, note this",
+        "distinction but treat a test as a choice between two actions and keep \"accept H₀\" throughout)."
       ),
       "Hypotheses on parameters and set before seeing data" = paste(
         "H₀ and H₁ always concern population parameters (μ, p, σ²), never sample statistics such as x̄; moreover,",
@@ -155,12 +160,14 @@ cuidados_passos_valor_p <- function() {
       "The p-value is not P(H₀ | data)" = paste(
         "the p-value computes P(statistic as or more extreme | H₀) under a fixed parameter; in two-sided point-null",
         "testing, Berger and Sellke (1987) show that p ≈ 0.05 can correspond to a much larger posterior probability",
-        "for H₀ (Casella and Berger, section 8.2.2 and Miscellanea 8.5.3; Agresti and Finlay, section 6.5, pp. 164–166)."
+        "for H₀ (Casella and Berger, section 8.2.2 and Miscellanea 8.5.3; Agresti and Finlay, section 6.5, p. 165)."
       ),
       "Doubling the tail in skewed or discrete distributions" = paste(
-        "under chi-squared or a binomial with p₀ ≠ 0.50, doubling the smaller tail is a convenient convention (Morettin",
-        "and Bussab, section 12.8, p. 350, and Problem 12.40; Agresti and Finlay, section 6.7) that can differ from",
-        "summing all outcomes with probability ≤ P(observed y), the rule used by stats::binom.test()."
+        "under chi-squared or a binomial with p₀ ≠ 0.50, doubling the smaller tail is a convenient convention, which",
+        "Morettin and Bussab (section 12.8, pp. 349–350) deem reasonable only when the null distribution is symmetric",
+        "(alternative in Problem 12.40); Agresti and Finlay (section 6.7, p. 172) apply it only with π₀ = 0.50, the",
+        "symmetric case. It can differ from summing all outcomes with probability ≤ P(observed y), the rule used by",
+        "stats::binom.test()."
       )
     )
   )
@@ -481,7 +488,7 @@ mod_passos_valor_p_server <- function(id, modo = shiny::reactive("light")) {
       r <- res()
       if (r$usa_binom) {
         return(sprintf(
-          tr("Pelo binomial exato (np₀ < 10); o Z normal %s", "By the exact binomial (np₀ < 10); normal Z would %s"),
+          tr("Pelo binomial exato (contagem esperada < 10); o Z normal %s", "By the exact binomial (expected count < 10); normal Z would %s"),
           if (r$rejeita_normal) tr("rejeitaria", "reject") else tr("não rejeitaria", "not reject")
         ))
       }

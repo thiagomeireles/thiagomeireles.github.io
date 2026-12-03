@@ -15,8 +15,8 @@ texto_erros_poder <- function() {
   tr(
     shiny::withMathJax(
       shiny::p(
-        "Toda regra de decisão sobre \\(H_0\\) está sujeita a duas falhas assimétricas (Morettin e Bussab, seções 12.2",
-        "e 12.3, Quadros 12.1–12.4; Agresti e Finlay, seção 6.4, Tabela 6.5; Casella e Berger, seção 8.3.1, Tabela 8.3.1):",
+        "Toda regra de decisão sobre \\(H_0\\) está sujeita a duas falhas assimétricas (Morettin e Bussab, seções 12.2,",
+        "12.3 e 12.7, Quadros 12.1–12.4; Agresti e Finlay, seção 6.4, Tabela 6.5; Casella e Berger, seção 8.3.1, Tabela 8.3.1):",
         "o erro tipo I consiste em rejeitar \\(H_0\\) quando ela é verdadeira (probabilidade \\(\\alpha\\)), enquanto o",
         "erro tipo II consiste em não rejeitar \\(H_0\\) quando um valor alternativo em \\(H_1\\) é verdadeiro",
         "(probabilidade \\(\\beta\\)). O complementar \\(1 - \\beta\\) é o poder do teste naquele ponto alternativo —",
@@ -27,8 +27,9 @@ texto_erros_poder <- function() {
         "\\(H_1: \\mu \\neq \\mu_0\\)), a estratégia de Neyman e Pearson fixa primeiro \\(\\alpha\\) sob o valor nulo",
         "conhecido para determinar o(s) ponto(s) de corte da região crítica, e avalia \\(\\beta\\) em cada valor",
         "específico de interesse substancial (Morettin e Bussab, seção 12.7, Figura 12.8; Casella e Berger, Exemplos",
-        "8.3.3 e 8.3.4). Agresti e Finlay (seção 6.4, pp. 160–161) e Morettin e Bussab (Problema 12.3) ilustram esse",
-        "compromisso pelo julgamento criminal: com o mesmo conjunto de provas (\\(n\\) fixo), exigir evidência mais",
+        "8.3.3 e 8.3.4). Morettin e Bussab (seção 12.2, p. 333) mostram que, com \\(n\\) fixo, deslocar o ponto",
+        "crítico para reduzir \\(\\alpha\\) aumenta \\(\\beta\\), e Agresti e Finlay (seção 6.4, pp. 160–161) ilustram",
+        "esse compromisso pelo julgamento criminal: com o mesmo conjunto de provas (\\(n\\) fixo), exigir evidência mais",
         "severa para não condenar um inocente (reduzir \\(\\alpha\\)) desloca o limiar crítico para a cauda e eleva a",
         "probabilidade de absolver um culpado (aumentar \\(\\beta\\)). A única maneira de reduzir \\(\\alpha\\) e",
         "\\(\\beta\\) ao mesmo tempo é ampliar \\(n\\), encolhendo os erros padrão das duas curvas."
@@ -53,8 +54,8 @@ texto_erros_poder <- function() {
     ),
     shiny::withMathJax(
       shiny::p(
-        "Every decision rule regarding \\(H_0\\) faces two asymmetric errors (Morettin and Bussab, sections 12.2 and",
-        "12.3, Charts 12.1–12.4; Agresti and Finlay, section 6.4, Table 6.5; Casella and Berger, section 8.3.1, Table",
+        "Every decision rule regarding \\(H_0\\) faces two asymmetric errors (Morettin and Bussab, sections 12.2, 12.3",
+        "and 12.7, Charts 12.1–12.4; Agresti and Finlay, section 6.4, Table 6.5; Casella and Berger, section 8.3.1, Table",
         "8.3.1): a type I error rejects \\(H_0\\) when it is true (probability \\(\\alpha\\)), whereas a type II error",
         "fails to reject \\(H_0\\) when a specific value in \\(H_1\\) holds (probability \\(\\beta\\)). Its complement",
         "\\(1 - \\beta\\) is the power of the test at that alternative — the probability of detecting a real effect."
@@ -63,8 +64,9 @@ texto_erros_poder <- function() {
         "Because applied alternatives are usually composite (such as \\(H_1: \\mu > \\mu_0\\) or \\(H_1: \\mu \\neq \\mu_0\\)),",
         "the Neyman-Pearson framework fixes \\(\\alpha\\) first under the known null value to set the critical cutoff(s),",
         "and then evaluates \\(\\beta\\) at substantively meaningful points (Morettin and Bussab, section 12.7, Figure",
-        "12.8; Casella and Berger, Examples 8.3.3 and 8.3.4). Agresti and Finlay (section 6.4, pp. 160–161) and Morettin",
-        "and Bussab (Problem 12.3) illustrate this trade-off through a criminal trial: for a fixed body of evidence",
+        "12.8; Casella and Berger, Examples 8.3.3 and 8.3.4). Morettin and Bussab (section 12.2, p. 333) show that, with",
+        "fixed \\(n\\), moving the cutoff to lower \\(\\alpha\\) raises \\(\\beta\\), and Agresti and Finlay (section 6.4,",
+        "pp. 160–161) illustrate this trade-off through a criminal trial: for a fixed body of evidence",
         "(fixed \\(n\\)), demanding stronger proof so an innocent defendant is not convicted (lowering \\(\\alpha\\))",
         "pushes the cutoff into the tail and raises the probability of acquitting a guilty one (increasing \\(\\beta\\)).",
         "The only way to shrink both \\(\\alpha\\) and \\(\\beta\\) simultaneously is to increase \\(n\\), narrowing",
@@ -96,37 +98,45 @@ cuidados_erros_poder <- function() {
     list(
       "Não existe um único β" = paste(
         "enquanto α é fixado na fronteira nula, β varia continuamente conforme a distância entre o parâmetro verdadeiro",
-        "e H₀: perto de H₀, β aproxima-se de 1 − α (Morettin e Bussab, seção 12.7, Tabela 12.1; Agresti e Finlay, seção 6.6, Figura 6.12)."
+        "e H₀: perto de H₀, β aproxima-se de 1 − α (Morettin e Bussab, seção 12.7, Tabela 12.1; Agresti e Finlay, seção 6.6, Figura 6.12, p. 168)."
       ),
       "Quem deve ocupar H₀ e H₁" = paste(
-        "como fixar α controla apenas o erro tipo I, coloca-se em H₁ a hipótese de pesquisa que exige evidência forte",
-        "antes de ser afirmada, ou escolhe-se H₀ pelo erro mais grave de cometer (Casella e Berger, seção 8.3.1, p. 385; Morettin e Bussab, seção 12.4, p. 339)."
+        "como fixar α controla apenas o erro tipo I, as hipóteses devem ser postas de modo que rejeitar H₀ indevidamente",
+        "seja o erro mais grave; a hipótese de pesquisa, que exige evidência forte antes de ser afirmada, vai em H₁ (Casella",
+        "e Berger, seção 8.3.1; Morettin e Bussab, seção 12.4, p. 339, e Problema 12.3, com o exemplo do júri)."
       ),
       "Custos distintos na teoria da decisão" = paste(
         "com custos c_I e c_II diferentes para os dois erros, Casella e Berger (seção 8.3.5, eq. 8.3.12 e Exemplo 8.3.31)",
-        "mostram que o risco vale c_I · α sob H₀ e c_II · β sob H₁, razão pela qual α = 5% não deve ser usado mecanicamente em decisões de alto risco."
+        "mostram que o risco vale c_I vezes a probabilidade de erro tipo I sob H₀ (no máximo c_I · α) e c_II vezes a",
+        "probabilidade de erro tipo II sob H₁ (lá escrito c_II(1 − β(θ)), porque o livro chama de β(θ) a função poder).",
+        "Daí a escolha de α pesar os custos dos dois erros, em vez de seguir os 5% por hábito."
       ),
       "Não rejeição com poder baixo" = paste(
-        "em amostras pequenas, falhar em rejeitar H₀ pode refletir apenas β elevado para efeitos relevantes; agências de",
-        "pesquisa costumam exigir poder de ao menos 80% no efeito mínimo de interesse (Agresti e Finlay, seção 6.6, p. 169; Wooldridge, Exemplo 4.7, p. 137)."
+        "em amostras pequenas, falhar em rejeitar H₀ pode refletir apenas β elevado para efeitos relevantes (Wooldridge,",
+        "Exemplo 4.7, p. 137); agências de fomento costumam exigir poder de ao menos 80% no efeito mínimo de interesse",
+        "(Agresti e Finlay, seção 6.6, p. 169)."
       )
     ),
     list(
       "There is no single β" = paste(
         "whereas α is fixed at the null value, β varies continuously with the distance between the true parameter and",
-        "H₀: close to H₀, β approaches 1 − α (Morettin and Bussab, section 12.7, Table 12.1; Agresti and Finlay, section 6.6, Figure 6.12)."
+        "H₀: close to H₀, β approaches 1 − α (Morettin and Bussab, section 12.7, Table 12.1; Agresti and Finlay, section 6.6, Figure 6.12, p. 168)."
       ),
       "Which claim belongs in H₀ vs. H₁" = paste(
-        "since fixing α controls only type I error, the research claim requiring strong evidence goes into H₁, or H₀ is",
-        "chosen so that falsely rejecting it is the costlier mistake (Casella and Berger, section 8.3.1, p. 385; Morettin and Bussab, section 12.4, p. 339)."
+        "since fixing α controls only type I error, hypotheses should be set so that wrongly rejecting H₀ is the costlier",
+        "mistake; the research claim requiring strong evidence goes into H₁ (Casella and Berger, section 8.3.1; Morettin",
+        "and Bussab, section 12.4, p. 339, and Problem 12.3, with the jury example)."
       ),
       "Asymmetric costs in decision theory" = paste(
         "under distinct error costs c_I and c_II, Casella and Berger (section 8.3.5, eq. 8.3.12 and Example 8.3.31) show",
-        "that risk equals c_I · α under H₀ and c_II · β under H₁, which is why α = 5% should not be applied mechanically in high-stakes settings."
+        "that risk equals c_I times the type I error probability under H₀ (at most c_I · α) and c_II times the type II",
+        "error probability under H₁ (written c_II(1 − β(θ)) there, since the book uses β(θ) for the power function).",
+        "Hence α should weigh both error costs rather than default to 5% out of habit."
       ),
       "Non-rejection under low power" = paste(
-        "in small samples, failing to reject H₀ often just reflects large β at practically meaningful effects; research",
-        "designs typically target at least 80% power at the smallest effect of interest (Agresti and Finlay, section 6.6, p. 169; Wooldridge, Example 4.7, p. 137)."
+        "in small samples, failing to reject H₀ may simply reflect large β at practically meaningful effects (Wooldridge,",
+        "Example 4.7, p. 137); funding agencies typically require at least 80% power at the smallest effect of interest",
+        "(Agresti and Finlay, section 6.6, p. 169)."
       )
     )
   )
