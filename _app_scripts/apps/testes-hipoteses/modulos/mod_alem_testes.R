@@ -18,25 +18,27 @@ texto_alem_testes <- function() {
       shiny::p(
         "O nível \\(\\alpha = 0{,}05\\) controla a probabilidade de erro tipo I de um único teste isolado. Quando um",
         "pesquisador vasculha \\(m\\) hipóteses simultâneas nas quais todas as nulas são verdadeiras, cada valor-p",
-        "contínuo distribui-se uniformemente em \\((0, 1)\\) pela Transformação Integral de Probabilidade (Casella e",
-        "Berger, Teorema 8.3.27; Agresti e Finlay, seções 6.2 e 6.5, pp. 154 e 165). Sob independência entre os",
+        "contínuo distribui-se uniformemente em \\((0, 1)\\) pela transformação integral de probabilidade (Casella e",
+        "Berger, Teorema 2.1.10, usado na prova do Teorema 8.3.27). Agresti e Finlay (seção 6.5, pp. 164–166) tiram",
+        "daí a conta simples: com 100 nulas verdadeiras, esperam-se 5 valores-p \\(\\le 0{,}05\\). Sob independência entre os",
         "\\(m\\) testes, a probabilidade de cometer ao menos um falso positivo — a taxa de erro familiar (FWER) — sobe",
         "para \\(1 - (1 - \\alpha)^m\\): com \\(\\alpha = 5\\%\\), basta testar \\(m = 20\\) variáveis irrelevantes",
-        "para essa probabilidade chegar a \\(64{,}2\\%\\), e com \\(m = 100\\) ela atinge \\(99{,}4\\%\\) (com",
-        "\\(100 \\times 0{,}05 = 5\\) resultados \"significantes\" esperados apenas por flutuação amostral)."
+        "para essa probabilidade chegar a \\(64{,}2\\%\\), e com \\(m = 100\\) ela atinge \\(99{,}4\\%\\)."
       ),
       shiny::p(
         "Para controlar a FWER no nível global \\(\\alpha\\), o procedimento de Bonferroni testa cada hipótese",
-        "individual no corte mais estrito \\(\\alpha/m\\). Casella e Berger (seção 1.2.2, eq. 1.2.10, e seção 8.2.3",
-        "sobre testes união-interseção) mostram que essa validade decorre diretamente da desigualdade de Boole,",
+        "individual no corte mais estrito \\(\\alpha/m\\). A validade vem direto da desigualdade de Boole (Casella e",
+        "Berger, seção 1.2.2, Teorema 1.2.11(b); a forma de Bonferroni é a eq. 1.2.10; ver também a seção 8.2.3,",
+        "sobre testes união-interseção),",
         "\\(P(\\bigcup_{j \\in H_0} \\{P_j \\le \\alpha/m\\}) \\le \\sum_{j \\in H_0} P(P_j \\le \\alpha/m) \\le m_0(\\alpha/m) \\le \\alpha\\),",
         "sem exigir independência entre as estatísticas. No entanto, quando \\(m\\) é grande e parte das hipóteses tem",
         "efeito verdadeiro (\\(m_1 > 0\\)), dividir \\(\\alpha\\) por \\(m\\) encarece a rejeição e infla o erro tipo",
         "II. Como alternativa menos conservadora, Benjamini e Hochberg (1995) propuseram controlar a taxa de falsas",
         "descobertas (FDR, a fração esperada de falsos positivos entre as rejeições): ordenam-se os valores-p",
         "\\(P_{(1)} \\le \\dots \\le P_{(m)}\\) e rejeitam-se todos até o maior índice \\(k\\) que cruza a rampa",
-        "linear \\(P_{(k)} \\le (k/m)\\alpha\\). Quando todas as nulas são verdadeiras (\\(m_1 = 0\\)), controlar a",
-        "FDR equivale exatamente a controlar a FWER em \\(\\alpha\\)."
+        "linear \\(P_{(k)} \\le (k/m)\\alpha\\). Os autores provaram que, com testes independentes, a regra mantém",
+        "\\(\\text{FDR} \\le (m_0/m)\\alpha \\le \\alpha\\). Quando todas as nulas são verdadeiras (\\(m_1 = 0\\)),",
+        "controlar a FDR equivale exatamente a controlar a FWER em \\(\\alpha\\)."
       ),
       shiny::p(
         "Mesmo em estudos isolados, ignorar a proporção prévia de hipóteses com efeito real distorce a leitura da",
@@ -60,23 +62,25 @@ texto_alem_testes <- function() {
       shiny::p(
         "Setting \\(\\alpha = 0.05\\) bounds the type I error probability of a single, pre-planned test. When a",
         "researcher screens \\(m\\) simultaneous hypotheses in which every null is true, each continuous p-value",
-        "follows a uniform distribution on \\((0, 1)\\) by the Probability Integral Transform (Casella and Berger,",
-        "Theorem 8.3.27; Agresti and Finlay, sections 6.2 and 6.5, pp. 154 and 165). Under independence across the",
+        "follows a uniform distribution on \\((0, 1)\\) by the probability integral transformation (Casella and Berger,",
+        "Theorem 2.1.10, used in the proof of Theorem 8.3.27). Agresti and Finlay (section 6.5, pp. 164–166) draw the",
+        "simple count from it: with 100 true nulls, 5 p-values \\(\\le 0.05\\) are expected. Under independence across the",
         "\\(m\\) tests, the probability of at least one false positive — the family-wise error rate (FWER) — climbs",
         "to \\(1 - (1 - \\alpha)^m\\): at \\(\\alpha = 5\\%\\), testing \\(m = 20\\) irrelevant variables already",
-        "pushes that probability to \\(64.2\\%\\), and at \\(m = 100\\) it reaches \\(99.4\\%\\) (with",
-        "\\(100 \\times 0.05 = 5\\) \"significant\" results expected from sampling noise alone)."
+        "pushes that probability to \\(64.2\\%\\), and at \\(m = 100\\) it reaches \\(99.4\\%\\)."
       ),
       shiny::p(
         "To keep FWER bounded by \\(\\alpha\\), the Bonferroni correction tests each individual hypothesis at the",
-        "stricter threshold \\(\\alpha/m\\). Casella and Berger (section 1.2.2, eq. 1.2.10, and section 8.2.3 on",
-        "union-intersection tests) show that its validity follows directly from Boole's inequality,",
+        "stricter threshold \\(\\alpha/m\\). Its validity follows directly from Boole's inequality (Casella and Berger,",
+        "section 1.2.2, Theorem 1.2.11(b); the Bonferroni form is eq. 1.2.10; see also section 8.2.3 on",
+        "union-intersection tests),",
         "\\(P(\\bigcup_{j \\in H_0} \\{P_j \\le \\alpha/m\\}) \\le \\sum_{j \\in H_0} P(P_j \\le \\alpha/m) \\le m_0(\\alpha/m) \\le \\alpha\\),",
         "requiring no independence assumption. Yet when \\(m\\) is large and a subset of hypotheses carries genuine",
         "signal (\\(m_1 > 0\\)), dividing \\(\\alpha\\) by \\(m\\) inflates type II errors. As a more powerful",
         "alternative, Benjamini and Hochberg (1995) proposed controlling the false discovery rate (FDR, the expected",
         "share of false positives among rejected hypotheses): order the p-values \\(P_{(1)} \\le \\dots \\le P_{(m)}\\)",
         "and reject all hypotheses up to the largest index \\(k\\) crossing the linear ramp \\(P_{(k)} \\le (k/m)\\alpha\\).",
+        "They proved that, with independent tests, the rule keeps \\(\\text{FDR} \\le (m_0/m)\\alpha \\le \\alpha\\).",
         "Whenever all nulls are true (\\(m_1 = 0\\)), controlling FDR coincides with controlling FWER at \\(\\alpha\\)."
       ),
       shiny::p(
@@ -109,7 +113,8 @@ cuidados_alem_testes <- function() {
       ),
       "Bonferroni sob dependência positiva forte" = paste(
         "como a cota de Boole soma as probabilidades marginais sem descontar interseções, estatísticas fortemente",
-        "correlacionadas tornam Bonferroni conservador, reduzindo a FWER efetiva bem abaixo de α (Casella e Berger, seção 1.2.2)."
+        "correlacionadas tornam Bonferroni conservador, reduzindo a FWER efetiva bem abaixo de α (a cota de Boole está em",
+        "Casella e Berger, seção 1.2.2, Teorema 1.2.11(b))."
       ),
       "FWER vs. FDR respondem a perguntas distintas" = paste(
         "controlar a FWER (Bonferroni) é indicado quando um único falso positivo invalida a decisão regulatória ou",
@@ -130,7 +135,8 @@ cuidados_alem_testes <- function() {
       ),
       "Bonferroni under strong positive dependence" = paste(
         "because Boole's bound adds marginal probabilities without subtracting intersections, strongly correlated test",
-        "statistics make Bonferroni conservative, pushing actual FWER well below α (Casella and Berger, section 1.2.2)."
+        "statistics make Bonferroni conservative, pushing actual FWER well below α (Boole's bound is in Casella and",
+        "Berger, section 1.2.2, Theorem 1.2.11(b))."
       ),
       "FWER vs. FDR answer different questions" = paste(
         "FWER control (Bonferroni) fits confirmatory settings where a single false positive is unacceptable; FDR",
@@ -180,7 +186,7 @@ mod_alem_testes_ui <- function(id) {
         theme = "info"
       ),
       bslib::value_box(
-        title = tr("Falsas descobertas esperadas (em 1.000 testes)", "Expected false discoveries (per 1,000 tests)"),
+        title = tr("Fração esperada de falsas descobertas (1.000 testes)", "Expected share of false discoveries (1,000 tests)"),
         value = shiny::textOutput(ns("vb_fdp_teo")),
         shiny::textOutput(ns("vb_fdp_teo_sub")),
         theme = NULL

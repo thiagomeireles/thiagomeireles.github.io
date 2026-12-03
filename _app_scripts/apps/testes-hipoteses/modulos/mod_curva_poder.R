@@ -36,7 +36,9 @@ texto_curva_poder <- function() {
         "levemente o bilateral em \\(\\mu > \\mu_0\\) porque concentra todo \\(\\alpha\\) numa só cauda, mas paga o",
         "preço de afundar abaixo de \\(\\alpha\\) em \\(\\mu < \\mu_0\\). Exigindo que o teste seja não viesado",
         "(\\(\\pi(\\mu) \\ge \\alpha\\) fora de \\(H_0\\), Definição 8.3.9), o teste bilateral simétrico passa a ser o",
-        "UMP não viesado (Exemplo 8.3.20, Figura 8.3.3)."
+        "UMP não viesado (Exemplo 8.3.20, Figura 8.3.3). Esses resultados supõem \\(\\sigma\\) conhecido. Com",
+        "\\(\\sigma\\) estimado (opção \\(t\\)), \\(\\sigma\\) vira parâmetro de perturbação e o Teorema de Karlin-Rubin",
+        "deixa de se aplicar; por isso, nesse modo o gráfico compara os três testes \\(t\\) sem chamá-los de UMP."
       ),
       shiny::p(
         "Na etapa de planejamento do estudo, inverter a função poder determina o menor \\(n\\) capaz de garantir poder",
@@ -78,7 +80,9 @@ texto_curva_poder <- function() {
         "right-sided UMP test edges out the two-sided test when \\(\\mu > \\mu_0\\) by putting all \\(\\alpha\\) in one",
         "tail, yet drops below \\(\\alpha\\) whenever \\(\\mu < \\mu_0\\). Once unbiasedness is required",
         "(\\(\\pi(\\mu) \\ge \\alpha\\) outside \\(H_0\\), Definition 8.3.9), the symmetric two-sided test becomes",
-        "UMP unbiased (Example 8.3.20, Figure 8.3.3)."
+        "UMP unbiased (Example 8.3.20, Figure 8.3.3). These results assume known \\(\\sigma\\). With \\(\\sigma\\)",
+        "estimated (the \\(t\\) option), \\(\\sigma\\) becomes a nuisance parameter and the Karlin-Rubin Theorem no",
+        "longer applies, so in that mode the plot compares the three \\(t\\) tests without calling them UMP."
       ),
       shiny::p(
         "During study design, inverting the power function gives the smallest \\(n\\) achieving target power",
@@ -118,8 +122,9 @@ cuidados_curva_poder <- function() {
         "distribuição t não central fica abaixo do poder normal Z até que n seja moderado."
       ),
       "Poder observado não acrescenta informação" = shiny::tagList(
-        "calcular o poder ", shiny::em("post hoc"), " substituindo Δ pela própria estimativa amostral apenas reescreve o valor-p já obtido;",
-        " o planejamento de n deve fixar Δ por relevância substantiva antes da coleta (Agresti e Finlay, seção 6.6, p. 169)."
+        "calcular o poder ", shiny::em("post hoc"), " substituindo Δ pela própria estimativa amostral apenas reescreve o valor-p já obtido.",
+        " O poder que interessa é o calculado em valores de importância prática, fixados antes da coleta; é nesses valores",
+        " que Agresti e Finlay (seção 6.6, p. 169) pedem poder de ao menos 0,80."
       )
     ),
     list(
@@ -138,8 +143,9 @@ cuidados_curva_poder <- function() {
         "sits below known-σ normal Z power until n becomes moderate."
       ),
       "Observed (post-hoc) power adds no new evidence" = paste(
-        "plugging the sample estimate into Δ after data collection merely repackages the observed p-value; sample-size",
-        "planning must set Δ from substantive relevance beforehand (Agresti and Finlay, section 6.6, p. 169)."
+        "plugging the sample estimate into Δ after data collection merely repackages the observed p-value. The power",
+        "that matters is computed at values of practical importance, set before data collection; those are the values",
+        "at which Agresti and Finlay (section 6.6, p. 169) ask for power of at least 0.80."
       )
     )
   )
@@ -308,7 +314,12 @@ mod_curva_poder_server <- function(id, modo = shiny::reactive("light")) {
     })
 
     output$titulo_curva_poder <- shiny::renderText({
-      if (isTRUE(input$mostrar_ump)) {
+      if (isTRUE(input$mostrar_ump) && identical(input$dist_pod, "t")) {
+        sprintf(
+          tr("Comparação entre testes t unilaterais e bilateral (n = %d, σ estimado)", "Comparison of one-sided and two-sided t tests (n = %d, σ estimated)"),
+          as.integer(round(n_deb()))
+        )
+      } else if (isTRUE(input$mostrar_ump)) {
         sprintf(
           tr("Comparação entre testes unilaterais UMP e bilateral simétrico (n = %d)", "Comparison of one-sided UMP tests and symmetric two-sided test (n = %d)"),
           as.integer(round(n_deb()))
@@ -334,14 +345,22 @@ mod_curva_poder_server <- function(id, modo = shiny::reactive("light")) {
           ggplot2::scale_colour_manual(values = cores) +
           ggplot2::scale_linetype_manual(values = tipos) +
           ggplot2::labs(
-            title = tr("Sem UMP bilateral (Casella & Berger, Fig. 8.3.3)", "No two-sided UMP (Casella & Berger, Fig. 8.3.3)"),
+            title = if (identical(input$dist_pod, "t")) {
+              tr("Testes t: o mesmo padrão da Fig. 8.3.3, sem rótulo UMP", "t tests: same pattern as Fig. 8.3.3, without the UMP label")
+            } else {
+              tr("Sem UMP bilateral (Casella & Berger, Fig. 8.3.3)", "No two-sided UMP (Casella & Berger, Fig. 8.3.3)")
+            },
             subtitle = sprintf(
               tr("n = %d, α = %s: cada unilateral vence no seu lado, mas cai abaixo de α no oposto", "n = %d, α = %s: each one-sided test leads on its side yet drops below α on the other"),
               as.integer(round(n_deb())), fmt_pct(input$alpha_pod, 0)
             ),
             x = tr("Média populacional verdadeira μ", "True population mean μ"),
             y = tr("Poder π(μ)", "Power π(μ)"),
-            caption = tr("Pontilhadas: μ = 50 e nível α | O bilateral simétrico é UMP entre os testes não viesados", "Dotted lines: μ = 50 and level α | The symmetric two-sided test is UMP among unbiased tests"),
+            caption = if (identical(input$dist_pod, "t")) {
+              tr("Pontilhadas: μ = 50 e nível α | Com σ estimado, Karlin-Rubin não se aplica", "Dotted lines: μ = 50 and level α | With σ estimated, Karlin-Rubin does not apply")
+            } else {
+              tr("Pontilhadas: μ = 50 e nível α | O bilateral simétrico é UMP entre os testes não viesados", "Dotted lines: μ = 50 and level α | The symmetric two-sided test is UMP among unbiased tests")
+            },
             colour = NULL, linetype = NULL
           )
       } else {

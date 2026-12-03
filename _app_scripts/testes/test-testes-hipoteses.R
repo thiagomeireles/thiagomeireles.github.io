@@ -100,6 +100,55 @@ testthat::test_that("Aba 1: funções puras reproduzem os exemplos de Morettin &
   testthat::expect_false(mb128$rejeita)
 })
 
+testthat::test_that("v0.3: decisão única com binomial exato e limite unilateral como dual do teste", {
+  # A&F Ex. 6.10 com alpha = 1%: o Z normal (0,0057) rejeitaria, o binomial exato (0,0107) não
+  af610_01 <- calcular_teste_hipotese("prop", est_obs = 0.10, h0_val = 0.50, n = 10, alt = "menor", alpha = 0.01, y_prop = 1L)
+  testthat::expect_true(af610_01$usa_binom)
+  testthat::expect_true(af610_01$rejeita_normal)
+  testthat::expect_false(af610_01$rejeita)
+  testthat::expect_equal(af610_01$valor_p_decisao, 11 / 1024)
+  testthat::expect_equal(round(af610_01$valor_p_binom - af610_01$valor_p, 4), 0.0050)
+
+  # Limites unilaterais: M&B Ex. 12.10 (mu >= 30,473), A&F Ex. 6.4 (mu >= 0,698), M&B Ex. 12.3 (p <= 0,577)
+  mb1210 <- calcular_teste_hipotese("media_t", est_obs = 31.5, h0_val = 30, disp = 3, n = 25, alt = "maior", alpha = 0.05)
+  testthat::expect_equal(round(mb1210$limite_unilateral[1], 3), 30.473)
+  af64 <- calcular_teste_hipotese("media_t", est_obs = 3.007, h0_val = 0, disp = 7.309, n = 29, alt = "maior", alpha = 0.05)
+  testthat::expect_equal(round(af64$limite_unilateral[1], 3), 0.698)
+  mb123 <- calcular_teste_hipotese("prop", est_obs = 0.52, h0_val = 0.60, n = 200, alt = "menor", alpha = 0.05, y_prop = 104L)
+  testthat::expect_equal(round(mb123$limite_unilateral[2], 3), 0.577)
+  testthat::expect_null(calcular_teste_hipotese("media_z", 492, 500, 20, 16, "bilateral", 0.01)$limite_unilateral)
+
+  # Dualidade em 400 casos sorteados: rejeitar H0 <=> valor nulo fora do limite unilateral
+  dual_ok <- withr::with_seed(2026, purrr::map_lgl(seq_len(400), \(i) {
+    tipo <- sample(c("media_z", "media_t", "var_qui2"), 1)
+    alt <- sample(c("maior", "menor"), 1)
+    r <- if (identical(tipo, "var_qui2")) {
+      calcular_teste_hipotese(tipo, est_obs = stats::runif(1, 20, 300), h0_val = 100, n = sample(5:60, 1), alt = alt, alpha = 0.05)
+    } else {
+      calcular_teste_hipotese(tipo, est_obs = stats::rnorm(1, 50, 3), h0_val = 50, disp = 6, n = sample(5:80, 1), alt = alt, alpha = 0.05)
+    }
+    fora <- r$h0_val < r$limite_unilateral[1] || r$h0_val > r$limite_unilateral[2]
+    identical(fora, r$rejeita)
+  }))
+  testthat::expect_true(all(dual_ok))
+
+  # Aba 2: M&B Tabela 12.1 com os cortes arredondados do livro (487,1 e 512,9)
+  mus <- c(500, 515, 520, 525)
+  pod_livro <- 1 - (stats::pnorm(512.9, mus, 5) - stats::pnorm(487.1, mus, 5))
+  testthat::expect_equal(round(100 * pod_livro, 1), c(1.0, 66.3, 92.2, 99.2))
+  testthat::expect_equal(round(100 * (1 - pod_livro[2:4]), 1), c(33.7, 7.8, 0.8))
+
+  # Aba 3: com sigma estimado (t) os rótulos não falam em UMP; com Z, falam
+  testthat::expect_false(any(grepl("UMP", levels(comparar_ump_bilateral(50, 6, 25L, 0.05, "t")$teste), fixed = TRUE)))
+  testthat::expect_true(all(grepl("UMP", levels(comparar_ump_bilateral(50, 6, 25L, 0.05, "z")$teste), fixed = TRUE)))
+
+  # Notas: erros que a v0.3 corrigiu não voltam
+  notas <- paste(unlist(purrr::map(c(presets_passos_teste(), presets_erros_poder(), presets_multiplos_testes()), "nota")), collapse = " ")
+  testthat::expect_false(grepl("subestima a cauda em", notas, fixed = TRUE))
+  testthat::expect_false(grepl("seções 6.1 e 6.7", notas, fixed = TRUE))
+  testthat::expect_false(grepl("Section 6.5 (p. 165)", notas, fixed = TRUE))
+})
+
 testthat::test_that("Abas 2, 3 e 4: poder, tamanhos amostrais, ordenação de fatores e múltiplos testes", {
   # Aba 2: M&B Tabela 12.1 (mu0 = 500, mu1 = 515, sigma = 20, n = 16, alpha = 1% bilateral)
   ep_mb <- calcular_erros_poder("media", theta0 = 500, theta1 = 515, sigma = 20, n = 16, alpha = 0.01, alt = "bilateral")
@@ -185,6 +234,12 @@ testthat::test_that("mod_passos_valor_p_server funciona nas 4 famílias, presets
     testthat::expect_false(res()$regra_10)
     testthat::expect_no_error(output$grafico_h0)
     testthat::expect_no_error(output$tabela_teste)
+
+    # Com alpha = 1%, caixa de decisão e texto seguem o binomial exato (não rejeitar)
+    session$setInputs(alpha_t = 0.01)
+    testthat::expect_identical(output$vb_dec, tr("Não rejeitar H₀", "Do not reject H₀"))
+    testthat::expect_match(output$decisao_teste$html, tr("binomial exato", "exact binomial"), fixed = TRUE)
+    testthat::expect_match(output$tabela_teste$html, "5b.", fixed = TRUE)
 
     # Alternar para qui-quadrado de variância
     session$setInputs(tipo_t = "var_qui2", alt = "bilateral", alpha_t = 0.05)

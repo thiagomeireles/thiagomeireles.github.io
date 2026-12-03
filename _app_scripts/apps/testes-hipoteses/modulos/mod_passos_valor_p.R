@@ -21,7 +21,7 @@ texto_passos_valor_p <- function() {
         "Morettin e Bussab (seção 12.4) organizam a abordagem clássica de Neyman e Pearson em cinco passos — fixar",
         "\\(H_0\\) e \\(H_1\\), escolher a estatística e sua distribuição sob \\(H_0\\), fixar \\(\\alpha\\) para",
         "construir a região crítica \\(RC\\), calcular o valor amostral e decidir —, ao passo que Agresti e Finlay",
-        "(seções 6.1 e 6.4, Tabelas 6.1 e 6.7) integram a tradição de Fisher ao tratar o valor-p (denotado \\(\\hat{\\alpha}\\)",
+        "(seções 6.1, 6.4 e 6.8, Tabelas 6.1 e 6.7) integram a tradição de Fisher ao tratar o valor-p (denotado \\(\\hat{\\alpha}\\)",
         "em Morettin e Bussab, seção 12.8, e \\(P\\) em Agresti e Finlay) como o menor nível \\(\\alpha\\) no qual",
         "\\(H_0\\) seria rejeitada (Wooldridge, seção 4.2, p. 133, e apêndice C.6)."
       ),
@@ -43,7 +43,9 @@ texto_passos_valor_p <- function() {
         "Casella e Berger (seção 9.2.1, Teorema 9.2.2) mostram que inverter a região de não rejeição de um teste de",
         "nível \\(\\alpha\\) gera um conjunto de confiança \\(1 - \\alpha\\): rejeitar \\(H_0: \\theta = \\theta_0\\)",
         "contra \\(H_1: \\theta \\neq \\theta_0\\) equivale a \\(\\theta_0\\) cair fora do intervalo correspondente",
-        "(Agresti e Finlay, seção 6.4, pp. 161–162; Wooldridge, seção 4.3, p. 139, e apêndice C.6). Na proporção, a",
+        "(Agresti e Finlay, seção 6.4, pp. 161–162; Wooldridge, seção 4.3, p. 139, e apêndice C.6). Num teste",
+        "unilateral, o dual é um limite de confiança unilateral (linha 5b da tabela), e o IC bilateral fica só como",
+        "referência. Na proporção, a",
         "inversão exata do teste \\(Z\\) produz o intervalo de escore de Wilson (Casella e Berger, Exemplo 10.4.6),",
         "enquanto o intervalo de Wald substitui \\(p_0\\) por \\(\\hat{p}\\) no erro padrão. Além disso, o intervalo de",
         "confiança protege contra confundir significância estatística com relevância prática: como o erro padrão encolhe",
@@ -67,8 +69,8 @@ texto_passos_valor_p <- function() {
         "presumption (Morettin and Bussab, sections 12.1 and 12.3; Agresti and Finlay, section 6.1, pp. 144–146).",
         "Morettin and Bussab (section 12.4) organize the classic Neyman-Pearson approach into five steps — set",
         "\\(H_0\\) and \\(H_1\\), pick the test statistic and its null distribution, fix \\(\\alpha\\) to build the",
-        "critical region \\(CR\\), compute the sample statistic and decide — whereas Agresti and Finlay (sections 6.1",
-        "and 6.4, Tables 6.1 and 6.7) merge Fisher's approach by treating the p-value (written \\(\\hat{\\alpha}\\) in",
+        "critical region \\(CR\\), compute the sample statistic and decide — whereas Agresti and Finlay (sections 6.1,",
+        "6.4 and 6.8, Tables 6.1 and 6.7) merge Fisher's approach by treating the p-value (written \\(\\hat{\\alpha}\\) in",
         "Morettin and Bussab, section 12.8, and \\(P\\) in Agresti and Finlay) as the smallest \\(\\alpha\\) level at",
         "which \\(H_0\\) would be rejected (Wooldridge, section 4.2, p. 133, and appendix C.6)."
       ),
@@ -91,6 +93,8 @@ texto_passos_valor_p <- function() {
         "test produces a \\(1 - \\alpha\\) confidence set: rejecting \\(H_0: \\theta = \\theta_0\\) against",
         "\\(H_1: \\theta \\neq \\theta_0\\) is equivalent to \\(\\theta_0\\) falling outside the corresponding interval",
         "(Agresti and Finlay, section 6.4, pp. 161–162; Wooldridge, section 4.3, p. 139, and appendix C.6). For a",
+        "one-sided test, the dual is a one-sided confidence bound (row 5b of the table), and the two-sided CI is shown",
+        "for reference only. For a",
         "proportion, exact inversion of the \\(Z\\) test yields Wilson's score interval (Casella and Berger, Example",
         "10.4.6), whereas the Wald interval replaces \\(p_0\\) with \\(\\hat{p}\\) in the standard error. Pairing tests",
         "with confidence intervals also prevents mistaking statistical significance for practical importance: since the",
@@ -128,7 +132,7 @@ cuidados_passos_valor_p <- function() {
       "Valor-p não é P(H₀ | dados)" = paste(
         "o valor-p calcula P(estatística tão ou mais extrema | H₀), tratando o parâmetro como fixo; no problema bilateral,",
         "Berger e Sellke (1987) mostram que um valor-p perto de 0,05 pode coexistir com probabilidade a posteriori de H₀",
-        "bem mais alta (Casella e Berger, seção 8.2.2 e Miscellanea 8.5.3; Agresti e Finlay, seção 6.5, p. 165)."
+        "bem mais alta (Casella e Berger, seção 8.2.2 e Miscellanea 8.5.3; Agresti e Finlay, seção 6.5, pp. 164–166)."
       ),
       "Dobrar a cauda em distribuições assimétricas ou discretas" = paste(
         "na qui-quadrado e na binomial com p₀ ≠ 0,50, dobrar a menor cauda é uma convenção simples (Morettin e Bussab,",
@@ -151,7 +155,7 @@ cuidados_passos_valor_p <- function() {
       "The p-value is not P(H₀ | data)" = paste(
         "the p-value computes P(statistic as or more extreme | H₀) under a fixed parameter; in two-sided point-null",
         "testing, Berger and Sellke (1987) show that p ≈ 0.05 can correspond to a much larger posterior probability",
-        "for H₀ (Casella and Berger, section 8.2.2 and Miscellanea 8.5.3; Agresti and Finlay, section 6.5, p. 165)."
+        "for H₀ (Casella and Berger, section 8.2.2 and Miscellanea 8.5.3; Agresti and Finlay, section 6.5, pp. 164–166)."
       ),
       "Doubling the tail in skewed or discrete distributions" = paste(
         "under chi-squared or a binomial with p₀ ≠ 0.50, doubling the smaller tail is a convenient convention (Morettin",
@@ -475,6 +479,12 @@ mod_passos_valor_p_server <- function(id, modo = shiny::reactive("light")) {
 
     output$vb_dec_sub <- shiny::renderText({
       r <- res()
+      if (r$usa_binom) {
+        return(sprintf(
+          tr("Pelo binomial exato (np₀ < 10); o Z normal %s", "By the exact binomial (np₀ < 10); normal Z would %s"),
+          if (r$rejeita_normal) tr("rejeitaria", "reject") else tr("não rejeitaria", "not reject")
+        ))
+      }
       dig_ic <- if (identical(r$tipo, "prop")) 3 else 2
       rot_ic <- if (identical(r$tipo, "prop")) tr("IC Wilson", "Wilson CI") else tr("IC", "CI")
       sprintf("%s %s: %s", rot_ic, fmt_pct(1 - r$alpha, 0), fmt_ic(r$ic_bilateral[1], r$ic_bilateral[2], dig_ic))
@@ -563,12 +573,19 @@ mod_passos_valor_p_server <- function(id, modo = shiny::reactive("light")) {
         tema_grafico(modo())
     }, alt = shiny::reactive({
       r <- res()
+      nome_teste <- switch(
+        r$tipo,
+        media_z = tr("Z da média", "Z mean"),
+        media_t = tr("t da média", "t mean"),
+        prop = tr("Z da proporção", "Z proportion"),
+        var_qui2 = tr("qui-quadrado da variância", "chi-squared variance")
+      )
       sprintf(
         tr(
           "Distribuição sob H0 para o teste %s com estatística observada %s, valor-p %s e nível %s.",
           "Null distribution for the %s test with observed statistic %s, p-value %s and level %s."
         ),
-        r$tipo, fmt_num(r$stat, 3), fmt_valor_p(r$valor_p, 4), fmt_pct(r$alpha, 0)
+        nome_teste, fmt_num(r$stat, 3), fmt_valor_p(r$valor_p, 4), fmt_pct(r$alpha, 0)
       )
     }))
 
@@ -603,20 +620,51 @@ mod_passos_valor_p_server <- function(id, modo = shiny::reactive("light")) {
         fmt_valor_p(r$valor_p, 4)
       )
 
+      unilateral <- !identical(r$alt, "bilateral")
+      conf_txt <- fmt_pct(1 - r$alpha, 0)
+
       if (identical(r$tipo, "prop")) {
         itens <- c(
           itens,
-          tr("4c. Valor-p binomial exato (2 × cauda)", "4c. Exact binomial p-value (2 × tail)"),
-          sprintf(tr("5. IC %s escore (Wilson) / Wald", "5. %s score (Wilson) / Wald CI"), fmt_pct(1 - r$alpha, 0))
+          if (unilateral) {
+            tr("4c. Valor-p binomial exato (uma cauda)", "4c. Exact binomial p-value (one tail)")
+          } else {
+            tr("4c. Valor-p binomial exato (2 × menor cauda)", "4c. Exact binomial p-value (2 × smaller tail)")
+          },
+          if (unilateral) {
+            sprintf(tr("5. IC %s bilateral escore (Wilson) / Wald, só referência", "5. Two-sided %s score (Wilson) / Wald CI, reference only"), conf_txt)
+          } else {
+            sprintf(tr("5. IC %s escore (Wilson) / Wald", "5. %s score (Wilson) / Wald CI"), conf_txt)
+          }
         )
         vals <- c(
           vals,
           fmt_valor_p(r$valor_p_binom, 4),
           paste0(fmt_ic(r$ic_bilateral[1], r$ic_bilateral[2], 3), " | ", fmt_ic(r$ic_wald[1], r$ic_wald[2], 3))
         )
-      } else {
-        itens <- c(itens, sprintf(tr("5. IC %s bilateral correspondente", "5. Matching two-sided %s CI"), fmt_pct(1 - r$alpha, 0)))
+      } else if (unilateral) {
+        itens <- c(itens, sprintf(tr("5. IC %s bilateral, só referência", "5. Two-sided %s CI, reference only"), conf_txt))
         vals <- c(vals, fmt_ic(r$ic_bilateral[1], r$ic_bilateral[2], dig_par))
+      } else {
+        itens <- c(itens, sprintf(tr("5. IC %s bilateral correspondente", "5. Matching two-sided %s CI"), conf_txt))
+        vals <- c(vals, fmt_ic(r$ic_bilateral[1], r$ic_bilateral[2], dig_par))
+      }
+
+      # No teste unilateral, o dual é um limite de confiança unilateral (Casella & Berger, Teorema 9.2.2)
+      if (unilateral) {
+        lim <- r$limite_unilateral
+        lim_txt <- if (identical(r$alt, "maior")) {
+          sprintf("%s ≥ %s", par_simb, fmt_num(lim[1], dig_par + 1))
+        } else {
+          sprintf("%s ≤ %s", par_simb, fmt_num(lim[2], dig_par + 1))
+        }
+        rot_lim <- if (identical(r$tipo, "prop")) {
+          sprintf(tr("5b. Limite unilateral %s (Wilson), dual do teste Z", "5b. One-sided %s bound (Wilson), dual of the Z test"), conf_txt)
+        } else {
+          sprintf(tr("5b. Limite unilateral %s, dual do teste", "5b. One-sided %s bound, dual of the test"), conf_txt)
+        }
+        itens <- c(itens, rot_lim)
+        vals <- c(vals, lim_txt)
       }
 
       df <- data.frame(Passo = itens, Valor = vals, stringsAsFactors = FALSE)
@@ -626,11 +674,10 @@ mod_passos_valor_p_server <- function(id, modo = shiny::reactive("light")) {
 
     output$decisao_teste <- shiny::renderUI({
       r <- res()
-      p_ref <- if (identical(r$tipo, "prop") && !r$regra_10) r$valor_p_binom else r$valor_p
-      rejeita_uso <- if (identical(r$tipo, "prop") && !r$regra_10) (p_ref <= r$alpha) else r$rejeita
-      rot_p <- if (identical(r$tipo, "prop") && !r$regra_10) tr("valor-p binomial exato", "exact binomial p-value") else tr("valor-p", "p-value")
+      p_ref <- r$valor_p_decisao
+      rot_p <- if (r$usa_binom) tr("valor-p binomial exato", "exact binomial p-value") else tr("valor-p", "p-value")
 
-      txt <- if (rejeita_uso) {
+      txt <- if (r$rejeita) {
         sprintf(
           tr(
             "Decisão ao nível α = %s: rejeitar H₀, uma vez que o %s (%s) é menor ou igual a α.",

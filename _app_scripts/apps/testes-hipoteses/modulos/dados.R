@@ -106,8 +106,8 @@ presets_passos_teste <- function() {
       y_prop = 104L, n_prop = 200L, p0 = 0.60,
       s2_obs = 169, sigma2_0 = 100, n_var = 16L,
       nota = tr(
-        "Ex. 6.4 (seção 6.2, pp. 151–153; resumo do SPSS sobre os pesos não arredondados): H₀: μ = 0 vs. H₁: μ > 0, n = 29 (gl = 28), ȳ = 3,007 lb, s = 7,309. Dá t = 2,22, valor-p unilateral 0,0175 (0,017 no livro; bilateral 0,0350) e IC 95% [0,227; 5,787], que rejeita H₀ a 5%, mas não a 1%.",
-        "Ex. 6.4 (section 6.2, pp. 151–153; SPSS summary on unrounded weights): H₀: μ = 0 vs. H₁: μ > 0, n = 29 (df = 28), ȳ = 3.007 lb, s = 7.309. Gives t = 2.22, one-sided p-value 0.0175 (0.017 in the book; two-sided 0.0350) and 95% CI [0.227, 5.787], rejecting H₀ at 5% but not at 1%."
+        "Ex. 6.4 (seção 6.2, pp. 151–153; resumo do SPSS sobre os pesos não arredondados): H₀: μ = 0 vs. H₁: μ > 0, n = 29 (gl = 28), ȳ = 3,007 lb, s = 7,309. Dá t = 2,22 e valor-p unilateral 0,0175 (0,017 no livro; bilateral 0,0350), de modo que o teste rejeita H₀ a 5%, mas não a 1%. O livro também mostra o IC 95% bilateral [0,227; 5,787].",
+        "Ex. 6.4 (section 6.2, pp. 151–153; SPSS summary on unrounded weights): H₀: μ = 0 vs. H₁: μ > 0, n = 29 (df = 28), ȳ = 3.007 lb, s = 7.309. Gives t = 2.22 and one-sided p-value 0.0175 (0.017 in the book; two-sided 0.0350), so the test rejects H₀ at 5% but not at 1%. The book also reports the two-sided 95% CI [0.227, 5.787]."
       )
     ),
     af_6_2 = list(
@@ -176,8 +176,8 @@ presets_passos_teste <- function() {
       y_prop = 1L, n_prop = 10L, p0 = 0.50,
       s2_obs = 169, sigma2_0 = 100, n_var = 16L,
       nota = tr(
-        "Exs. 6.1 e 6.10 (seções 6.1 e 6.7, pp. 144–146 e 170–173): com y = 1 mulher em n = 10 e H₀: π = 0,50, a contagem esperada np₀ = 5 viola a regra ≥ 10 para o teste Z. O teste binomial exato soma P(0) + P(1) = 11/1.024 = 0,0107 (0,011 na Tabela 6.6 arredondada; bilateral 0,0215 vs. 0,022 no livro), enquanto o Z normal subestima a cauda em 0,0057.",
-        "Exs. 6.1 and 6.10 (sections 6.1 and 6.7, pp. 144–146 and 170–173): with y = 1 woman out of n = 10 and H₀: π = 0.50, expected count np₀ = 5 violates the ≥ 10 rule for the Z test. The exact binomial test sums P(0) + P(1) = 11/1,024 = 0.0107 (0.011 from rounded Table 6.6; two-sided 0.0215 vs. 0.022 in the book), whereas normal Z understates the tail at 0.0057."
+        "Exs. 6.1 e 6.10 (abertura do capítulo e seção 6.7, pp. 143–144 e 170–173): com y = 1 mulher em n = 10 e H₀: π = 0,50, a contagem esperada np₀ = 5 viola a regra ≥ 10 para o teste Z. O teste binomial exato soma P(0) + P(1) = 11/1.024 = 0,0107 (0,011 na Tabela 6.6 arredondada; bilateral 0,0215 vs. 0,022 no livro), enquanto a aproximação normal dá só 0,0057, quase a metade.",
+        "Exs. 6.1 and 6.10 (chapter opening and section 6.7, pp. 143–144 and 170–173): with y = 1 woman out of n = 10 and H₀: π = 0.50, expected count np₀ = 5 violates the ≥ 10 rule for the Z test. The exact binomial test sums P(0) + P(1) = 11/1,024 = 0.0107 (0.011 from rounded Table 6.6; two-sided 0.0215 vs. 0.022 in the book), whereas the normal approximation gives only 0.0057, about half."
       )
     ),
     mb_12_8 = list(
@@ -253,16 +253,25 @@ calcular_teste_hipotese <- function(
 
     ic_bi <- ic_wilson_prop(y_int, n, alpha)
     ic_wald <- ic_wald_prop(y_int, n, alpha)
+    # Dual do teste unilateral: limite de Wilson com z_(1 − α) numa só ponta
+    wilson_uni <- ic_wilson_prop(y_int, n, 2 * alpha)
+    lim_uni <- switch(alt, bilateral = NULL, maior = c(wilson_uni[1], 1), menor = c(0, wilson_uni[2]))
+
+    # Com np₀ < 10 ou n(1 − p₀) < 10, a decisão segue o binomial exato (Agresti & Finlay, seção 6.7)
+    regra_10 <- (n * h0_val >= 10) && (n * (1 - h0_val) >= 10)
+    valor_p_decisao <- if (regra_10) valor_p else valor_p_binom
 
     return(list(
       tipo = tipo, alt = alt, alpha = alpha, n = n, gl = gl,
       est_obs = phat, y = y_int, h0_val = h0_val, ep = ep, stat = stat,
       valor_p = valor_p, valor_p_binom = valor_p_binom, valor_p_binom_r = valor_p_binom_r,
-      regra_10 = (n * h0_val >= 10) && (n * (1 - h0_val) >= 10),
+      regra_10 = regra_10, usa_binom = !regra_10,
       np0 = n * h0_val, nq0 = n * (1 - h0_val),
       crit = crit, crit_orig = crit_orig,
-      ic_bilateral = ic_bi, ic_wald = ic_wald,
-      rejeita = valor_p <= alpha
+      ic_bilateral = ic_bi, ic_wald = ic_wald, limite_unilateral = lim_uni,
+      valor_p_decisao = valor_p_decisao,
+      rejeita_normal = valor_p <= alpha,
+      rejeita = valor_p_decisao <= alpha
     ))
   }
 
@@ -288,6 +297,12 @@ calcular_teste_hipotese <- function(
       gl * est_obs / stats::qchisq(1 - alpha / 2, df = gl),
       gl * est_obs / stats::qchisq(alpha / 2, df = gl)
     )
+    lim_uni <- switch(
+      alt,
+      bilateral = NULL,
+      maior = c(gl * est_obs / stats::qchisq(1 - alpha, df = gl), Inf),
+      menor = c(0, gl * est_obs / stats::qchisq(alpha, df = gl))
+    )
     rejeita <- switch(
       alt,
       bilateral = (stat <= crit[1]) || (stat >= crit[2]),
@@ -299,9 +314,11 @@ calcular_teste_hipotese <- function(
       tipo = tipo, alt = alt, alpha = alpha, n = n, gl = gl,
       est_obs = est_obs, h0_val = h0_val, ep = NA_real_, stat = stat,
       valor_p = valor_p, valor_p_binom = NA_real_, valor_p_binom_r = NA_real_,
-      regra_10 = NA, np0 = NA_real_, nq0 = NA_real_,
+      regra_10 = NA, usa_binom = FALSE, np0 = NA_real_, nq0 = NA_real_,
       crit = crit, crit_orig = crit_orig,
-      ic_bilateral = ic_bi, ic_wald = NULL,
+      ic_bilateral = ic_bi, ic_wald = NULL, limite_unilateral = lim_uni,
+      valor_p_decisao = valor_p,
+      rejeita_normal = rejeita,
       rejeita = rejeita
     ))
   }
@@ -324,14 +341,22 @@ calcular_teste_hipotese <- function(
   )
   crit_orig <- h0_val + crit * ep
   ic_bi <- est_obs + c(-1, 1) * q_fn(1 - alpha / 2) * ep
+  lim_uni <- switch(
+    alt,
+    bilateral = NULL,
+    maior = c(est_obs - q_fn(1 - alpha) * ep, Inf),
+    menor = c(-Inf, est_obs + q_fn(1 - alpha) * ep)
+  )
 
   list(
     tipo = tipo, alt = alt, alpha = alpha, n = n, gl = gl,
     est_obs = est_obs, disp = disp, h0_val = h0_val, ep = ep, stat = stat,
     valor_p = valor_p, valor_p_binom = NA_real_, valor_p_binom_r = NA_real_,
-    regra_10 = NA, np0 = NA_real_, nq0 = NA_real_,
+    regra_10 = NA, usa_binom = FALSE, np0 = NA_real_, nq0 = NA_real_,
     crit = crit, crit_orig = crit_orig,
-    ic_bilateral = ic_bi, ic_wald = NULL,
+    ic_bilateral = ic_bi, ic_wald = NULL, limite_unilateral = lim_uni,
+    valor_p_decisao = valor_p,
+    rejeita_normal = valor_p <= alpha,
     rejeita = valor_p <= alpha
   )
 }
@@ -361,8 +386,8 @@ presets_erros_poder <- function() {
       mu0 = 500, mu1 = 515, sigma = 20, n_media = 16L,
       p0 = 1 / 3, p1 = 0.50, n_prop = 116L,
       nota = tr(
-        "Seção 12.7 (pp. 344–345, Tabela 12.1): para H₀: μ = 500 vs. H₁: μ ≠ 500 com σ = 20, n = 16 e α = 1%, os cortes exatos são 487,12 e 512,88, o que resulta em poder π(515) = 66,4% e β(515) = 33,6% (com os cortes arredondados 487,1 e 512,9 do livro, 66,3% e 33,7%; a Tabela 12.1 imprime 34,7% por erro tipográfico).",
-        "Section 12.7 (pp. 344–345, Table 12.1): for H₀: μ = 500 vs. H₁: μ ≠ 500 with σ = 20, n = 16 and α = 1%, exact cutoffs are 487.12 and 512.88, giving power π(515) = 66.4% and β(515) = 33.6% (with the book's rounded cutoffs 487.1 and 512.9, 66.3% and 33.7%; Table 12.1 misprints 34.7%)."
+        "Seção 12.7 (pp. 344–345, Tabela 12.1): para H₀: μ = 500 vs. H₁: μ ≠ 500 com σ = 20, n = 16 e α = 1%, os cortes exatos são 487,12 e 512,88, o que resulta em poder π(515) = 66,4% e β(515) = 33,6% (com os cortes arredondados 487,1 e 512,9 do livro, 66,3% e 33,7%). A Tabela 12.1 tem erros de impressão: β(515) aparece como 34,7%, π(500) como 11,0% em vez de α = 1,0% e β(520) e β(525) como 17,9% e 10,8% em vez de 7,8% e 0,8%.",
+        "Section 12.7 (pp. 344–345, Table 12.1): for H₀: μ = 500 vs. H₁: μ ≠ 500 with σ = 20, n = 16 and α = 1%, exact cutoffs are 487.12 and 512.88, giving power π(515) = 66.4% and β(515) = 33.6% (with the book's rounded cutoffs 487.1 and 512.9, 66.3% and 33.7%). Table 12.1 has misprints: β(515) shows as 34.7%, π(500) as 11.0% instead of α = 1.0%, and β(520) and β(525) as 17.9% and 10.8% instead of 7.8% and 0.8%."
       )
     ),
     cb_8_3_4 = list(
@@ -374,8 +399,8 @@ presets_erros_poder <- function() {
       mu0 = 50, mu1 = 56, sigma = 6, n_media = 5L,
       p0 = 1 / 3, p1 = 0.50, n_prop = 116L,
       nota = tr(
-        "Exs. 8.3.3 e 8.3.4 (seção 8.3.1, p. 384): para detectar um deslocamento de 1σ (μ₁ = μ₀ + σ = 56) com α = 10% unilateral e β ≤ 20%, a equação 1,282 − √n = −0,842 pede n ≥ 4,51; com n = 5 inteiro, o poder chega a 83,0%.",
-        "Exs. 8.3.3 and 8.3.4 (section 8.3.1, p. 384): to detect a 1σ shift (μ₁ = μ₀ + σ = 56) at one-sided α = 10% with β ≤ 20%, solving 1.282 − √n = −0.842 requires n ≥ 4.51; rounding up to n = 5 gives 83.0% power."
+        "Exs. 8.3.3 e 8.3.4 (seção 8.3.1, p. 384): para detectar um deslocamento de 1σ (μ₁ = μ₀ + σ = 56) com α = 10% unilateral e β ≤ 20%, a equação 1,282 − √n = −0,842 pede n ≥ 4,51 (4,49 no livro, que arredonda para 1,28 e 0,84); com n = 5 inteiro, o poder chega a 83,0%.",
+        "Exs. 8.3.3 and 8.3.4 (section 8.3.1, p. 384): to detect a 1σ shift (μ₁ = μ₀ + σ = 56) at one-sided α = 10% with β ≤ 20%, solving 1.282 − √n = −0.842 requires n ≥ 4.51 (4.49 in the book, which rounds to 1.28 and 0.84); rounding up to n = 5 gives 83.0% power."
       )
     ),
     af_6_9 = list(
@@ -538,9 +563,17 @@ comparar_ump_bilateral <- function(
   ampli <- max(3.6 * sigma / sqrt(n), 4.5)
   mus <- seq(mu0 - ampli, mu0 + ampli, length.out = as.integer(n_pontos))
 
-  r_bi <- tr("Bilateral (UMP não viesado)", "Two-sided (UMP unbiased)")
-  r_dir <- tr("Unilateral > (UMP p/ μ > 50)", "One-sided > (UMP for μ > 50)")
-  r_esq <- tr("Unilateral < (UMP p/ μ < 50)", "One-sided < (UMP for μ < 50)")
+  # Karlin-Rubin exige σ conhecido: com σ estimado (t) há parâmetro de perturbação e os rótulos não dizem UMP
+  mu0_txt <- fmt_num(mu0, if (mu0 == round(mu0)) 0 else 1)
+  if (identical(dist, "z")) {
+    r_bi <- tr("Bilateral (UMP não viesado)", "Two-sided (UMP unbiased)")
+    r_dir <- sprintf(tr("Unilateral > (UMP p/ μ > %s)", "One-sided > (UMP for μ > %s)"), mu0_txt)
+    r_esq <- sprintf(tr("Unilateral < (UMP p/ μ < %s)", "One-sided < (UMP for μ < %s)"), mu0_txt)
+  } else {
+    r_bi <- tr("t bilateral", "Two-sided t")
+    r_dir <- sprintf(tr("t unilateral > (μ > %s)", "One-sided t > (μ > %s)"), mu0_txt)
+    r_esq <- sprintf(tr("t unilateral < (μ < %s)", "One-sided t < (μ < %s)"), mu0_txt)
+  }
   niveis <- c(r_bi, r_dir, r_esq)
 
   rbind(
@@ -620,8 +653,8 @@ presets_multiplos_testes <- function() {
       ),
       m = 100L, alpha = 0.05, prop_h1 = 0, delta_z = 2.0,
       nota = tr(
-        "Seção 6.5 (p. 165): em 100 testes independentes sem efeito real, esperam-se 100 × 0,05 = 5 resultados \"significantes\" apenas pelo acaso, e a probabilidade de ao menos um falso positivo chega a 99,4%.",
-        "Section 6.5 (p. 165): across 100 independent tests with no real effect, 100 × 0.05 = 5 \"significant\" results are expected by pure randomness, and the probability of at least one false positive reaches 99.4%."
+        "Seção 6.5 (pp. 164–166): em 100 testes sem efeito real, esperam-se 100 × 0,05 = 5 resultados \"significantes\" apenas pelo acaso. Se os testes forem independentes, a probabilidade de ao menos um falso positivo chega a 1 − 0,95¹⁰⁰ = 99,4% (conta do app; o livro para nos 5 esperados).",
+        "Section 6.5 (pp. 164–166): across 100 tests with no real effect, 100 × 0.05 = 5 \"significant\" results are expected by pure randomness. If the tests are independent, the probability of at least one false positive reaches 1 − 0.95¹⁰⁰ = 99.4% (computed by the app; the book stops at the 5 expected)."
       )
     ),
     af_6_8 = list(

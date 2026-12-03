@@ -470,7 +470,7 @@ mod_erros_poder_server <- function(id, modo = shiny::reactive("light")) {
       r <- res()
       itens <- c(
         tr("Erro tipo I: α = P(rejeitar H₀ | H₀)", "Type I error: α = P(reject H₀ | H₀)"),
-        tr("Confiança sob H₀: 1 − α", "Specificity under H₀: 1 − α"),
+        tr("Não rejeição sob H₀: 1 − α", "Non-rejection under H₀: 1 − α"),
         tr("Erro tipo II: β = P(não rejeitar H₀ | θ₁)", "Type II error: β = P(do not reject H₀ | θ₁)"),
         tr("Poder: 1 − β = P(rejeitar H₀ | θ₁)", "Power: 1 − β = P(reject H₀ | θ₁)"),
         tr("Erro padrão sob H₀ (ep₀)", "Standard error under H₀ (se₀)"),
