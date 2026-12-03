@@ -1,14 +1,14 @@
 # =============================================================================
 # Script:  montar_apps.R (monta os apps de tema dentro da imagem Docker)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-11-19
+# Atualizado: 2026-12-03
 #
 # Entrada:
 #   - <origem>: pasta com comum/ e uma pasta por tema (app.R + modulos/)
 #   - <temas>: apps.yml (cópia de _data/apps.yml), com slug e slug_en
 # Saída:
 #   - <destino>/<slug>/ (português) e <destino>/en/<slug_en ou slug>/ (inglês),
-#     cada um com comum/, idioma.txt e metadados.txt
+#     cada um com comum/, idioma.txt, outro_idioma.txt e metadados.txt
 # =============================================================================
 
 rm(list = ls()); gc()
@@ -23,11 +23,15 @@ origem  <- argumentos[1]
 temas   <- yaml::read_yaml(argumentos[2])
 destino <- argumentos[3]
 
-# Cada tema sai em dois idiomas, nos mesmos endereços usados no site
+# Cada tema sai em dois idiomas, nos mesmos endereços usados no site. `outro` é o
+# caminho da versão no outro idioma, que o botão de idioma do app usa para abrir
+# a tela cheia correspondente no site (apps/<outro>/).
 versoes_tema <- function(tema) {
+  caminho_pt <- tema$slug
+  caminho_en <- file.path("en", tema$slug_en %||% tema$slug)
   list(
-    list(pasta = tema$slug, titulo = tema$titulo, idioma = "pt", subdir = tema$slug),
-    list(pasta = tema$slug, titulo = tema$title,  idioma = "en", subdir = file.path("en", tema$slug_en %||% tema$slug))
+    list(pasta = tema$slug, titulo = tema$titulo, idioma = "pt", subdir = caminho_pt, outro = caminho_en),
+    list(pasta = tema$slug, titulo = tema$title,  idioma = "en", subdir = caminho_en, outro = caminho_pt)
   )
 }
 
@@ -51,7 +55,7 @@ gravar_metadados <- function(versao, alvo) {
   )
 }
 
-# Copia o app, o modelo comum e grava o idioma. O app.R procura comum/ dentro
+# Copia o app, o modelo comum e grava o idioma e o caminho da outra versão. O app.R procura comum/ dentro
 # da própria pasta, e utilitarios.R lê idioma.txt.
 montar_versao <- function(versao, origem, destino) {
   fonte <- file.path(origem, versao$pasta)
@@ -64,6 +68,7 @@ montar_versao <- function(versao, origem, destino) {
   file.copy(list.files(fonte, full.names = TRUE), alvo, recursive = TRUE)
   file.copy(file.path(origem, "comum"), alvo, recursive = TRUE)
   writeLines(versao$idioma, file.path(alvo, "idioma.txt"))
+  writeLines(versao$outro, file.path(alvo, "outro_idioma.txt"))
   gravar_metadados(versao, alvo)
 
   message("Montado: /", versao$subdir, "/")

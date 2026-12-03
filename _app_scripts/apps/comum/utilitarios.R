@@ -1,17 +1,19 @@
 # =============================================================================
 # Script:  utilitarios.R (modelo comum a todos os apps de tema)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-02
+# Atualizado: 2026-12-03
 #
 # Entrada:
 #   - idioma.txt (opcional): "pt" ou "en", gravado por
 #     _app_scripts/hf-space/montar_apps.R
+#   - outro_idioma.txt (opcional): caminho da versão no outro idioma (ex.:
+#     en/sampling), gravado pelo mesmo script
 #   - parâmetro ?tema=dark|light na URL (opcional, enviado pela tela cheia do
 #     site); sem ele, o app segue o tema do sistema
 # Saída:
 #   - objetos em memória: idioma, tr(), cores_viridis(), cor_texto_sobre(),
 #     nome_cor(), com_cores(), tema_zephyr(), estilo_app(),
-#     script_tema_inicial(), script_contagem(), texto_execucao(), pagina_tema(), item_em_breve(),
+#     botao_idioma(), script_tema_inicial(), script_contagem(), texto_execucao(), pagina_tema(), item_em_breve(),
 #     referencia_livro(), referencia_artigo(), lista_referencias(),
 #     modo_app(), paleta_modo(), tema_grafico(), fmt_num(), fmt_pct(),
 #     sep_milhar(), tabela_html()
@@ -36,6 +38,32 @@ tr <- function(pt, en) {
 }
 
 url_temas <- tr("https://thiagomeireles.com.br/aplicativos/", "https://thiagomeireles.com.br/en/apps/")
+
+# Endereço da tela cheia deste app no outro idioma (apps/<caminho>/ no site, o
+# mesmo caminho do app no Space). O caminho vem de outro_idioma.txt, gravado na
+# montagem; rodando localmente, sem o arquivo, o botão leva à lista de temas do
+# outro idioma. A troca recarrega a página e o app volta aos valores iniciais.
+url_outro_idioma <- function() {
+  if (file.exists("outro_idioma.txt")) {
+    caminho <- trimws(readLines("outro_idioma.txt", warn = FALSE))[1]
+    return(paste0("https://thiagomeireles.com.br/apps/", caminho, "/"))
+  }
+  tr("https://thiagomeireles.com.br/en/apps/", "https://thiagomeireles.com.br/aplicativos/")
+}
+
+# Botão do topo que troca o idioma. target = "_top": o app roda num iframe da
+# página de tela cheia, e o link precisa trocar a página inteira, não o iframe.
+botao_idioma <- function() {
+  shiny::tags$a(
+    class    = "nav-link",
+    href     = url_outro_idioma(),
+    target   = "_top",
+    hreflang = tr("en", "pt-BR"),
+    lang     = tr("en", "pt-BR"),
+    title    = tr("Open this app in English", "Abrir este app em português"),
+    tr("English", "Português")
+  )
+}
 
 # Definição única do tema. O Dockerfile compila este mesmo preset no build,
 # e os apps reaproveitam o cache do sass.
@@ -221,6 +249,7 @@ pagina_tema <- function(titulo, ..., descricao, versao = tr("0.2 (novembro de 20
     bslib::nav_spacer(),
     bslib::nav_panel(tr("Sobre", "About"), value = "sobre", pagina_sobre(titulo, descricao, versao, referencias)),
     bslib::nav_item(shiny::tags$a(class = "nav-link", href = url_temas, target = "_top", tr("Outros temas", "Other topics"))),
+    bslib::nav_item(botao_idioma()),
     bslib::nav_item(bslib::input_dark_mode(id = "modo"))
   )
 }
