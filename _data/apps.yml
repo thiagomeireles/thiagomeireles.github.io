@@ -1,5 +1,5 @@
 # Apps do "Estatística na prática" (um app Shiny por tópico, no Space do Hugging Face)
-# Autor: Thiago Meireles | Atualizado: 2026-12-03
+# Autor: Thiago Meireles | Atualizado: 2026-12-04
 # Lido por _includes/busca-apps.html (busca e tags em /aplicativos/ e /en/apps/), por _layouts/apps-tema.html
 # (cartões dos tópicos com app, que levam à tela cheia), por _layouts/app-tela-cheia.html
 # (páginas apps/<slug>/ e apps/en/<slug_en ou slug>/) e por _app_scripts/hf-space/montar_apps.R,
@@ -35,17 +35,6 @@
   tags_en: [variables, categorical, numerical, nominal, ordinal, discrete, continuous, descriptive statistics, mean, median, mode, standard deviation, histogram, boxplot, bar chart, quiz]
   publicado: "2026-11-19"
 
-- slug: distribuicoes-frequencia
-  slug_en: frequency-distributions
-  tema: descricao-dados
-  titulo: Distribuições de frequência e gráficos
-  title: Frequency distributions and graphs
-  descricao: Tabela de frequências, gráfico de barras, histograma com densidade e ramo-e-folhas, e o histograma como estimador da densidade, com a largura ótima pelo MISE, a KDE, as estatísticas de ordem e a distribuição empírica.
-  description: Frequency tables, bar graphs, density histograms and stem-and-leaf plots, plus the histogram as a density estimator, with the optimal bin width by MISE, the KDE, order statistics and the empirical CDF.
-  tags: [distribuição de frequências, tabela de frequências, frequência relativa, frequência acumulada, gráfico de barras, gráfico de setores, histograma, densidade de frequência, classes, ramo-e-folhas, estimação não paramétrica, largura das classes, MISE, validação cruzada, KDE, kernel, estatísticas de ordem, distribuição empírica, cdf empírica]
-  tags_en: [frequency distribution, frequency table, relative frequency, cumulative frequency, bar graph, pie chart, histogram, density, bins, stem-and-leaf, nonparametric estimation, bin width, MISE, cross-validation, KDE, kernel, order statistics, empirical distribution, empirical CDF]
-  publicado: "2026-11-25"
-
 - slug: posicao-dispersao
   slug_en: center-spread
   tema: descricao-dados
@@ -55,6 +44,17 @@
   description: Mean, median, quantiles, variance, standard deviation, box plot and z-score under Morettin and Bussab's and Agresti and Finlay's conventions, with the symmetry plot, Empirical Rule versus Chebyshev, breakdown point and Huber's M-estimator.
   tags: [medidas de posição, medidas de dispersão, média, mediana, quantis, quartis, distância interquartil, IQR, variância, desvio padrão, desvio médio, DAM, MAD, box plot, boxplot, cinco números, pontos exteriores, outliers, gráfico de simetria, escore z, padronização, regra empírica, Chebyshev, robustez, ponto de ruptura, média aparada, Huber, regressão quantílica]
   tags_en: [measures of center, measures of spread, mean, median, quantiles, quartiles, interquartile range, IQR, variance, standard deviation, mean absolute deviation, MAD, box plot, boxplot, five-number summary, outliers, symmetry plot, z-score, standardization, Empirical Rule, Chebyshev, robustness, breakdown point, trimmed mean, Huber, quantile regression]
+  publicado: "2026-11-25"
+
+- slug: distribuicoes-frequencia
+  slug_en: frequency-distributions
+  tema: descricao-dados
+  titulo: Distribuições de frequência e gráficos
+  title: Frequency distributions and graphs
+  descricao: Tabela de frequências, gráfico de barras, histograma com densidade e ramo-e-folhas, e o histograma como estimador da densidade, com a largura ótima pelo MISE, a KDE, as estatísticas de ordem e a distribuição empírica.
+  description: Frequency tables, bar graphs, density histograms and stem-and-leaf plots, plus the histogram as a density estimator, with the optimal bin width by MISE, the KDE, order statistics and the empirical CDF.
+  tags: [distribuição de frequências, tabela de frequências, frequência relativa, frequência acumulada, gráfico de barras, gráfico de setores, histograma, densidade de frequência, classes, ramo-e-folhas, estimação não paramétrica, largura das classes, MISE, validação cruzada, KDE, kernel, estatísticas de ordem, distribuição empírica, cdf empírica]
+  tags_en: [frequency distribution, frequency table, relative frequency, cumulative frequency, bar graph, pie chart, histogram, density, bins, stem-and-leaf, nonparametric estimation, bin width, MISE, cross-validation, KDE, kernel, order statistics, empirical distribution, empirical CDF]
   publicado: "2026-11-25"
 
 - slug: bidimensional
