@@ -164,7 +164,7 @@ texto_execucao <- function() {
 # Referência de livro no padrão APA (7ª ed.): Autor, A. A., & Autor, B. B. (ano).
 # Título em itálico (n.ª ed.). Editora. `edicao` é o número da edição; o
 # ordinal sai no idioma do app (6ª ed. em pt, 6th ed. em en).
-referencia_livro <- function(autores, ano, titulo, editora, edicao = NULL) {
+referencia_livro <- function(autores, ano, titulo, editora = NULL, edicao = NULL, url = NULL) {
   ordinal <- function(n) {
     if (identical(idioma, "en")) {
       sufixo <- if (n %% 100 %in% 11:13) "th" else c("th", "st", "nd", "rd", rep("th", 6))[n %% 10 + 1]
@@ -178,7 +178,10 @@ referencia_livro <- function(autores, ano, titulo, editora, edicao = NULL) {
   shiny::tags$li(shiny::HTML(paste0(
     esc(autores), " (", ano, "). <em>", esc(titulo), "</em>",
     if (!is.null(edicao)) paste0(" (", ordinal(edicao), ")"),
-    ". ", esc(editora), "."
+    ".",
+    if (!is.null(editora)) paste0(" ", esc(editora), "."),
+    # APA 7: livro on-line termina na URL, sem ponto final
+    if (!is.null(url)) paste0(" ", esc(url))
   )))
 }
 

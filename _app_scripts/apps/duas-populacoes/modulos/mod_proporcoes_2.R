@@ -22,18 +22,20 @@ texto_proporcoes_2 <- function() {
         "de confiança de Wald estima as variâncias separadamente, \\(\\text{ep} = \\sqrt{\\hat{p}_1(1 - \\hat{p}_1)/n_1 + \\hat{p}_2(1 - \\hat{p}_2)/n_2}\\)",
         "(válido com pelo menos 10 sucessos e 10 fracassos em cada grupo), ao passo que o teste de \\(H_0: p_1 = p_2\\)",
         "impõe um valor comum estimado por \\(\\hat{p} = (k_1 + k_2)/(n_1 + n_2)\\) e usa \\(\\text{ep}_0 = \\sqrt{\\hat{p}(1 - \\hat{p})(1/n_1 + 1/n_2)}\\)",
-        "em \\(Z = (\\hat{p}_1 - \\hat{p}_2)/\\text{ep}_0\\), cujo quadrado coincide com o qui-quadrado de Pearson sem",
-        "correção de continuidade (Morettin e Bussab, seção 13.5; Agresti e Finlay, seção 7.2, pp. 188–190)."
+        "em \\(Z = (\\hat{p}_1 - \\hat{p}_2)/\\text{ep}_0\\) (Morettin e Bussab, seção 13.5, eqs. 13.35 e 13.36, pp. 387–388),",
+        "cujo quadrado coincide com o qui-quadrado de Pearson sem correção de continuidade (Agresti e Finlay, seção 8.3,",
+        "p. 231)."
       ),
       shiny::p(
         "Quando alguma célula tem menos de 5 observações esperadas ou observadas, a aproximação normal perde validade.",
         "Condicionando na soma suficiente sob \\(H_0\\), \\(S = K_1 + K_2 = s\\), Casella e Berger (seção 8.3.4,",
-        "Exemplo 8.3.30) mostram que \\(K_1 \\mid S = s \\sim \\text{Hipergeométrica}(n_1 + n_2,\\,n_1,\\,s)\\),",
+        "Exemplo 8.3.30, com a derivação no Exercício 8.48) obtêm \\(K_1 \\mid S = s \\sim \\text{Hipergeométrica}(n_1 + n_2,\\,n_1,\\,s)\\),",
         "originando o teste exato de Fisher; para o intervalo em amostras pequenas, Agresti e Caffo (2000) e Agresti e",
         "Finlay (seção 7.6, pp. 204–205) somam um sucesso e um fracasso a cada amostra (\\(\\tilde{p}_i = (k_i + 1)/(n_i + 2)\\)).",
         "Além disso, quando \\(p_1\\) e \\(p_2\\) estão muito perto de zero, a diferença absoluta esconde efeitos",
         "substantivos que aparecem com clareza no risco relativo \\(\\hat{p}_1/\\hat{p}_2\\) ou na razão de chances",
-        "(Agresti e Finlay, seção 7.1, p. 186; Casella e Berger, Exemplo 5.5.19)."
+        "(risco relativo: Agresti e Finlay, seção 7.1, p. 186; razão de chances: seção 8.4, pp. 235–236, e Casella e",
+        "Berger, Exemplo 5.5.19)."
       ),
       shiny::p(
         "Já em amostras dependentes — os mesmos \\(n\\) itens ou sujeitos classificados duas vezes numa tabela \\(2 \\times 2\\)",
@@ -61,18 +63,19 @@ texto_proporcoes_2 <- function() {
         "confidence interval estimates separate variances, \\(\\text{se} = \\sqrt{\\hat{p}_1(1 - \\hat{p}_1)/n_1 + \\hat{p}_2(1 - \\hat{p}_2)/n_2}\\)",
         "(valid with at least 10 successes and 10 failures per group), whereas testing \\(H_0: p_1 = p_2\\) pools both",
         "samples into \\(\\hat{p} = (k_1 + k_2)/(n_1 + n_2)\\) and uses \\(\\text{se}_0 = \\sqrt{\\hat{p}(1 - \\hat{p})(1/n_1 + 1/n_2)}\\)",
-        "in \\(Z = (\\hat{p}_1 - \\hat{p}_2)/\\text{se}_0\\), whose square matches Pearson's chi-squared statistic without",
-        "continuity correction (Morettin and Bussab, section 13.5; Agresti and Finlay, section 7.2, pp. 188–190)."
+        "in \\(Z = (\\hat{p}_1 - \\hat{p}_2)/\\text{se}_0\\) (Morettin and Bussab, section 13.5, eqs. 13.35 and 13.36,",
+        "pp. 387–388), whose square matches Pearson's chi-squared statistic without continuity correction (Agresti and",
+        "Finlay, section 8.3, p. 231)."
       ),
       shiny::p(
         "Whenever a cell count drops below 5, the normal approximation breaks down. Conditioning on the null sufficient",
-        "statistic \\(S = K_1 + K_2 = s\\), Casella and Berger (section 8.3.4, Example 8.3.30) show that",
+        "statistic \\(S = K_1 + K_2 = s\\), Casella and Berger (section 8.3.4, Example 8.3.30, derived in Exercise 8.48) obtain",
         "\\(K_1 \\mid S = s \\sim \\text{Hypergeometric}(n_1 + n_2,\\,n_1,\\,s)\\), yielding Fisher's exact test; for",
         "small-sample interval estimation, Agresti and Caffo (2000) and Agresti and Finlay (section 7.6, pp. 204–205) add",
         "one success and one failure to each group (\\(\\tilde{p}_i = (k_i + 1)/(n_i + 2)\\)). Moreover, when both",
         "\\(p_1\\) and \\(p_2\\) lie near zero, the raw difference masks large multiplicative effects captured by the",
-        "relative risk \\(\\hat{p}_1/\\hat{p}_2\\) or odds ratio (Agresti and Finlay, section 7.1, p. 186; Casella and",
-        "Berger, Example 5.5.19)."
+        "relative risk \\(\\hat{p}_1/\\hat{p}_2\\) or odds ratio (relative risk: Agresti and Finlay, section 7.1, p. 186; odds ratio: section 8.4,",
+        "pp. 235–236, and Casella and Berger, Example 5.5.19)."
       ),
       shiny::p(
         "In dependent samples — the same \\(n\\) items or subjects classified twice in a \\(2 \\times 2\\) matched-pairs",
@@ -102,15 +105,17 @@ cuidados_proporcoes_2 <- function() {
       ),
       "Correção de continuidade no R vs. livros-texto" = paste(
         "stats::prop.test() e stats::mcnemar.test() aplicam correção de continuidade de Yates por padrão; para reproduzir",
-        "o Z² = χ² de Morettin e Bussab (seção 13.5) e Agresti e Finlay (seções 7.2 e 7.6), é preciso correct = FALSE."
+        "o Z da eq. 13.36 de Morettin e Bussab (seção 13.5, p. 388), o Z² = χ² de Agresti e Finlay (seção 8.3, p. 231) e o z de McNemar (seção 7.6, p. 202),",
+        "é preciso correct = FALSE."
       ),
       "Fisher bilateral não é o dobro do unilateral" = paste(
-        "quando n₁ ≠ n₂, a distribuição hipergeométrica sob H₀ é assimétrica; stats::fisher.test() soma todas as tabelas",
+        "a distribuição hipergeométrica sob H₀ em geral é assimétrica (salvo casos especiais, como n₁ = n₂); stats::fisher.test() soma todas as tabelas",
         "com probabilidade menor ou igual à observada (0,0075 no Exemplo 7.9, e não 2 × 0,0068 = 0,0136; seção 7.6, p. 204)."
       ),
       "Modelo de Probabilidade Linear e heterocedasticidade" = shiny::tagList(
         "regredir Y ∈ {0, 1} numa variável ", shiny::em("dummy"), " reproduz p̂₁ − p̂₂, mas Var(Y | D) = p(D)[1 − p(D)] varia entre os grupos sempre ",
-        "que p₁ ≠ p₂, exigindo erros-padrão robustos em regressão (Wooldridge, seção 7.5, eq. 7.30)."
+        "que p₁ ≠ p₂; os erros-padrão usuais de MQO deixam de ser válidos em geral e devem ser trocados pelos robustos à ",
+        "heterocedasticidade (Wooldridge, seção 7.5, eq. 7.30, pp. 251–252; seções 8.2 e 8.5)."
       )
     ),
     list(
@@ -119,16 +124,18 @@ cuidados_proporcoes_2 <- function() {
         "disagree slightly, because only the test enforces p₁ = p₂ inside the variance (Agresti and Finlay, section 7.2, pp. 188–190)."
       ),
       "Continuity correction in R vs. textbooks" = paste(
-        "stats::prop.test() and stats::mcnemar.test() apply Yates's continuity correction by default; reproducing the",
-        "Z² = χ² formulas in Morettin and Bussab (section 13.5) and Agresti and Finlay (sections 7.2 and 7.6) requires correct = FALSE."
+        "stats::prop.test() and stats::mcnemar.test() apply Yates's continuity correction by default; reproducing",
+        "Morettin and Bussab's eq. 13.36 Z (section 13.5, p. 388), Agresti and Finlay's Z² = χ² (section 8.3, p. 231) and McNemar's z (section 7.6, p. 202)",
+        "requires correct = FALSE."
       ),
       "Two-sided Fisher p-value is not twice one-sided" = paste(
-        "whenever n₁ ≠ n₂, the null hypergeometric distribution is skewed; stats::fisher.test() sums all tables with",
+        "the null hypergeometric distribution is generally skewed (except in special cases such as n₁ = n₂); stats::fisher.test() sums all tables with",
         "probability ≤ the observed table (0.0075 in Example 7.9 rather than 2 × 0.0068 = 0.0136; section 7.6, p. 204)."
       ),
       "Linear Probability Model and heteroscedasticity" = paste(
         "regressing Y ∈ {0, 1} on a group dummy recovers p̂₁ − p̂₂, but Var(Y | D) = p(D)[1 − p(D)] differs across groups",
-        "whenever p₁ ≠ p₂, requiring heteroscedasticity-robust standard errors in OLS (Wooldridge, section 7.5, eq. 7.30)."
+        "whenever p₁ ≠ p₂; the usual OLS standard errors are then not generally valid and should be replaced by",
+        "heteroskedasticity-robust ones (Wooldridge, section 7.5, eq. 7.30, pp. 251–252; sections 8.2 and 8.5)."
       )
     )
   )
@@ -370,23 +377,38 @@ mod_proporcoes_2_server <- function(id, modo = shiny::reactive("light")) {
     output$vb_stat_p2_titulo <- shiny::renderText({
       r <- res()
       if (identical(r$desenho, "indep")) {
-        if (r$usa_fisher) tr("Fisher exato / Z combinado", "Fisher exact / pooled Z") else tr("Teste Z (p̂ combinado sob H₀)", "Z test (pooled p̂ under H₀)")
+        if (r$usa_fisher) tr("Teste exato de Fisher (célula < 5)", "Fisher's exact test (cell < 5)") else tr("Teste Z (p̂ combinado sob H₀)", "Z test (pooled p̂ under H₀)")
+      } else if (r$usa_binom) {
+        tr("McNemar exato (binomial, ≤ 20 discordantes)", "Exact McNemar (binomial, ≤ 20 discordant)")
       } else {
         tr("Teste de McNemar (discordantes)", "McNemar's test (discordant pairs)")
       }
     })
 
+    # O valor ao lado de Z é sempre o valor-p normal; o exato (Fisher ou binomial) vai em destaque
+    # quando é ele que decide, para não juntar a estatística de um teste ao valor-p de outro
+    decide_exato <- function(r) {
+      if (identical(r$desenho, "indep")) r$usa_fisher else r$usa_binom
+    }
+
     output$vb_stat_p2 <- shiny::renderText({
       r <- res()
-      sprintf("Z = %s (%s)", fmt_num(r$z, 2), fmt_rot_p(r$valor_p_decisao, 4))
+      if (decide_exato(r)) {
+        rot <- if (identical(r$desenho, "indep")) "Fisher" else tr("Binomial", "Binomial")
+        sprintf("%s: %s", rot, fmt_rot_p(r$valor_p_decisao, 4))
+      } else {
+        sprintf("Z = %s (%s)", fmt_num(r$z, 2), fmt_rot_p(r$valor_p_z, 4))
+      }
     })
 
     output$vb_stat_p2_sub <- shiny::renderText({
       r <- res()
-      if (identical(r$desenho, "indep")) {
+      if (decide_exato(r)) {
+        sprintf(tr("Z = %s (normal: %s)", "Z = %s (normal: %s)"), fmt_num(r$z, 2), fmt_rot_p(r$valor_p_z, 4))
+      } else if (identical(r$desenho, "indep")) {
         sprintf("p̂ = %s | Fisher: %s", fmt_num(r$p_comb, dig_dif(r)), fmt_valor_p(r$valor_p_fisher, 4))
       } else {
-        sprintf("χ² = %s | Binomial: %s", fmt_num(r$qui2, 2), fmt_valor_p(r$valor_p_binom, 4))
+        sprintf(tr("χ² = %s | Binomial: %s", "χ² = %s | Binomial: %s"), fmt_num(r$qui2, 2), fmt_valor_p(r$valor_p_binom, 4))
       }
     })
 
@@ -527,10 +549,11 @@ mod_proporcoes_2_server <- function(id, modo = shiny::reactive("light")) {
       r <- res()
       sprintf(
         tr(
-          "Comparação de duas proporções (%s) com diferença %s, estatística Z %s e valor-p %s.",
-          "Two-proportion comparison (%s) with difference %s, Z statistic %s and p-value %s."
+          "Comparação de duas proporções (%s) com diferença %s, estatística Z %s e valor-p da decisão %s.",
+          "Two-proportion comparison (%s) with difference %s, Z statistic %s and decision p-value %s."
         ),
-        r$desenho, fmt_pct(r$dif, 2), fmt_num(r$z, 2), fmt_valor_p(r$valor_p_decisao, 4)
+        if (identical(r$desenho, "indep")) tr("amostras independentes", "independent samples") else tr("pares dependentes", "dependent pairs"),
+        fmt_pct(r$dif, 2), fmt_num(r$z, 2), fmt_valor_p(r$valor_p_decisao, 4)
       )
     }))
 

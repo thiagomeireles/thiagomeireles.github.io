@@ -26,7 +26,7 @@ c(list.files(pasta_comum, pattern = "\\.R$", full.names = TRUE), modulos) |>
 
 ui <- pagina_tema(
   titulo = tr("Comparação de duas populações", "Comparing two populations"),
-  versao = tr("0.2 (dezembro de 2026)", "0.2 (December 2026)"),
+  versao = tr("0.3 (dezembro de 2026)", "0.3 (December 2026)"),
   descricao = tr(
     paste(
       "Como comparar dois grupos na inferência estatística: amostras independentes (teste F de variâncias, t",
@@ -38,8 +38,8 @@ ui <- pagina_tema(
       "nula aguda de Fisher (exato ou por Monte Carlo em médias, medianas e postos) e compara seu poder e tamanho",
       "empírico aos de t e Wilcoxon sob assimetria, contaminação por outliers e heterocedasticidade. O conteúdo segue",
       "Morettin e Bussab (Estatística Básica, caps. 4 e 13) e Agresti e Finlay (Statistical Methods for the Social",
-      "Sciences, caps. 7 e 12), com Casella e Berger (Statistical Inference, caps. 5, 8, 9, 10 e 11), Wooldridge",
-      "(Introductory Econometrics, caps. 7 e 13), Lehmann (Nonparametrics, cap. 2) e Cunningham (Causal Inference:",
+      "Sciences, caps. 7, 8 e 12), com Casella e Berger (Statistical Inference, caps. 5, 6, 7, 8, 10 e 11), Wooldridge",
+      "(Introductory Econometrics, caps. 7, 8 e 13), Lehmann (Nonparametrics, cap. 2) e Cunningham (Causal Inference:",
       "The Remix, 2ª ed. online de The Mixtape, cap. 3) no aprofundamento."
     ),
     paste(
@@ -51,9 +51,9 @@ ui <- pagina_tema(
       "menu introduces randomization/permutation testing under Fisher's sharp null (exact enumeration or Monte Carlo",
       "across means, medians and ranks) and compares its empirical power and Type I error against t and Wilcoxon under",
       "skewness, outlier contamination and heteroscedasticity. Content follows Morettin and Bussab (Estatística Básica,",
-      "chs. 4 and 13) and Agresti and Finlay (Statistical Methods for the Social Sciences, chs. 7 and 12), with Casella",
-      "and Berger (Statistical Inference, chs. 5, 8, 9, 10 and 11), Wooldridge (Introductory Econometrics, chs. 7 and",
-      "13), Lehmann (Nonparametrics, ch. 2) and Cunningham (Causal Inference: The Remix, online 2nd ed. of The Mixtape,",
+      "chs. 4 and 13) and Agresti and Finlay (Statistical Methods for the Social Sciences, chs. 7, 8 and 12), with Casella",
+      "and Berger (Statistical Inference, chs. 5, 6, 7, 8, 10 and 11), Wooldridge (Introductory Econometrics, chs. 7, 8",
+      "and 13), Lehmann (Nonparametrics, ch. 2) and Cunningham (Causal Inference: The Remix, online 2nd ed. of The Mixtape,",
       "ch. 3) in the advanced material."
     )
   ),
@@ -66,9 +66,15 @@ ui <- pagina_tema(
     ),
     referencia_livro("Agresti, A., & Finlay, B.", 2009, "Statistical methods for the social sciences", "Pearson Prentice Hall", edicao = 4),
     referencia_livro("Casella, G., & Berger, R. L.", 2002, "Statistical inference", "Duxbury", edicao = 2),
-    referencia_livro("Cunningham, S.", 2021, "Causal inference: The mixtape", "Yale University Press"),
+    referencia_livro("Cunningham, S.", tr("s.d.", "n.d."), "Causal inference: The remix", edicao = 2, url = "https://mixtape.scunning.com"),
     referencia_livro("Lehmann, E. L.", 1975, "Nonparametrics: Statistical methods based on ranks", "Holden-Day"),
     referencia_livro("Morettin, P. A., & Bussab, W. O.", 2010, "Estatística básica", "Saraiva", edicao = 6),
+    referencia_artigo(
+      "Phipson, B., & Smyth, G. K.", 2010,
+      "Permutation p-values should never be zero: Calculating exact p-values when permutations are randomly drawn",
+      "Statistical Applications in Genetics and Molecular Biology", 9, tr("artigo 39", "Article 39"), numero = 1,
+      doi = "10.2202/1544-6115.1585"
+    ),
     referencia_artigo(
       "Welch, B. L.", 1947,
       "The generalization of \"Student's\" problem when several different population variances are involved",

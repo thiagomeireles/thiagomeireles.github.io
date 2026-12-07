@@ -20,24 +20,29 @@ texto_alem_duas_pop <- function() {
         "Em experimentos aleatorizados, a incerteza estatística não precisa vir de uma população normal infinita: pode",
         "vir do próprio mecanismo físico que sorteou quais unidades receberiam o tratamento (Cunningham, capítulo 3,",
         "seção 3.7). Sob a hipótese nula aguda de Fisher (", shiny::em("Fisher's sharp null"), "), \\(H_0: Y_i^1 = Y_i^0\\) para toda",
-        "unidade \\(i\\) (eq. 3.32) — ou, no enquadramento amostral, sob distribuições populacionais idênticas —, os",
-        "dois grupos são permutáveis: qualquer uma das \\(\\binom{n_1 + n_2}{n_1}\\) divisões das observações tem a",
-        "mesma probabilidade \\(1/\\binom{n_1 + n_2}{n_1}\\) sob \\(H_0\\). Quando \\(\\binom{n_1 + n_2}{n_1}\\) é",
+        "unidade \\(i\\) (eq. 3.32), os dois resultados potenciais de cada unidade passam a ser conhecidos, e a",
+        "estatística pode ser recalculada em qualquer atribuição. Se o desenho sorteou \\(n_1\\) tratados entre",
+        "\\(n_1 + n_2\\) unidades, cada uma das \\(\\binom{n_1 + n_2}{n_1}\\) atribuições tem probabilidade",
+        "\\(1/\\binom{n_1 + n_2}{n_1}\\); no enquadramento amostral, o mesmo vale quando as duas distribuições",
+        "populacionais são idênticas. Quando \\(\\binom{n_1 + n_2}{n_1}\\) é",
         "pequeno (como as \\(\\binom{8}{4} = 70\\) atribuições da Tabela 3.8 de Cunningham), enumera-se a distribuição",
         "exata; quando é grande, sorteiam-se \\(B\\) permutações e calcula-se \\((1 + \\#\\{|T^*| \\ge |T_{\\text{obs}}|\\})/(1 + B)\\),",
-        "que preserva a validade exata \\(P_{H_0}(p \\le \\alpha) \\le \\alpha\\) (Casella e Berger, Teorema 8.3.27)."
+        "que mantém a validade \\(P_{H_0}(p \\le \\alpha) \\le \\alpha\\) para qualquer \\(B\\) (Phipson e Smyth, 2010).",
+        "A enumeração completa já é válida por construção: é um valor-p condicional dado o conjunto combinado das",
+        "observações, cujas estatísticas de ordem são suficientes sob \\(H_0\\) (Casella e Berger, Exemplo 6.2.5,",
+        "eq. 8.3.10 e Definição 8.3.26)."
       ),
       shiny::p(
         "A flexibilidade central da inferência por aleatorização está na escolha da estatística \\(T\\) (Cunningham,",
         "seção 3.7, eqs. 3.34–3.37). Permutar a diferença de médias \\(|\\bar{X}_1 - \\bar{X}_2|\\) dispensa normalidade",
-        "para controlar o Erro Tipo I, mas continua sensível a caudas pesadas no poder, uma vez que a média amostral tem",
-        "ponto de ruptura igual a zero (Casella e Berger, seção 10.2.1, Definição 10.2.2). Já permutar a diferença de",
-        "medianas (ponto de ruptura de 50%) ou a diferença de postos médios — cuja distribuição exata de permutação é",
-        "precisamente o teste de Wilcoxon-Mann-Whitney (Agresti e Finlay, seção 7.7, p. 205) — protege o poder sob",
-        "assimetria forte e contaminação por ", shiny::em("outliers"), ", perdendo muito pouco sob normalidade: a eficiência relativa",
-        "assintótica frente ao teste \\(t\\) é de \\(3/\\pi \\approx 95{,}5\\%\\) para o Wilcoxon (Lehmann, 1975) e de",
-        "\\(2/\\pi \\approx 63{,}7\\%\\) para a mediana amostral, subindo a \\(200\\%\\) na dupla exponencial (Casella e",
-        "Berger, Exemplo 10.2.4)."
+        "para controlar o Erro Tipo I sob permutabilidade, mas o poder continua sensível a caudas pesadas, uma vez que a",
+        "média amostral tem ponto de ruptura igual a zero (Casella e Berger, seção 10.2.1, Definição 10.2.2). Já permutar",
+        "a diferença de medianas (ponto de ruptura de 50%) ou a diferença de postos médios — cuja distribuição exata de",
+        "permutação é precisamente o teste de Wilcoxon-Mann-Whitney (Agresti e Finlay, seção 7.7, p. 205) — protege o",
+        "poder sob assimetria forte e contaminação por ", shiny::em("outliers"), ". Sob normalidade, o Wilcoxon perde pouco: sua",
+        "eficiência relativa assintótica frente ao teste \\(t\\) é \\(3/\\pi \\approx 95{,}5\\%\\) (Lehmann, 1975). A mediana",
+        "perde mais; como estimador, tem eficiência \\(2/\\pi \\approx 64\\%\\) em relação à média na normal e \\(200\\%\\)",
+        "na dupla exponencial (Casella e Berger, Definição 10.1.16 e Exemplo 10.2.4)."
       ),
       shiny::p(
         class = "mb-0",
@@ -51,13 +56,17 @@ texto_alem_duas_pop <- function() {
       shiny::p(
         "In randomized experiments, statistical inference does not have to rely on an infinite normal superpopulation:",
         "it can rest directly on the known random assignment of units to treatment and control (Cunningham, chapter 3,",
-        "section 3.7). Under Fisher's sharp null hypothesis, \\(H_0: Y_i^1 = Y_i^0\\) for every unit \\(i\\) (eq. 3.32)",
-        "— or, in the two-sample model, under identical population distributions —, group labels are exchangeable:",
-        "every one of the \\(\\binom{n_1 + n_2}{n_1}\\) partitions is equally likely under \\(H_0\\). When",
+        "section 3.7). Under Fisher's sharp null hypothesis, \\(H_0: Y_i^1 = Y_i^0\\) for every unit \\(i\\) (eq. 3.32),",
+        "both potential outcomes of each unit are known, so the statistic can be recomputed under any assignment. If",
+        "the design drew \\(n_1\\) treated units out of \\(n_1 + n_2\\), each of the \\(\\binom{n_1 + n_2}{n_1}\\)",
+        "assignments has probability \\(1/\\binom{n_1 + n_2}{n_1}\\); in the two-sample sampling model, the same holds",
+        "when both population distributions are identical. When",
         "\\(\\binom{n_1 + n_2}{n_1}\\) is small (such as the \\(\\binom{8}{4} = 70\\) assignments in Cunningham's Table 3.8),",
         "all partitions are enumerated exactly; when it is astronomical, drawing \\(B\\) random permutations and computing",
-        "\\((1 + \\#\\{|T^*| \\ge |T_{\\text{obs}}|\\})/(1 + B)\\) preserves exact p-value validity",
-        "\\(P_{H_0}(p \\le \\alpha) \\le \\alpha\\) (Casella and Berger, Theorem 8.3.27)."
+        "\\((1 + \\#\\{|T^*| \\ge |T_{\\text{obs}}|\\})/(1 + B)\\) keeps p-value validity",
+        "\\(P_{H_0}(p \\le \\alpha) \\le \\alpha\\) for any \\(B\\) (Phipson and Smyth, 2010). Full enumeration is valid",
+        "by construction: it is a conditional p-value given the pooled observations, whose order statistics are",
+        "sufficient under \\(H_0\\) (Casella and Berger, Example 6.2.5, eq. 8.3.10 and Definition 8.3.26)."
       ),
       shiny::p(
         "A major advantage of randomization inference is freedom to choose the test statistic \\(T\\) (Cunningham,",
@@ -65,10 +74,11 @@ texto_alem_duas_pop <- function() {
         "to control Type I error under exchangeability, yet still loses power under heavy tails because the sample mean",
         "has breakdown point 0 (Casella and Berger, section 10.2.1, Definition 10.2.2). Permuting the median difference",
         "(50% breakdown point) or the mean-rank difference — whose exact permutation distribution ", shiny::em("is"), " the",
-        "Wilcoxon-Mann-Whitney test (Agresti and Finlay, section 7.7, p. 205) — sustains high power under strong",
-        "skewness and outlier contamination while sacrificing very little under normality: asymptotic relative efficiency",
-        "against \\(t\\) is \\(3/\\pi \\approx 95.5\\%\\) for Wilcoxon (Lehmann, 1975) and \\(2/\\pi \\approx 63.7\\%\\) for",
-        "the sample median, rising to \\(200\\%\\) under the Laplace distribution (Casella and Berger, Example 10.2.4)."
+        "Wilcoxon-Mann-Whitney test (Agresti and Finlay, section 7.7, p. 205) — sustains power under strong skewness and",
+        "outlier contamination. Under normality, Wilcoxon loses little: its asymptotic relative efficiency against \\(t\\)",
+        "is \\(3/\\pi \\approx 95.5\\%\\) (Lehmann, 1975). The median loses more; as an estimator, its efficiency relative to",
+        "the mean is \\(2/\\pi \\approx 64\\%\\) under normality and \\(200\\%\\) under the Laplace distribution (Casella and",
+        "Berger, Definition 10.1.16 and Example 10.2.4)."
       ),
       shiny::p(
         class = "mb-0",
@@ -84,10 +94,11 @@ texto_alem_duas_pop <- function() {
 cuidados_alem_duas_pop <- function() {
   tr(
     list(
-      "Nula aguda (permutabilidade) vs. igualdade só de médias" = paste(
-        "permutar rótulos pressupõe distribuições idênticas sob H₀; quando μ₁ = μ₂ mas σ₁ ≠ σ₂ com n₁ ≠ n₂ (preset de",
-        "heterocedasticidade desbalanceada), a permutação ingênua de X̄₁ − X̄₂ deixa de controlar o Erro Tipo I, ao",
-        "contrário do teste t de Welch."
+      "Nula aguda vs. nula fraca (só médias iguais)" = paste(
+        "o teste de permutação é exato para a nula aguda de Fisher (Yᵢ¹ = Yᵢ⁰ para todo i), que implica distribuições",
+        "idênticas nos dois grupos, mas não para a nula fraca H₀: μ₁ = μ₂. Quando μ₁ = μ₂, σ₁ ≠ σ₂ e n₁ ≠ n₂ (cenário de",
+        "heterocedasticidade desbalanceada, com o grupo menor mais disperso), a permutação de X̄₁ − X̄₂ rejeita bem acima",
+        "de α, como o t combinado; no caso inverso, ela fica conservadora. O t de Welch fica perto de α nos dois casos."
       ),
       "Permutação ≠ bootstrap" = shiny::tagList(
         "o ", shiny::em("bootstrap"), " reamostra com reposição para medir incerteza amostral na estimação; o teste de permutação embaralha ",
@@ -95,20 +106,23 @@ cuidados_alem_duas_pop <- function() {
         "exata sob H₀ (Cunningham, seção 3.7)."
       ),
       "Evite valor-p Monte Carlo igual a zero" = paste(
-        "calcular #{|T*| ≥ |T_obs|}/B permite obter p = 0, violando P(p ≤ α) ≤ α para α < 1/(B + 1); somar 1 ao",
-        "numerador e ao denominador contabiliza a própria partição observada entre as permutações válidas."
+        "calcular #{|T*| ≥ |T_obs|}/B pode dar p = 0 e, sob H₀ sem empates, dá P(p ≤ k/B) = (k + 1)/(B + 1) > k/B para",
+        "todo k < B, um valor-p liberal. Somar 1 ao numerador e ao denominador inclui a própria partição observada e",
+        "restaura P(p ≤ α) ≤ α (Phipson e Smyth, 2010)."
       ),
       "O que Wilcoxon realmente testa sob assimetria" = paste(
         "Wilcoxon-Mann-Whitney compara deslocamento de posição apenas quando os dois grupos têm a mesma forma",
         "distribucional; se formas e assimetrias diferirem entre os grupos, ele continua válido para testar distribuições",
-        "idênticas, mas não testa igualdade de médias nem de medianas (Agresti e Finlay, seção 7.7, pp. 205–206)."
+        "idênticas, mas não testa igualdade de médias nem de medianas. Agresti e Finlay (seção 7.7, p. 205) formulam o",
+        "teste com H₀ de distribuições idênticas e Hₐ de deslocamento com a mesma forma."
       )
     ),
     list(
-      "Sharp null (exchangeability) vs. equal means alone" = paste(
-        "permuting group labels assumes identical distributions under H₀; when μ₁ = μ₂ but σ₁ ≠ σ₂ with n₁ ≠ n₂",
-        "(unbalanced heteroscedasticity preset), naive X̄₁ − X̄₂ permutation fails to control Type I error, whereas",
-        "Welch's t test remains calibrated."
+      "Sharp null vs. weak null (equal means only)" = paste(
+        "the permutation test is exact for Fisher's sharp null (Yᵢ¹ = Yᵢ⁰ for every i), which implies identical",
+        "distributions in both groups, but not for the weak null H₀: μ₁ = μ₂. When μ₁ = μ₂, σ₁ ≠ σ₂ and n₁ ≠ n₂",
+        "(unbalanced heteroscedasticity scenario, smaller group more dispersed), permuting X̄₁ − X̄₂ rejects well above α,",
+        "as does pooled t; in the reverse case it turns conservative. Welch's t stays close to α in both cases."
       ),
       "Permutation ≠ bootstrap" = paste(
         "bootstrap resamples with replacement to quantify sampling uncertainty; permutation testing shuffles group labels",
@@ -116,13 +130,15 @@ cuidados_alem_duas_pop <- function() {
         "distribution (Cunningham, section 3.7)."
       ),
       "Never report a zero Monte Carlo p-value" = paste(
-        "computing #{|T*| ≥ |T_obs|}/B can yield p = 0, violating P(p ≤ α) ≤ α for α < 1/(B + 1); adding 1 to numerator",
-        "and denominator includes the observed assignment itself among valid permutations."
+        "computing #{|T*| ≥ |T_obs|}/B can yield p = 0 and, under H₀ without ties, gives P(p ≤ k/B) = (k + 1)/(B + 1) >",
+        "k/B for every k < B, a liberal p-value. Adding 1 to numerator and denominator counts the observed assignment and",
+        "restores P(p ≤ α) ≤ α (Phipson and Smyth, 2010)."
       ),
       "What Wilcoxon actually tests under skewness" = paste(
         "Wilcoxon-Mann-Whitney tests pure location shift only when both groups share the same distributional shape; if",
         "shapes and skewness differ across groups, it remains valid for testing identical distributions, not equality of",
-        "means or medians (Agresti and Finlay, section 7.7, pp. 205–206)."
+        "means or medians. Agresti and Finlay (section 7.7, p. 205) state the test with H₀ of identical distributions and",
+        "Hₐ of a shift with the same shape."
       )
     )
   )
@@ -447,7 +463,7 @@ mod_alem_duas_pop_server <- function(id, modo = shiny::reactive("light")) {
       if (is.null(pm)) {
         if (sim()$p_perm <= input$alpha_perm) tr("Rejeitar H₀", "Reject H₀") else tr("Não rejeitar H₀", "Do not reject H₀")
       } else {
-        sprintf("Wilcoxon %s vs. t %s", fmt_pct(pm$taxa_wilcox, 1), fmt_pct(pm$taxa_welch, 1))
+        sprintf("Wilcoxon %s vs. Welch %s", fmt_pct(pm$taxa_wilcox, 1), fmt_pct(pm$taxa_welch, 1))
       }
     })
 
@@ -458,8 +474,8 @@ mod_alem_duas_pop_server <- function(id, modo = shiny::reactive("light")) {
         sprintf("n₁ = %d, n₂ = %d", length(s$x), length(s$y))
       } else {
         sprintf(
-          tr("Perm. média: %s | t comb.: %s", "Mean perm.: %s | Pooled t: %s"),
-          fmt_pct(pm$taxa_perm_media, 1), fmt_pct(pm$taxa_pooled, 1)
+          tr("Perm. média: %s | perm. mediana: %s | t comb.: %s", "Mean perm.: %s | median perm.: %s | pooled t: %s"),
+          fmt_pct(pm$taxa_perm_media, 1), fmt_pct(pm$taxa_perm_mediana, 1), fmt_pct(pm$taxa_pooled, 1)
         )
       }
     })
@@ -489,10 +505,23 @@ mod_alem_duas_pop_server <- function(id, modo = shiny::reactive("light")) {
         postos = tr("Diferença de postos médios sob permutação", "Permuted mean-rank difference")
       )
 
-      bins_uso <- if (s$exato) min(21L, max(9L, length(unique(round(s$diffs_perm, 6))))) else 30L
+      # Na enumeração exata a distribuição é discreta: uma barra por valor, para que as barras em ±|observado|
+      # (que entram no valor-p) apareçam inteiras; no Monte Carlo, histograma comum
+      camada_dist <- if (s$exato) {
+        df_cont <- stats::aggregate(
+          list(n = rep(1L, nrow(df))),
+          by = list(diff = round(df$diff, 6), extremo = df$extremo),
+          FUN = sum
+        )
+        valores <- sort(unique(df_cont$diff))
+        largura <- if (length(valores) > 1) 0.8 * min(diff(valores)) else 0.5
+        ggplot2::geom_col(data = df_cont, ggplot2::aes(x = diff, y = n, fill = extremo), width = largura, alpha = 0.88)
+      } else {
+        ggplot2::geom_histogram(bins = 30L, colour = pal$fundo, alpha = 0.88)
+      }
 
       ggplot2::ggplot(df, ggplot2::aes(x = diff, fill = extremo)) +
-        ggplot2::geom_histogram(bins = bins_uso, colour = pal$fundo, alpha = 0.88) +
+        camada_dist +
         ggplot2::geom_vline(
           xintercept = c(-corte, corte),
           colour = pal$referencia, linetype = "dashed", linewidth = 0.95
@@ -512,8 +541,8 @@ mod_alem_duas_pop_server <- function(id, modo = shiny::reactive("light")) {
             )
           } else {
             sprintf(
-              tr("B = %s permutações | t Welch = %s | Wilcoxon = %s", "B = %s permutations | Welch t = %s | Wilcoxon = %s"),
-              fmt_num(s$n_particoes, 0), fmt_valor_p(s$p_t_we, 4), fmt_valor_p(s$p_wilcox, 4)
+              tr("B = %s permutações | t de Welch: %s | Wilcoxon: %s", "B = %s permutations | Welch's t: %s | Wilcoxon: %s"),
+              fmt_num(s$n_particoes, 0), fmt_rot_p(s$p_t_we, 4), fmt_rot_p(s$p_wilcox, 4)
             )
           },
           x = rot_x,
@@ -586,12 +615,14 @@ mod_alem_duas_pop_server <- function(id, modo = shiny::reactive("light")) {
       df_p <- data.frame(
         Metodo = c(
           tr("Permutação (média)", "Permutation (mean)"),
-          "t de Welch",
+          tr("Permutação (mediana)", "Permutation (median)"),
+          tr("t de Welch", "Welch's t"),
           tr("t combinado", "Pooled t"),
           "Wilcoxon / Mann-Whitney"
         ),
         Taxa = c(
           fmt_pct(pm$taxa_perm_media, 1),
+          fmt_pct(pm$taxa_perm_mediana, 1),
           fmt_pct(pm$taxa_welch, 1),
           fmt_pct(pm$taxa_pooled, 1),
           fmt_pct(pm$taxa_wilcox, 1)

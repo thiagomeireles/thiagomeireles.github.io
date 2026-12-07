@@ -170,8 +170,8 @@ presets_independentes <- function() {
       diff_mu = 3.5, sd1 = 7.5, sd2 = 7.5, n1 = 29L, n2 = 26L,
       m1_res = 3.01, s1_res = 7.31, n1_res = 29L, m2_res = -0.45, s2_res = 7.99, n2_res = 26L,
       nota = tr(
-        "Ex. 7.7 (seções 7.5 e 7.7, Tabelas 7.5, 7.6 e 12.21, pp. 198–200, 206 e 396): variação de peso (lb) em meninas com anorexia sob terapia cognitivo-comportamental (n₁ = 29, x̄₁ = 3,01, s₁ = 7,31) vs. controle (n₂ = 26, x̄₂ = −0,45, s₂ = 7,99). Com desvios parecidos, t combinado (1,68, gl = 53, valor-p = 0,0996) e t de Welch (1,67, gl = 50,97; 51 em Morettin e Bussab, 50 truncado no SPSS da Tabela 7.6; valor-p = 0,1015) praticamente coincidem, assim como Wilcoxon (valor-p = 0,1111) e P̂(X₁ > X₂) = 0,626 (0,63 no livro).",
-        "Ex. 7.7 (sections 7.5 and 7.7, Tables 7.5, 7.6 and 12.21, pp. 198–200, 206 and 396): weight change (lb) in girls with anorexia under cognitive behavioral therapy (n₁ = 29, x̄₁ = 3.01, s₁ = 7.31) vs. control (n₂ = 26, x̄₂ = −0.45, s₂ = 7.99). With similar spread, pooled t (1.68, df = 53, p-value = 0.0996) and Welch's t (1.67, df = 50.97; 51 in Morettin and Bussab, 50 truncated in SPSS Table 7.6; p-value = 0.1015) nearly match, alongside Wilcoxon (p-value = 0.1111) and P̂(X₁ > X₂) = 0.626 (0.63 in the book)."
+        "Ex. 7.7 (seções 7.5 e 7.7, Tabelas 7.5, 7.6 e 12.21, pp. 198–200, 206 e 396): variação de peso (lb) em meninas com anorexia sob terapia cognitivo-comportamental (n₁ = 29, x̄₁ = 3,01, s₁ = 7,31) vs. controle (n₂ = 26, x̄₂ = −0,45, s₂ = 7,99). Com desvios parecidos, t combinado (1,68, gl = 53, valor-p = 0,0996) e t de Welch (1,67, gl = 50,97; 51 pela regra de arredondamento de Morettin e Bussab, p. 371; 50 truncado no SPSS da Tabela 7.6; valor-p = 0,1015) praticamente coincidem, assim como Wilcoxon (valor-p = 0,1111) e P̂(X₁ > X₂) = 0,626 (0,63 no livro).",
+        "Ex. 7.7 (sections 7.5 and 7.7, Tables 7.5, 7.6 and 12.21, pp. 198–200, 206 and 396): weight change (lb) in girls with anorexia under cognitive behavioral therapy (n₁ = 29, x̄₁ = 3.01, s₁ = 7.31) vs. control (n₂ = 26, x̄₂ = −0.45, s₂ = 7.99). With similar spread, pooled t (1.68, df = 53, p-value = 0.0996) and Welch's t (1.67, df = 50.97; 51 under Morettin and Bussab's rounding rule, p. 371; 50 truncated in SPSS Table 7.6; p-value = 0.1015) nearly match, alongside Wilcoxon (p-value = 0.1111) and P̂(X₁ > X₂) = 0.626 (0.63 in the book)."
       )
     ),
     af_7_3 = list(
@@ -183,8 +183,8 @@ presets_independentes <- function() {
       diff_mu = 14, sd1 = 16, sd2 = 32, n1 = 25L, n2 = 25L,
       m1_res = 37, s1_res = 16, n1_res = 733L, m2_res = 23, s2_res = 32, n2_res = 1219L,
       nota = tr(
-        "Exs. 7.3–7.4 (seções 7.1 e 7.3, Tabela 7.1, pp. 183 e 191–193): minutos diários cozinhando e lavando louça no Reino Unido (mulheres: n₁ = 733, x̄₁ = 37, s₁ = 16; homens: n₂ = 1.219, x̄₂ = 23, s₂ = 32). Como s₂ = 2s₁ e o grupo maior é mais disperso, o erro padrão de Welch (1,09, t = 12,84, gl = 1.896,0, IC 95% [11,86; 16,14]) é menor que o combinado (1,27, t = 11,04), pois S_p = 27,12 puxa para cima a variância atribuída ao grupo menor.",
-        "Exs. 7.3–7.4 (sections 7.1 and 7.3, Table 7.1, pp. 183 and 191–193): daily minutes spent cooking and washing up in Britain (women: n₁ = 733, x̄₁ = 37, s₁ = 16; men: n₂ = 1,219, x̄₂ = 23, s₂ = 32). Because s₂ = 2s₁ and the larger group is more variable, Welch's standard error (1.09, t = 12.84, df = 1,896.0, 95% CI [11.86, 16.14]) is smaller than the pooled SE (1.27, t = 11.04), since S_p = 27.12 inflates the variance assigned to the smaller group."
+        "Exs. 7.3–7.4 (seções 7.1 e 7.3, Tabela 7.1, pp. 183 e 191–193): minutos diários cozinhando e lavando louça na Grã-Bretanha (mulheres: n₁ = 733, x̄₁ = 37, s₁ = 16; homens: n₂ = 1.219, x̄₂ = 23, s₂ = 32; no livro, μ₁ = homens e μ₂ = mulheres). Como s₂ = 2s₁ e o grupo maior é mais disperso, o erro padrão de Welch (1,09, t = 12,84, gl = 1.896,0, IC 95% [11,86; 16,14]) é menor que o combinado (1,27, t = 11,04), pois S_p = 27,12 puxa para cima a variância atribuída ao grupo menor.",
+        "Exs. 7.3–7.4 (sections 7.1 and 7.3, Table 7.1, pp. 183 and 191–193): daily minutes spent cooking and washing up in Britain (women: n₁ = 733, x̄₁ = 37, s₁ = 16; men: n₂ = 1,219, x̄₂ = 23, s₂ = 32; in the book, μ₁ = men and μ₂ = women). Because s₂ = 2s₁ and the larger group is more variable, Welch's standard error (1.09, t = 12.84, df = 1,896.0, 95% CI [11.86, 16.14]) is smaller than the pooled SE (1.27, t = 11.04), since S_p = 27.12 inflates the variance assigned to the smaller group."
       )
     ),
     sim_homoced = list(
@@ -222,8 +222,8 @@ presets_independentes <- function() {
       diff_mu = 4, sd1 = 8, sd2 = 8, n1 = 25L, n2 = 25L,
       m1_res = 37, s1_res = 16, n1_res = 733L, m2_res = 23, s2_res = 32, n2_res = 1219L,
       nota = tr(
-        "Sob cauda direita forte, o teste F acusa falsamente variâncias diferentes mesmo quando σ₁ = σ₂ = 8 (Morettin e Bussab, seção 13.2; Agresti e Finlay, seção 7.5, p. 200), enquanto o teste de postos de Wilcoxon (seção 13.3.2) costuma alcançar menor valor-p que o teste t.",
-        "Under strong right skewness, the F test often falsely flags unequal variances even when σ₁ = σ₂ = 8 (Morettin and Bussab, section 13.2; Agresti and Finlay, section 7.5, p. 200), whereas Wilcoxon's rank-sum test (section 13.3.2) typically achieves a smaller p-value than the t test."
+        "Sob cauda direita forte, o teste F, que pressupõe populações normais (Morettin e Bussab, seção 13.2, p. 365), costuma acusar variâncias diferentes mesmo com σ₁ = σ₂ = 8 (Agresti e Finlay, seção 7.5, p. 200), enquanto o teste de Wilcoxon, três vezes mais eficiente que o t sob populações exponenciais (Morettin e Bussab, seção 13.3.2, p. 381), costuma alcançar menor valor-p que o teste t.",
+        "Under strong right skewness, the F test, which assumes normal populations (Morettin and Bussab, section 13.2, p. 365), often flags unequal variances even with σ₁ = σ₂ = 8 (Agresti and Finlay, section 7.5, p. 200), whereas Wilcoxon's rank-sum test, three times as efficient as t for exponential populations (Morettin and Bussab, section 13.3.2, p. 381), typically achieves a smaller p-value than the t test."
       )
     ),
     livre = list(
@@ -266,16 +266,12 @@ calcular_indep_resumos <- function(m1, s1, n1, m2, s2, n2, alt = c("bilateral", 
   n2 <- as.integer(n2)
   dif <- m1 - m2
 
-  # Teste F de igualdade de variâncias: F = S1^2 / S2^2 ~ F(n1 - 1, n2 - 1)
+  # Teste F de igualdade de variâncias: F = S1^2 / S2^2 ~ F(n1 - 1, n2 - 1). Sempre bilateral:
+  # a alternativa escolhida na interface é para μ1 − μ2, não para σ1² vs. σ2²
   gl_f1 <- n1 - 1L
   gl_f2 <- n2 - 1L
   f_stat <- (s1^2) / (s2^2)
-  p_f <- switch(
-    alt,
-    bilateral = min(1, 2 * min(stats::pf(f_stat, gl_f1, gl_f2), stats::pf(f_stat, gl_f1, gl_f2, lower.tail = FALSE))),
-    maior = stats::pf(f_stat, gl_f1, gl_f2, lower.tail = FALSE),
-    menor = stats::pf(f_stat, gl_f1, gl_f2)
-  )
+  p_f <- min(1, 2 * min(stats::pf(f_stat, gl_f1, gl_f2), stats::pf(f_stat, gl_f1, gl_f2, lower.tail = FALSE)))
   ic_f <- c(
     f_stat / stats::qf(1 - alpha / 2, gl_f1, gl_f2),
     f_stat / stats::qf(alpha / 2, gl_f1, gl_f2)
@@ -396,8 +392,8 @@ presets_pareadas <- function() {
       fonte = "celular", alt = "bilateral", alpha = 0.05,
       diff_par = 2.5, corr_par = 0.80, sd_par = 6, n_par = 25L, outlier_comum = FALSE,
       nota = tr(
-        "Exs. 7.5–7.6 (seção 7.4, Tabelas 7.3 e 7.4, pp. 194–197; Strayer & Johnston, 2001): tempo médio de reação (ms) de 32 universitários num simulador com celular (585,19 ms) e sem celular (534,56 ms). A correlação entre os tempos de cada aluno (r = 0,81) reduz o erro padrão de 19,73 ms (19,7 no livro, se analisados como independentes) para 9,28 ms (t = 5,46, gl = 31, IC 95% [31,70; 69,55]). O aluno 28 é ponto exterior nas duas condições (814 e 960 ms), mas sua diferença (146 ms) não distorce a amostra de Dᵢ.",
-        "Exs. 7.5–7.6 (section 7.4, Tables 7.3 and 7.4, pp. 194–197; Strayer & Johnston, 2001): mean reaction time (ms) of 32 students in a driving simulator with a cell phone (585.19 ms) vs. without (534.56 ms). Strong within-driver correlation (r = 0.81) cuts the standard error from 19.73 ms (19.7 in the book, if treated as independent) to 9.28 ms (t = 5.46, df = 31, 95% CI [31.70, 69.55]). Student 28 is an outlier in both conditions (814 and 960 ms), yet their difference (146 ms) does not distort Dᵢ."
+        "Exs. 7.5–7.6 (seção 7.4, Tabelas 7.3 e 7.4, pp. 193–197; Strayer & Johnston, 2001): tempo médio de reação (ms) de 32 universitários num simulador com celular (585,19 ms) e sem celular (534,56 ms). A correlação entre os tempos de cada aluno (r = 0,81) reduz o erro padrão de 19,73 ms (19,7 no livro, se analisados como independentes) para 9,28 ms (t = 5,46, gl = 31, IC 95% [31,70; 69,55]). O aluno 28 é ponto exterior nas duas condições (814 e 960 ms), mas sua diferença (146 ms) não distorce a amostra de Dᵢ.",
+        "Exs. 7.5–7.6 (section 7.4, Tables 7.3 and 7.4, pp. 193–197; Strayer & Johnston, 2001): mean reaction time (ms) of 32 students in a driving simulator with a cell phone (585.19 ms) vs. without (534.56 ms). Strong within-driver correlation (r = 0.81) cuts the standard error from 19.73 ms (19.7 in the book, if treated as independent) to 9.28 ms (t = 5.46, df = 31, 95% CI [31.70, 69.55]). Student 28 is an outlier in both conditions (814 and 960 ms), yet their difference (146 ms) does not distort Dᵢ."
       )
     ),
     sim_alta_corr = list(
@@ -432,8 +428,8 @@ presets_pareadas <- function() {
       fonte = "sim", alt = "bilateral", alpha = 0.05,
       diff_par = 2.5, corr_par = 0.75, sd_par = 5, n_par = 25L, outlier_comum = TRUE,
       nota = tr(
-        "Uma unidade com nível basal muito elevado (choque fixo aᵢ somado a Yᵢ e a Xᵢ, como em Primeiras Diferenças de Wooldridge, seção 13.3) infla S_X e S_Y e arruína o teste independente, mas se anula exatamente em Dᵢ = Xᵢ − Yᵢ.",
-        "A unit with a very high baseline level (fixed effect aᵢ added to both Yᵢ and Xᵢ, as in Wooldridge's First Differences, section 13.3) inflates S_X and S_Y and ruins the independent test, yet cancels out exactly in Dᵢ = Xᵢ − Yᵢ."
+        "Uma unidade com nível basal muito elevado (efeito fixo aᵢ = 7σ somado a Xᵢ e a Yᵢ, como o efeito não observado aᵢ da eq. 13.13 de Wooldridge, seção 13.3, p. 459) infla S_X e S_Y e arruína o teste independente, mas se anula exatamente em Dᵢ = Xᵢ − Yᵢ, como na equação em primeiras diferenças (eq. 13.17, p. 461).",
+        "A unit with a very high baseline level (fixed effect aᵢ = 7σ added to both Xᵢ and Yᵢ, like the unobserved effect aᵢ in Wooldridge's eq. 13.13, section 13.3, p. 459) inflates S_X and S_Y and ruins the independent test, yet cancels out exactly in Dᵢ = Xᵢ − Yᵢ, as in the first-differenced equation (eq. 13.17, p. 461)."
       )
     ),
     livre = list(
@@ -519,8 +515,8 @@ presets_proporcoes_2 <- function() {
       k1 = 304L, n1 = 597L, k2 = 315L, n2 = 604L,
       n11 = 1921L, n12 = 58L, n21 = 16L, n22 = 5L,
       nota = tr(
-        "Exs. 7.1–7.2 (seção 7.2, Tabela 7.2, pp. 187–190; Benson et al., 2006): complicações pós-operatórias sem oração (grupo 1: 304/597 = 0,5092) vs. com oração (grupo 2: 315/604 = 0,5215), reproduzindo a ordem π₂ − π₁ do livro como p₁ − p₂ = −0,0123 (−0,013 arredondado). Com p̂ combinado = 0,5154, ep₀ = 0,0288 e Z = −0,43 (valor-p = 0,6695); o IC 95% de Wald [−0,069; 0,044] contém 0.",
-        "Exs. 7.1–7.2 (section 7.2, Table 7.2, pp. 187–190; Benson et al., 2006): postoperative complications without prayer (group 1: 304/597 = 0.5092) vs. with prayer (group 2: 315/604 = 0.5215), matching the book's π₂ − π₁ order as p₁ − p₂ = −0.0123 (−0.013 rounded). With pooled p̂ = 0.5154, se₀ = 0.0288 and Z = −0.43 (p-value = 0.6695); the 95% Wald CI [−0.069, 0.044] includes 0."
+        "Exs. 7.1–7.2 (seção 7.2, Tabela 7.2, pp. 187–190; Benson et al., 2006): complicações pós-operatórias sem oração (grupo 1 do app = π₂ do livro: 304/597 = 0,5092) vs. com oração (grupo 2 do app = π₁ do livro: 315/604 = 0,5215); assim p₁ − p₂ = −0,0123 reproduz a estimativa π̂₂ − π̂₁ = −0,013 do livro. Com p̂ combinado = 0,5154, ep₀ = 0,0288 e Z = −0,43 (valor-p = 0,6695); o IC 95% de Wald [−0,069; 0,044] contém 0.",
+        "Exs. 7.1–7.2 (section 7.2, Table 7.2, pp. 187–190; Benson et al., 2006): postoperative complications without prayer (app group 1 = book's π₂: 304/597 = 0.5092) vs. with prayer (app group 2 = book's π₁: 315/604 = 0.5215), so p₁ − p₂ = −0.0123 reproduces the book's π̂₂ − π̂₁ = −0.013. With pooled p̂ = 0.5154, se₀ = 0.0288 and Z = −0.43 (p-value = 0.6695); the 95% Wald CI [−0.069, 0.044] includes 0."
       )
     ),
     af_7_9 = list(
@@ -532,13 +528,13 @@ presets_proporcoes_2 <- function() {
       k1 = 10L, n1 = 28L, k2 = 1L, n2 = 23L,
       n11 = 1921L, n12 = 58L, n21 = 16L, n22 = 5L,
       nota = tr(
-        "Ex. 7.9 (seção 7.6, Tabela 7.8, pp. 203–205): tentativa de suicídio em pessoas HIV+ (10/28 = 0,3571) vs. HIV− (1/23 = 0,0435). Como há célula com contagem 1 (< 5), a decisão segue o teste exato de Fisher hipergeométrico: valor-p unilateral = 0,0068 e bilateral = 0,0075 (distinto de 2 × 0,0068 porque n₁ ≠ n₂ torna a hipergeométrica assimétrica). O IC 95% ajustado (+1 sucesso e +1 fracasso por grupo) dá ep = 0,1034 e [0,084; 0,489] ([0,08; 0,49] no livro).",
-        "Ex. 7.9 (section 7.6, Table 7.8, pp. 203–205): suicide attempt among HIV+ (10/28 = 0.3571) vs. HIV− (1/23 = 0.0435) subjects. Because one cell count is 1 (< 5), the decision uses Fisher's exact hypergeometric test: one-sided p-value = 0.0068 and two-sided = 0.0075 (not 2 × 0.0068 since n₁ ≠ n₂ makes the hypergeometric skewed). The adjusted (+1/+1 per sample) 95% CI gives se = 0.1034 and [0.084, 0.489] ([0.08, 0.49] in the book)."
+        "Ex. 7.9 (seção 7.6, Tabela 7.8, pp. 203–205): tentativa de suicídio em pessoas HIV+ (10/28 = 0,3571) vs. HIV− (1/23 = 0,0435). Como há célula com contagem 1 (< 5), a decisão segue o teste exato de Fisher hipergeométrico: valor-p unilateral = 0,0068 e bilateral = 0,0075 (não é o dobro de 0,0068 porque a hipergeométrica em geral não é simétrica). O IC 95% ajustado (+1 sucesso e +1 fracasso por grupo) dá ep = 0,1034 e [0,084; 0,489] ([0,08; 0,49] no livro).",
+        "Ex. 7.9 (section 7.6, Table 7.8, pp. 203–205): suicide attempt among HIV+ (10/28 = 0.3571) vs. HIV− (1/23 = 0.0435) subjects. Because one cell count is 1 (< 5), the decision uses Fisher's exact hypergeometric test: one-sided p-value = 0.0068 and two-sided = 0.0075 (not 2 × 0.0068 because the hypergeometric distribution is generally not symmetric). The adjusted (+1/+1 per sample) 95% CI gives se = 0.1034 and [0.084, 0.489] ([0.08, 0.49] in the book)."
       )
     ),
     af_7_1_rr = list(
       rotulo = tr(
-        "Agresti & Finlay seção 7.1: homicídios por arma EUA vs. Reino Unido (eventos raros, RR = 48)",
+        "Agresti & Finlay seção 7.1: homicídios por arma EUA vs. Grã-Bretanha (eventos raros, RR = 48)",
         "Agresti & Finlay section 7.1: firearm homicides US vs. Britain (rare events, RR = 48)"
       ),
       desenho = "indep", alt = "bilateral", alpha = 0.05,
@@ -611,17 +607,10 @@ calcular_duas_prop_indep <- function(k1 = 38L, n1 = 80L, k2 = 26L, n2 = 80L, alt
   ic_aj <- dif_aj + c(-1, 1) * z_crit * ep_aj
 
   # Teste exato de Fisher condicionado em S = k1 + k2 (Casella & Berger Ex. 8.3.30; Agresti & Finlay 7.6)
+  # Em tabelas 2 × 2, fisher.test() usa a hipergeométrica direto e é instantâneo mesmo com n = 2 × 10⁷
   tab <- matrix(c(k1, k2, n1 - k1, n2 - k2), nrow = 2)
-  valor_p_fisher <- if (n1 + n2 <= 200000) {
-    stats::fisher.test(tab, alternative = alt_para_r(alt))$p.value
-  } else {
-    valor_p_z
-  }
-  valor_p_fisher_bi <- if (n1 + n2 <= 200000) {
-    stats::fisher.test(tab, alternative = "two.sided")$p.value
-  } else {
-    2 * stats::pnorm(-abs(z))
-  }
+  valor_p_fisher <- stats::fisher.test(tab, alternative = alt_para_r(alt))$p.value
+  valor_p_fisher_bi <- stats::fisher.test(tab, alternative = "two.sided")$p.value
 
   min_cel <- min(k1, n1 - k1, k2, n2 - k2)
   regra_ic_10 <- min_cel >= 10
@@ -708,8 +697,8 @@ presets_permutacao <- function() {
       fonte = "tcc", cenario = "normal", estat = "media",
       delta = 3, n1 = 20L, n2 = 20L, sd1 = 5, sd2 = 5, b_perm = 1000L, alpha = 0.05,
       nota = tr(
-        "Seção 3.7 (Tabelas 3.8–3.13): 4 tratados (10, 5, 16, 3; média 8,5) e 4 controles (5, 7, 8, 10; média 7,5). Como C(8, 4) = 70 é pequeno, o app enumera todas as 70 partições exatas sob a nula aguda de Fisher (H₀: Yᵢ¹ = Yᵢ⁰ para todo i): |X̄₁ − X̄₂| = 1,00 é superada ou igualada em 60/70 atribuições (valor-p exato = 0,8571), e tanto a diferença de medianas (7,5 − 7,5 = 0) quanto a de postos médios (Tabela 3.13) valem zero (valor-p = 1,0000).",
-        "Section 3.7 (Tables 3.8–3.13): 4 treated (10, 5, 16, 3; mean 8.5) and 4 control units (5, 7, 8, 10; mean 7.5). Since C(8, 4) = 70 is small, the app enumerates all 70 exact partitions under Fisher's sharp null (H₀: Yᵢ¹ = Yᵢ⁰ for every i): |X̄₁ − X̄₂| = 1.00 is met or exceeded in 60/70 assignments (exact p-value = 0.8571), while both the median difference (7.5 − 7.5 = 0) and mean rank difference (Table 3.13) equal zero (p-value = 1.0000)."
+        "Seção 3.7 (Tabelas 3.8–3.13): 4 tratados (10, 5, 16, 3; média 8,5) e 4 controles (5, 7, 8, 10; média 7,5). Como C(8, 4) = 70 é pequeno, o app enumera as 70 atribuições sob a nula aguda de Fisher (H₀: Yᵢ¹ = Yᵢ⁰ para todo i, eq. 3.32). A estatística |X̄₁ − X̄₂| = 1,00 é igualada ou superada em 60 das 70 (valor-p exato = 60/70 = 0,8571). O livro reporta p = 0,6, calculado com o arquivo ri.dta; a enumeração completa dá 0,8571, e nos dois casos a nula aguda não é rejeitada. As diferenças de medianas (7,5 − 7,5) e de postos médios (Tabela 3.13) valem zero (valor-p = 1,0000).",
+        "Section 3.7 (Tables 3.8–3.13): 4 treated (10, 5, 16, 3; mean 8.5) and 4 control units (5, 7, 8, 10; mean 7.5). Since C(8, 4) = 70 is small, the app enumerates all 70 assignments under Fisher's sharp null (H₀: Yᵢ¹ = Yᵢ⁰ for every i, eq. 3.32). The statistic |X̄₁ − X̄₂| = 1.00 is met or exceeded in 60 of the 70 (exact p-value = 60/70 = 0.8571). The book reports p = 0.6, computed from the ri.dta file; full enumeration gives 0.8571, and in both cases the sharp null is not rejected. The median difference (7.5 − 7.5) and the mean-rank difference (Table 3.13) are both zero (p-value = 1.0000)."
       )
     ),
     af_7_7_perm = list(
@@ -720,8 +709,8 @@ presets_permutacao <- function() {
       fonte = "anorexia", cenario = "normal", estat = "media",
       delta = 3, n1 = 20L, n2 = 20L, sd1 = 5, sd2 = 5, b_perm = 1000L, alpha = 0.05,
       nota = tr(
-        "Nos dados de anorexia (n₁ = 29, n₂ = 26), C(55, 29) ≈ 3,8 × 10¹⁵ impede enumeração completa; o valor-p por Monte Carlo usa (1 + #{|T*| ≥ |T_obs|})/(1 + B), permanecendo válido (Teorema 8.3.27 de Casella e Berger) e alinhado aos valores-p de Welch (0,1015) e Wilcoxon (0,1111).",
-        "In the anorexia dataset (n₁ = 29, n₂ = 26), C(55, 29) ≈ 3.8 × 10¹⁵ precludes full enumeration; the Monte Carlo p-value uses (1 + #{|T*| ≥ |T_obs|})/(1 + B), remaining valid (Casella and Berger, Theorem 8.3.27) and close to Welch's t (0.1015) and Wilcoxon (0.1111)."
+        "Nos dados de anorexia (n₁ = 29, n₂ = 26), C(55, 29) ≈ 3,6 × 10¹⁵ impede enumeração completa; o valor-p por Monte Carlo usa (1 + #{|T*| ≥ |T_obs|})/(1 + B), permanecendo válido (Casella e Berger, Def. 8.3.26; Phipson e Smyth, 2010) e alinhado aos valores-p de Welch (0,1015) e Wilcoxon (0,1111).",
+        "In the anorexia dataset (n₁ = 29, n₂ = 26), C(55, 29) ≈ 3.6 × 10¹⁵ precludes full enumeration; the Monte Carlo p-value uses (1 + #{|T*| ≥ |T_obs|})/(1 + B), remaining valid (Casella and Berger, Definition 8.3.26; Phipson and Smyth, 2010) and close to Welch's t (0.1015) and Wilcoxon (0.1111)."
       )
     ),
     sim_exp_shift = list(
@@ -744,8 +733,8 @@ presets_permutacao <- function() {
       fonte = "sim", cenario = "contaminada", estat = "mediana",
       delta = 3.5, n1 = 20L, n2 = 20L, sd1 = 5, sd2 = 5, b_perm = 1000L, alpha = 0.05,
       nota = tr(
-        "Mistura 90% N(0, σ²) + 10% com desvio 7× maior (reescalada para DP = 5, Casella e Berger, seção 10.2.1): um único outlier severo infla S² e derruba o poder do teste t, ao passo que Wilcoxon e a permutação da mediana preservam poder muito superior.",
-        "90% N(0, σ²) + 10% mixture with 7× larger SD (rescaled to SD = 5, Casella and Berger, section 10.2.1): a single severe outlier inflates S² and crushes t-test power, whereas Wilcoxon and median permutation retain much higher power."
+        "Mistura 90% N(0, σ²) + 10% com desvio 7× maior (reescalada para DP = 5; modelo de δ-contaminação com δ = 0,10, Casella e Berger, Ex. 10.2.1): poucos outliers severos inflam S² e derrubam o poder do teste t, ao passo que Wilcoxon e a permutação da mediana mantêm poder muito superior.",
+        "90% N(0, σ²) + 10% mixture with 7× larger SD (rescaled to SD = 5; δ-contamination model with δ = 0.10, Casella and Berger, Example 10.2.1): a few severe outliers inflate S² and cut t-test power, whereas Wilcoxon and median permutation retain much higher power."
       )
     ),
     sim_normal = list(
@@ -756,8 +745,8 @@ presets_permutacao <- function() {
       fonte = "sim", cenario = "normal", estat = "media",
       delta = 3, n1 = 20L, n2 = 20L, sd1 = 5, sd2 = 5, b_perm = 1000L, alpha = 0.05,
       nota = tr(
-        "Sob normalidade exata e variâncias iguais, o teste t é ótimo (LRT, Casella e Berger, seção 11.2.3), mas a permutação da média tem praticamente o mesmo poder e o Wilcoxon perde muito pouco (eficiência relativa assintótica 3/π ≈ 0,955; Lehmann, 1975).",
-        "Under exact normality and equal variances, the t test is optimal (LRT, Casella and Berger, section 11.2.3), yet mean permutation matches its power and Wilcoxon loses very little (asymptotic relative efficiency 3/π ≈ 0.955; Lehmann, 1975)."
+        "Sob normalidade exata e variâncias iguais, o t combinado é o teste da razão de verossimilhanças (Casella e Berger, Exercício 8.41) e a referência de poder neste cenário; ainda assim, a permutação da média tem praticamente o mesmo poder e o Wilcoxon perde muito pouco (eficiência relativa assintótica 3/π ≈ 0,955; Lehmann, 1975).",
+        "Under exact normality and equal variances, the pooled t is the likelihood ratio test (Casella and Berger, Exercise 8.41) and the power benchmark here; yet mean permutation nearly matches its power and Wilcoxon loses very little (asymptotic relative efficiency 3/π ≈ 0.955; Lehmann, 1975)."
       )
     ),
     sim_behrens_nula = list(
@@ -768,8 +757,8 @@ presets_permutacao <- function() {
       fonte = "sim", cenario = "normal", estat = "media",
       delta = 0, n1 = 10L, n2 = 40L, sd1 = 12, sd2 = 3, b_perm = 1000L, alpha = 0.05,
       nota = tr(
-        "Com μ₁ = μ₂ (δ = 0), mas σ₁ = 12 no grupo menor (n₁ = 10) e σ₂ = 3 no maior (n₂ = 40), as observações não são permutáveis sob H₀: tanto o t combinado quanto a permutação ingênua de X̄₁ − X̄₂ rejeitam H₀ muito acima de α = 5%, enquanto o t de Welch controla o Erro Tipo I.",
-        "With μ₁ = μ₂ (δ = 0) but σ₁ = 12 in the smaller group (n₁ = 10) and σ₂ = 3 in the larger (n₂ = 40), observations are not exchangeable under H₀: both pooled t and naive X̄₁ − X̄₂ permutation reject well above α = 5%, whereas Welch's t controls Type I error."
+        "Com μ₁ = μ₂ (δ = 0), mas σ₁ = 12 no grupo menor (n₁ = 10) e σ₂ = 3 no maior (n₂ = 40), vale a nula fraca de médias iguais, não a nula aguda: as observações não são permutáveis. O t combinado e a permutação de X̄₁ − X̄₂ rejeitam H₀: μ₁ = μ₂ em cerca de 29% dos estudos, e o Wilcoxon em cerca de 15%, todos muito acima de α = 5%; o t de Welch, um teste aproximado, fica perto de 5%.",
+        "With μ₁ = μ₂ (δ = 0) but σ₁ = 12 in the smaller group (n₁ = 10) and σ₂ = 3 in the larger (n₂ = 40), the weak null of equal means holds but the sharp null does not: observations are not exchangeable. Pooled t and X̄₁ − X̄₂ permutation reject H₀: μ₁ = μ₂ in about 29% of studies and Wilcoxon in about 15%, all well above α = 5%; Welch's t, an approximate test, stays near 5%."
       )
     )
   )
@@ -852,6 +841,13 @@ simular_permutacao_dados <- function(n1 = 20L, n2 = 20L, assimetrico = FALSE, n_
   avaliar_permutacao(am$x, am$y, estat = "media", b_perm = n_perm, exato_se_pequeno = FALSE)
 }
 
+# Mediana de cada linha sem apply(): ordena por linha e por valor numa única chamada a order()
+medianas_linhas <- function(m) {
+  k <- ncol(m)
+  ord <- matrix(m[order(row(m), m)], nrow = nrow(m), byrow = TRUE)
+  if (k %% 2L == 1L) ord[, (k + 1L) / 2L] else (ord[, k / 2L] + ord[, k / 2L + 1L]) / 2
+}
+
 gerar_base_poder_mc <- function(cenario = c("normal", "exponencial", "contaminada"), r_estudos = 400L, n_max = 60L) {
   cenario <- match.arg(cenario)
   tot <- as.integer(r_estudos) * as.integer(n_max)
@@ -902,7 +898,14 @@ avaliar_poder_mc <- function(base_mc, n1 = 20L, n2 = 20L, delta = 3, sd1 = 5, sd
   diffs_mc <- comb %*% mat_pesos
   p_perm_media <- (1 + rowSums(abs(diffs_mc) >= abs(dif) - 1e-12)) / (1 + b_mc)
 
-  # Wilcoxon soma de postos (equivalente à permutação de postos médios)
+  # Permutação da diferença de medianas, com os mesmos rótulos sorteados para os r_est estudos
+  dif_med_obs <- medianas_linhas(mat1) - medianas_linhas(mat2)
+  idx_lista <- purrr::map(seq_len(b_mc), \(b) which(mat_pesos[, b] > 0))
+  diffs_med <- purrr::map(idx_lista, \(idx) medianas_linhas(comb[, idx, drop = FALSE]) - medianas_linhas(comb[, -idx, drop = FALSE]))
+  diffs_med <- matrix(unlist(diffs_med, use.names = FALSE), nrow = r_est, ncol = b_mc)
+  p_perm_mediana <- (1 + rowSums(abs(diffs_med) >= abs(dif_med_obs) - 1e-12)) / (1 + b_mc)
+
+  # Wilcoxon soma de postos pela aproximação normal sem correção (no exato, equivale à permutação de postos médios)
   w1 <- purrr::map_dbl(seq_len(r_est), \(i) sum(rank(comb[i, ], ties.method = "average")[seq_len(n1)]))
   mu_w <- n1 * (n_tot + 1) / 2
   sd_w <- sqrt(n1 * n2 * (n_tot + 1) / 12)
@@ -911,6 +914,7 @@ avaliar_poder_mc <- function(base_mc, n1 = 20L, n2 = 20L, delta = 3, sd1 = 5, sd
   list(
     r_estudos = r_est, sob_h0 = abs(delta) < 1e-12, alpha = alpha,
     taxa_perm_media = mean(p_perm_media <= alpha),
+    taxa_perm_mediana = mean(p_perm_mediana <= alpha),
     taxa_welch = mean(p_we <= alpha),
     taxa_pooled = mean(p_eq <= alpha),
     taxa_wilcox = mean(p_wilcox <= alpha)

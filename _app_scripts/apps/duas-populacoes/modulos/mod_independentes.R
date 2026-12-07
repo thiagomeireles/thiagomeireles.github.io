@@ -24,25 +24,26 @@ texto_independentes <- function() {
         "em \\(S_p^2 = [(n_1 - 1)S_1^2 + (n_2 - 1)S_2^2]/(n_1 + n_2 - 2)\\), obtendo a estatística exata",
         "\\(T = (\\bar{X}_1 - \\bar{X}_2)/[S_p\\sqrt{1/n_1 + 1/n_2}] \\sim t_{n_1 + n_2 - 2}\\) — caso particular",
         "do contraste de dois tratamentos na ANOVA e da regressão simples sobre uma variável ", shiny::em("dummy"), " sob homocedasticidade",
-        "(Casella e Berger, seção 11.2.3, eq. 11.2.5 e Exemplo 11.2.6; Wooldridge, seção 7.2, eq. 7.5)."
+        "(Casella e Berger, seção 11.2.3, eqs. 11.2.5–11.2.6 com k = 2 e Exemplo 11.2.6, e Exercício 8.41 para o teste de duas amostras; Wooldridge, seção 7.2, eq. 7.5, p. 231)."
       ),
       shiny::p(
         "Sem impor \\(\\sigma_1^2 = \\sigma_2^2\\) — o problema clássico de Behrens-Fisher (Casella e Berger, seção 11.2.1) —,",
         "o teste de Welch (1947) mantém as variâncias separadas no erro padrão e aproxima a distribuição nula por uma",
         "\\(t_\\nu\\) com graus de liberdade de Welch-Satterthwaite \\(\\nu = (A + B)^2/[A^2/(n_1 - 1) + B^2/(n_2 - 1)]\\),",
-        "em que \\(A = S_1^2/n_1\\) e \\(B = S_2^2/n_2\\) (Morettin e Bussab, seção 13.3.1, eq. 13.14; Agresti e Finlay,",
-        "seção 7.3, pp. 191–193). Morettin e Bussab arredondam \\(\\nu\\) para o inteiro mais próximo, ao passo que o R",
-        "preserva \\(\\nu\\) fracionário (e o SPSS da Tabela 7.6 de Agresti e Finlay trunca para baixo). Com \\(n_1 = n_2\\),",
+        "em que \\(A = S_1^2/n_1\\) e \\(B = S_2^2/n_2\\) (Morettin e Bussab, seção 13.3.1(b), eqs. 13.13–13.14, pp. 370–371; Agresti e Finlay,",
+        "seção 7.3, p. 191, que nomeia a aproximação sem imprimir a fórmula; Casella e Berger, Exemplo 7.2.3). Morettin e Bussab arredondam \\(\\nu\\) para o inteiro mais próximo, ao passo que o R",
+        "preserva \\(\\nu\\) fracionário (a saída do SPSS na Tabela 7.6 de Agresti e Finlay, p. 199, imprime 50 para ν = 50,97). Com \\(n_1 = n_2\\),",
         "as estatísticas \\(t\\) combinada e de Welch coincidem exatamente; quando \\(n_1 \\neq n_2\\) e o grupo menor",
         "é mais disperso, porém, \\(S_p\\) subestima o erro padrão e infla falsos positivos no teste combinado."
       ),
       shiny::p(
-        "Para populações fortemente assimétricas ou com pontos exteriores em amostras pequenas, Morettin e Bussab",
-        "(seção 13.3.2) e Agresti e Finlay (seção 7.7, pp. 205–206) recorrem ao teste de soma de postos de Wilcoxon,",
-        "equivalente à contagem de pares de Mann-Whitney. Além do valor-p e do intervalo de confiança para o deslocamento,",
+        "Quando as populações não são normais (como os histogramas assimétricos do Exemplo 13.9) ou a variável é ordinal,",
+        "Morettin e Bussab (seção 13.3.2, pp. 372–381) e Agresti e Finlay (seção 7.7, pp. 205–206) recorrem ao teste de",
+        "soma de postos de Wilcoxon, equivalente à estatística U de Mann-Whitney (eq. 13.22). Além do valor-p e do",
+        "intervalo de confiança para o deslocamento,",
         "Agresti e Finlay complementam a comparação com duas medidas adimensionais de magnitude: o tamanho de efeito",
         "paramétrico \\(d = (\\bar{X}_1 - \\bar{X}_2)/S_p\\) (seção 7.5, p. 200) e a probabilidade estimada de superioridade",
-        "\\(\\hat{P}(X_1 > X_2)\\) (seção 7.7, p. 206, igual a \\(0{,}50\\) sob ausência de efeito)."
+        "\\(\\hat{P}(X_1 > X_2)\\) (seção 7.7, p. 206; empates contam 1/2; igual a \\(0{,}50\\) quando as duas distribuições são idênticas)."
       ),
       shiny::p(
         class = "mb-0",
@@ -62,24 +63,24 @@ texto_independentes <- function() {
         "\\(S_p^2 = [(n_1 - 1)S_1^2 + (n_2 - 1)S_2^2]/(n_1 + n_2 - 2)\\) yields the exact statistic",
         "\\(T = (\\bar{X}_1 - \\bar{X}_2)/[S_p\\sqrt{1/n_1 + 1/n_2}] \\sim t_{n_1 + n_2 - 2}\\) — a two-group",
         "ANOVA contrast and an OLS regression on a binary dummy variable under homoscedasticity (Casella and Berger,",
-        "section 11.2.3, eq. 11.2.5 and Example 11.2.6; Wooldridge, section 7.2, eq. 7.5)."
+        "section 11.2.3, eqs. 11.2.5–11.2.6 with k = 2 and Example 11.2.6, plus Exercise 8.41 for the two-sample test; Wooldridge, section 7.2, eq. 7.5, p. 231)."
       ),
       shiny::p(
         "Without assuming \\(\\sigma_1^2 = \\sigma_2^2\\) — the Behrens-Fisher problem (Casella and Berger, section 11.2.1) —,",
         "Welch's (1947) test keeps separate variances in the standard error and approximates the null distribution by",
         "\\(t_\\nu\\) with Welch-Satterthwaite degrees of freedom \\(\\nu = (A + B)^2/[A^2/(n_1 - 1) + B^2/(n_2 - 1)]\\),",
-        "where \\(A = S_1^2/n_1\\) and \\(B = S_2^2/n_2\\) (Morettin and Bussab, section 13.3.1, eq. 13.14; Agresti and",
-        "Finlay, section 7.3, pp. 191–193). Morettin and Bussab round \\(\\nu\\) to the nearest integer, whereas R keeps",
-        "fractional \\(\\nu\\) (and SPSS in Agresti and Finlay's Table 7.6 truncates downward). Whenever \\(n_1 = n_2\\),",
+        "where \\(A = S_1^2/n_1\\) and \\(B = S_2^2/n_2\\) (Morettin and Bussab, section 13.3.1(b), eqs. 13.13–13.14, pp. 370–371; Agresti and",
+        "Finlay, section 7.3, p. 191, which names the approximation without printing it; Casella and Berger, Example 7.2.3). Morettin and Bussab round \\(\\nu\\) to the nearest integer, whereas R keeps",
+        "fractional \\(\\nu\\) (the SPSS output in Agresti and Finlay's Table 7.6, p. 199, prints 50 for ν = 50.97). Whenever \\(n_1 = n_2\\),",
         "the pooled and Welch \\(t\\) statistics are identical; when \\(n_1 \\neq n_2\\) and the smaller group has larger",
         "spread, however, \\(S_p\\) underestimates the standard error and inflates Type I error in the pooled test."
       ),
       shiny::p(
-        "For strongly skewed populations or small samples with outliers, Morettin and Bussab (section 13.3.2) and Agresti",
-        "and Finlay (section 7.7, pp. 205–206) turn to Wilcoxon's rank-sum test, equivalent to Mann-Whitney's pairwise",
-        "count. Alongside p-values and location-shift confidence intervals, Agresti and Finlay report two unit-free effect",
+        "When populations are non-normal (such as the skewed histograms in Example 13.9) or the variable is ordinal,",
+        "Morettin and Bussab (section 13.3.2, pp. 372–381) and Agresti and Finlay (section 7.7, pp. 205–206) turn to",
+        "Wilcoxon's rank-sum test, equivalent to the Mann-Whitney U statistic (eq. 13.22). Alongside p-values and location-shift confidence intervals, Agresti and Finlay report two unit-free effect",
         "measures: the parametric effect size \\(d = (\\bar{X}_1 - \\bar{X}_2)/S_p\\) (section 7.5, p. 200) and the",
-        "estimated probability of superiority \\(\\hat{P}(X_1 > X_2)\\) (section 7.7, p. 206, equal to \\(0.50\\) under no effect)."
+        "estimated probability of superiority \\(\\hat{P}(X_1 > X_2)\\) (section 7.7, p. 206; ties count 1/2; equal to \\(0.50\\) when both distributions are identical)."
       ),
       shiny::p(
         class = "mb-0",
@@ -96,10 +97,11 @@ cuidados_independentes <- function() {
   tr(
     list(
       "Não escolha o teste t pelo teste F preliminar" = paste(
-        "embora Morettin e Bussab (seção 13.2) apresentem F = S₁²/S₂² ~ F(n₁ − 1, n₂ − 1) antes da escolha entre variâncias",
-        "iguais e desiguais, o próprio livro alerta que o teste F é sensível à não normalidade, e Agresti e Finlay",
-        "(seção 7.5, p. 200) desaconselham usá-lo como filtro prévio — preferindo Welch por padrão, sobretudo se um desvio",
-        "padrão amostral superar o dobro do outro."
+        "Morettin e Bussab (seções 13.1–13.3, pp. 364–371) recomendam o teste F preliminar (W = S₁²/S₂² ~ F(n₁ − 1, n₂ − 1),",
+        "eq. 13.4) para escolher entre variâncias iguais e desiguais, mas esse teste pressupõe populações normais. Agresti e",
+        "Finlay (seção 7.5, p. 200) desaconselham usá-lo como filtro prévio e indicam o t aproximado de Welch (seção 7.3)",
+        "quando há indício de desvios muito diferentes, por exemplo um desvio padrão amostral pelo menos o dobro do outro. Morettin e Bussab notam ainda que o t é pouco sensível à",
+        "heterogeneidade de variâncias quando n₁ = n₂ (seção 13.3.2, p. 381)."
       ),
       "Ordem da diferença e sinal do intervalo" = paste(
         "t.test(x, y) no R estima μ₁ − μ₂ (grupo 1 menos grupo 2), enquanto Agresti e Finlay alternam entre μ₂ − μ₁",
@@ -107,7 +109,7 @@ cuidados_independentes <- function() {
         "(seção 7.3, p. 192)."
       ),
       "Variáveis ordinais com muitos empates" = shiny::tagList(
-        "no Exemplo 7.10 de Agresti e Finlay (Tabela 7.9, p. 207, consumo materno de álcool e malformação), o teste t com ",
+        "no Exemplo 7.10 de Agresti e Finlay (Tabela 7.9, pp. 207–208, consumo materno de álcool e malformação), o teste t com ",
         "escores nos pontos médios dá t = 2,56 (valor-p = 0,0104), enquanto o Wilcoxon com postos médios (", shiny::em("midranks"), ") dá ",
         "valor-p = 0,5533 porque comprime três categorias raras quase no mesmo posto; em escalas ordinais discretas, faça ",
         "estudo de sensibilidade dos escores."
@@ -115,15 +117,16 @@ cuidados_independentes <- function() {
       "Diferença de médias não implica efeito causal" = paste(
         "em cortes transversais observacionais (como a Tabela 7.1 de trabalho doméstico), rejeitar μ₁ = μ₂ documenta",
         "associação descritiva na população amostrada, ainda que não estabeleça efeito causal sem atribuição aleatória ou",
-        "controle de confundidores (Agresti e Finlay, seções 2.2 e 7.1; Wooldridge, seção 7.6)."
+        "controle de confundidores (Agresti e Finlay, seções 2.2 e 7.1; Wooldridge, seção 7.6, eq. 7.34, pp. 253–255)."
       )
     ),
     list(
       "Do not pick the t test via a preliminary F test" = paste(
-        "although Morettin and Bussab (section 13.2) introduce F = S₁²/S₂² ~ F(n₁ − 1, n₂ − 1) before the equal- versus",
-        "unequal-variance formulas, they warn that F is sensitive to non-normality, and Agresti and Finlay (section 7.5,",
-        "p. 200) advise against using it as a gatekeeper — recommending Welch by default, especially if one sample SD is",
-        "at least twice the other."
+        "Morettin and Bussab (sections 13.1–13.3, pp. 364–371) recommend a preliminary F test (W = S₁²/S₂² ~",
+        "F(n₁ − 1, n₂ − 1), eq. 13.4) to choose between the equal- and unequal-variance formulas, but that test assumes",
+        "normal populations. Agresti and Finlay (section 7.5, p. 200) advise against using it as a gatekeeper and recommend",
+        "Welch's approximate t (section 7.3) when the data suggest very different SDs, e.g. one sample SD at least double the other. Morettin and Bussab also note that t",
+        "is little affected by unequal variances when n₁ = n₂ (section 13.3.2, p. 381)."
       ),
       "Order of subtraction and CI signs" = paste(
         "R's t.test(x, y) estimates μ₁ − μ₂ (group 1 minus group 2), whereas Agresti and Finlay alternate between μ₂ − μ₁",
@@ -131,7 +134,7 @@ cuidados_independentes <- function() {
         "both CI endpoints (section 7.3, p. 192)."
       ),
       "Ordinal variables with heavy ties" = paste(
-        "in Agresti and Finlay's Example 7.10 (Table 7.9, p. 207, maternal alcohol use and infant malformation), a t test",
+        "in Agresti and Finlay's Example 7.10 (Table 7.9, pp. 207–208, maternal alcohol use and infant malformation), a t test",
         "on midpoint scores gives t = 2.56 (p-value = 0.0104), whereas Wilcoxon with midranks gives p-value = 0.5533",
         "because three sparse upper categories collapse onto nearly identical midranks; run a score sensitivity study on",
         "discrete ordinal scales."
@@ -139,7 +142,7 @@ cuidados_independentes <- function() {
       "A mean difference is not automatically causal" = paste(
         "in observational cross-sections (such as Table 7.1 on housework), rejecting μ₁ = μ₂ establishes a population",
         "association, although a causal effect cannot be claimed without random assignment or adjustment for confounders",
-        "(Agresti and Finlay, sections 2.2 and 7.1; Wooldridge, section 7.6)."
+        "(Agresti and Finlay, sections 2.2 and 7.1; Wooldridge, section 7.6, eq. 7.34, pp. 253–255)."
       )
     )
   )
@@ -423,7 +426,7 @@ mod_independentes_server <- function(id, modo = shiny::reactive("light")) {
 
     output$vb_welch_titulo <- shiny::renderText({
       r <- res()
-      sprintf(tr("t de Welch (gl = %s; M&B: %d)", "Welch's t (df = %s; M&B: %d)"), fmt_num(r$gl_we, 1), r$gl_we_mb)
+      sprintf(tr("t de Welch (gl = %s; M&B: %s)", "Welch's t (df = %s; M&B: %s)"), fmt_num(r$gl_we, 1), fmt_num(r$gl_we_mb, 0))
     })
 
     output$vb_welch_val <- shiny::renderText({
@@ -519,7 +522,7 @@ mod_independentes_server <- function(id, modo = shiny::reactive("light")) {
       } else {
         rot <- c(
           sprintf(tr("t de Welch (gl = %s)", "Welch's t (df = %s)"), fmt_num(r$gl_we, 1)),
-          sprintf(tr("t combinado (gl = %d)", "Pooled t (df = %d)"), r$gl_eq)
+          sprintf(tr("t combinado (gl = %s)", "Pooled t (df = %s)"), fmt_num(r$gl_eq, 0))
         )
         df_ic <- data.frame(
           metodo = factor(rot, levels = rev(rot)),
@@ -577,9 +580,9 @@ mod_independentes_server <- function(id, modo = shiny::reactive("light")) {
       eps <- c("—", fmt_num(r$ep_eq, 3), fmt_num(r$ep_we, 3))
       estats <- c(fmt_num(r$f_stat, 3), fmt_num(r$t_eq, 3), fmt_num(r$t_we, 3))
       gls <- c(
-        sprintf("%d, %d", r$gl_f[1], r$gl_f[2]),
-        as.character(r$gl_eq),
-        sprintf("%s / %d", fmt_num(r$gl_we, 1), r$gl_we_mb)
+        sprintf(tr("%s; %s", "%s, %s"), fmt_num(r$gl_f[1], 0), fmt_num(r$gl_f[2], 0)),
+        fmt_num(r$gl_eq, 0),
+        sprintf("%s / %s", fmt_num(r$gl_we, 1), fmt_num(r$gl_we_mb, 0))
       )
       pvals <- c(fmt_valor_p(r$p_f, 4), fmt_valor_p(r$p_eq, 4), fmt_valor_p(r$p_we, 4))
       ics <- c(
@@ -591,7 +594,8 @@ mod_independentes_server <- function(id, modo = shiny::reactive("light")) {
       if (r$tem_brutos) {
         testes <- c(testes, "Wilcoxon / Mann-Whitney")
         eps <- c(eps, "—")
-        estats <- c(estats, sprintf("W = %s", fmt_num(r$w_stat, 1)))
+        # O "W" de wilcox.test() é o U de Mann-Whitney (M&B eq. 13.22), não a soma de postos W_S
+        estats <- c(estats, sprintf("U = %s", fmt_num(r$w_stat, 1)))
         gls <- c(gls, "—")
         pvals <- c(pvals, fmt_valor_p(r$p_wilcox, 4))
         ics <- c(ics, fmt_ic(r$ic_wilcox[1], r$ic_wilcox[2], 2))

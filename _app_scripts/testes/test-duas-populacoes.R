@@ -206,6 +206,58 @@ testthat::test_that("Aba 4 e dualidade: permutação exata em Cunningham Tabela 
   testthat::expect_true(all(dual_ok))
 })
 
+testthat::test_that("Revisão v0.3: F bilateral, Fisher com n grande, medianas por linha e permutação da mediana", {
+  # O F de variâncias não herda a alternativa escolhida para μ1 − μ2
+  f_bi <- calcular_indep_resumos(37, 16, 733L, 23, 32, 1219L, alt = "bilateral")$p_f
+  testthat::expect_equal(calcular_indep_resumos(37, 16, 733L, 23, 32, 1219L, alt = "maior")$p_f, f_bi)
+  testthat::expect_equal(calcular_indep_resumos(37, 16, 733L, 23, 32, 1219L, alt = "menor")$p_f, f_bi)
+
+  # Fisher exato de verdade mesmo com n = 2 × 10⁷ (antes caía no valor-p do Z com rótulo de Fisher)
+  p_rr <- calcular_duas_prop_indep(624L, 10000000L, 13L, 10000000L)
+  tab_rr <- matrix(c(624, 13, 10000000 - 624, 10000000 - 13), nrow = 2)
+  testthat::expect_equal(p_rr$valor_p_fisher, stats::fisher.test(tab_rr)$p.value)
+
+  # Mediana por linha igual à de apply(), com número par e ímpar de colunas
+  m <- withr::with_seed(7, matrix(stats::rnorm(600), nrow = 30))
+  testthat::expect_equal(medianas_linhas(m), apply(m, 1, stats::median))
+  testthat::expect_equal(medianas_linhas(m[, 1:19]), apply(m[, 1:19], 1, stats::median))
+
+  # Permutação da mediana entra no estudo de poder e supera o t sob contaminação
+  b_cnt <- withr::with_seed(2026, gerar_base_poder_mc("contaminada", r_estudos = 400L, n_max = 60L))
+  pod_cnt <- withr::with_seed(2026, avaliar_poder_mc(b_cnt, n1 = 20L, n2 = 20L, delta = 3.5, sd1 = 5, sd2 = 5, alpha = 0.05))
+  testthat::expect_true(pod_cnt$taxa_perm_mediana >= 0 && pod_cnt$taxa_perm_mediana <= 1)
+  testthat::expect_gt(pod_cnt$taxa_perm_mediana, pod_cnt$taxa_welch)
+
+  # Números citados nas notas: C(55, 29) ≈ 3,6 × 10¹⁵ e Wilcoxon também falha no cenário heterocedástico
+  testthat::expect_equal(round(choose(55, 29) / 1e15, 1), 3.6)
+  b_het <- withr::with_seed(2026, gerar_base_poder_mc("normal", r_estudos = 400L, n_max = 60L))
+  tam_het <- withr::with_seed(2026, avaliar_poder_mc(b_het, n1 = 10L, n2 = 40L, delta = 0, sd1 = 12, sd2 = 3, alpha = 0.05))
+  testthat::expect_gt(tam_het$taxa_wilcox, 0.08)
+})
+
+testthat::test_that("Revisão v0.3: rótulos U e T⁺, valor-p exato separado de Z e limite unilateral pareado", {
+  shiny::testServer(mod_independentes_server, args = list(modo = shiny::reactiveVal("light")), {
+    session$setInputs(preset_ind = "af_7_7", fonte_ind = "anorexia", alt_ind = "bilateral", alpha_ind = 0.05, sortear = 0)
+    testthat::expect_match(as.character(output$tabela_ind$html), "U = ", fixed = TRUE)
+  })
+  shiny::testServer(mod_pareadas_server, args = list(modo = shiny::reactiveVal("light")), {
+    session$setInputs(preset_par = "af_7_5", fonte_par = "celular", visao_par = "pares", alt_par = "maior", alpha_par = 0.05, sortear = 0)
+    testthat::expect_match(as.character(output$tabela_par$html), "T⁺ = ", fixed = TRUE)
+    testthat::expect_match(as.character(output$leitura_par$html), "μ_D ≥", fixed = TRUE)
+  })
+  shiny::testServer(mod_proporcoes_2_server, args = list(modo = shiny::reactiveVal("light")), {
+    session$setInputs(
+      preset_p2 = "af_7_9", desenho_p2 = "indep", alt_p2 = "maior", alpha_p2 = 0.05,
+      k1_p = 10, n1_p = 28, k2_p = 1, n2_p = 23, n11_m = 1921, n12_m = 58, n21_m = 16, n22_m = 5
+    )
+    testthat::expect_match(output$vb_stat_p2, "^Fisher: p = 0[.,]0068")
+    testthat::expect_match(output$vb_stat_p2_sub, "^Z = ")
+    session$setInputs(desenho_p2 = "mcnemar", n11_m = 30, n12_m = 9, n21_m = 2, n22_m = 40)
+    testthat::expect_true(res()$usa_binom)
+    testthat::expect_match(output$vb_stat_p2, "^Binomial: p")
+  })
+})
+
 testthat::test_that("mod_independentes_server funciona nos três modos, preserva sorteio e valida entradas", {
   shiny::testServer(mod_independentes_server, args = list(modo = shiny::reactiveVal("light")), {
     session$setInputs(
@@ -319,5 +371,8 @@ testthat::test_that("mod_alem_duas_pop_server funciona em enumeração exata, Mo
     testthat::expect_identical(indices_atuais(), idx1)
     testthat::expect_no_error(output$grafico_perm)
     testthat::expect_no_error(output$bloco_poder_mc)
+    bloco <- as.character(output$bloco_poder_mc$html)
+    testthat::expect_match(bloco, tr("Permutação (mediana)", "Permutation (median)"), fixed = TRUE)
+    testthat::expect_match(bloco, tr("t de Welch", "Welch's t"), fixed = TRUE)
   })
 })

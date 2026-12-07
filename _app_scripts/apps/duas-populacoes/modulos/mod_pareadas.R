@@ -18,21 +18,30 @@ texto_pareadas <- function() {
       shiny::p(
         "Em amostras dependentes — medidas antes e depois nos mesmos indivíduos, estudos cruzados (", shiny::em("cross-over"), "), pares",
         "naturais ou delineamentos em blocos aleatorizados (", shiny::em("randomized block designs"), ") — cada observação do grupo 1",
-        "forma um par com uma observação específica do grupo 2 (Morettin e Bussab, seção 13.4; Agresti e Finlay, seções",
-        "7.1, 7.4 e 7.5, pp. 184, 193–197 e 199). Tomando as diferenças \\(D_i = X_i - Y_i\\), a linearidade da esperança",
-        "garante \\(\\mu_D = \\mu_1 - \\mu_2\\) e reduz a inferência de duas populações a um problema de uma única amostra:",
-        "\\(T = \\bar{D}/(S_D/\\sqrt{n}) \\sim t_{n-1}\\) sob normalidade das diferenças, ou o teste de postos sinalizados",
-        "de Wilcoxon quando \\(D_i\\) afasta-se fortemente da normalidade em amostra pequena (Morettin e Bussab, seção 13.4)."
+        "forma um par com uma observação específica do grupo 2 (Morettin e Bussab, seções 13.1 e 13.4, pp. 364 e 382;",
+        "Agresti e Finlay, seções 7.1, 7.4 e 7.5, pp. 184, 193–197 e 199). Tomando as diferenças \\(D_i = X_i - Y_i\\), a",
+        "linearidade da esperança garante \\(\\mu_D = \\mu_1 - \\mu_2\\) e reduz a inferência de duas populações a um problema",
+        "de uma única amostra: \\(T = \\bar{D}/(S_D/\\sqrt{n}) \\sim t_{n-1}\\) sob normalidade das diferenças (Morettin e",
+        "Bussab, seção 13.4.1, eq. 13.29, p. 382), ou o teste dos postos sinalizados de Wilcoxon quando a população das",
+        "diferenças não é normal, mas é simétrica (seção 13.4.2, pp. 384–387)."
       ),
       shiny::p(
         "O ganho estatístico do pareamento decorre diretamente da variância de uma combinação linear: enquanto amostras",
         "independentes somam as variâncias marginais, nos pares vale \\(\\text{Var}(X - Y) = \\sigma_X^2 + \\sigma_Y^2 - 2\\rho\\sigma_X\\sigma_Y\\).",
         "Sempre que a correlação intrapar \\(\\rho\\) é positiva — porque quem reage mais devagar sem celular também",
-        "tende a reagir mais devagar ao celular —, o termo \\(-2\\rho\\sigma_X\\sigma_Y\\) elimina a heterogeneidade",
-        "constante entre unidades e encolhe o erro padrão (Agresti e Finlay, Exemplo 7.6, pp. 195–197: \\(r = 0{,}81\\)",
-        "reduz o erro padrão de \\(19{,}73\\) ms, impresso \\(19{,}7\\), para \\(9{,}28\\) ms). Na linguagem de dados em painel de dois períodos,",
-        "calcular \\(D_i = Y_{i2} - Y_{i1}\\) equivale ao estimador de Primeiras Diferenças (", shiny::em("first-differenced estimator"), "),",
-        "que cancela o efeito fixo não observado \\(a_i\\) de cada indivíduo (Wooldridge, seções 13.3–13.4, eqs. 13.13 e 13.17)."
+        "tende a reagir mais devagar ao celular —, o termo \\(-2\\rho\\sigma_X\\sigma_Y\\) desconta a parte da variação",
+        "entre unidades que se repete nas duas medições e encolhe o erro padrão (Agresti e Finlay, seção 7.4, pp. 196–197: \\(r = 0{,}81\\)",
+        "reduz o erro padrão de \\(19{,}73\\) ms, impresso \\(19{,}7\\), para \\(9{,}28\\) ms)."
+      ),
+      shiny::p(
+        "Na linguagem de dados em painel de dois períodos, escreva \\(y_{it} = \\beta_0 + \\delta_0 d2_t + a_i + u_{it}\\),",
+        "\\(t = 1, 2\\), em que a condição comparada faz o papel do período \\(d2_t\\) e \\(a_i\\) é o efeito fixo",
+        "(", shiny::em("fixed effect"), ") de cada indivíduo, constante entre as duas medições (Wooldridge, seção 13.3, eq. 13.13,",
+        "pp. 459–460). Subtraindo uma medição da outra, \\(\\Delta y_i = \\delta_0 + \\Delta u_i\\) (eq. 13.17 sem regressor,",
+        "p. 461): \\(a_i\\) desaparece, e \\(\\bar{D}\\) é o estimador de MQO do intercepto \\(\\delta_0\\) dessa equação em",
+        "primeiras diferenças. Se \\(a_i\\), \\(u_{i1}\\) e \\(u_{i2}\\) não são correlacionados,",
+        "\\(\\text{Cov}(a_i + u_{i1}, a_i + u_{i2}) = \\text{Var}(a_i)\\) (Exploring Further 13.3, p. 460): é essa",
+        "heterogeneidade comum que produz a correlação intrapar \\(\\rho > 0\\) que o pareamento aproveita."
       ),
       shiny::p(
         class = "mb-0",
@@ -47,21 +56,30 @@ texto_pareadas <- function() {
       shiny::p(
         "In dependent samples — before-and-after measurements on the same subjects, cross-over trials, natural dyads",
         "or randomized block designs — each observation in group 1 is matched to a specific counterpart in group 2",
-        "(Morettin and Bussab, section 13.4; Agresti and Finlay, sections 7.1, 7.4 and 7.5, pp. 184, 193–197 and 199).",
-        "Forming the pair differences \\(D_i = X_i - Y_i\\) uses linearity of expectation (\\(\\mu_D = \\mu_1 - \\mu_2\\))",
-        "to collapse the two-sample comparison into a one-sample problem: \\(T = \\bar{D}/(S_D/\\sqrt{n}) \\sim t_{n-1}\\)",
-        "under normal differences, or Wilcoxon's signed-rank test when \\(D_i\\) is strongly non-normal in a small sample",
-        "(Morettin and Bussab, section 13.4)."
+        "(Morettin and Bussab, sections 13.1 and 13.4, pp. 364 and 382; Agresti and Finlay, sections 7.1, 7.4 and 7.5,",
+        "pp. 184, 193–197 and 199). Forming the pair differences \\(D_i = X_i - Y_i\\) uses linearity of expectation",
+        "(\\(\\mu_D = \\mu_1 - \\mu_2\\)) to collapse the two-sample comparison into a one-sample problem:",
+        "\\(T = \\bar{D}/(S_D/\\sqrt{n}) \\sim t_{n-1}\\) under normal differences (Morettin and Bussab, section 13.4.1,",
+        "eq. 13.29, p. 382), or Wilcoxon's signed-rank test when the population of differences is non-normal but",
+        "symmetric (section 13.4.2, pp. 384–387)."
       ),
       shiny::p(
         "The precision gain from pairing comes directly from the variance of a difference: whereas independent samples",
         "sum the marginal variances, matched pairs satisfy \\(\\text{Var}(X - Y) = \\sigma_X^2 + \\sigma_Y^2 - 2\\rho\\sigma_X\\sigma_Y\\).",
         "Whenever within-pair correlation \\(\\rho\\) is positive — because slower baseline drivers also tend to react",
-        "more slowly while on the phone —, the \\(-2\\rho\\sigma_X\\sigma_Y\\) term removes persistent between-subject",
-        "variation and shrinks the standard error (Agresti and Finlay, Example 7.6, pp. 195–197: \\(r = 0.81\\) cuts the",
-        "standard error from \\(19.73\\) ms, printed \\(19.7\\), to \\(9.28\\) ms). In two-period panel data, taking \\(D_i = Y_{i2} - Y_{i1}\\)",
-        "is identical to the First-Differenced (FD) estimator, sweeping out each unit's time-invariant unobserved effect",
-        "\\(a_i\\) (Wooldridge, sections 13.3–13.4, eqs. 13.13 and 13.17)."
+        "more slowly while on the phone —, the \\(-2\\rho\\sigma_X\\sigma_Y\\) term discounts the part of between-subject",
+        "variation that repeats in both measurements and shrinks the standard error (Agresti and Finlay, section 7.4, pp. 196–197: \\(r = 0.81\\) cuts the",
+        "standard error from \\(19.73\\) ms, printed \\(19.7\\), to \\(9.28\\) ms)."
+      ),
+      shiny::p(
+        "In two-period panel language, write \\(y_{it} = \\beta_0 + \\delta_0 d2_t + a_i + u_{it}\\), \\(t = 1, 2\\), where",
+        "the compared condition plays the role of the period dummy \\(d2_t\\) and \\(a_i\\) is each unit's time-constant",
+        "fixed effect (Wooldridge, section 13.3, eq. 13.13, pp. 459–460). Differencing gives",
+        "\\(\\Delta y_i = \\delta_0 + \\Delta u_i\\) (eq. 13.17 with no regressor, p. 461): \\(a_i\\) is differenced away, and",
+        "\\(\\bar{D}\\) is the OLS estimator of the intercept \\(\\delta_0\\) in this first-differenced equation. If \\(a_i\\),",
+        "\\(u_{i1}\\) and \\(u_{i2}\\) are uncorrelated, \\(\\text{Cov}(a_i + u_{i1}, a_i + u_{i2}) = \\text{Var}(a_i)\\)",
+        "(Exploring Further 13.3, p. 460): this shared heterogeneity is what creates the within-pair correlation",
+        "\\(\\rho > 0\\) that pairing exploits."
       ),
       shiny::p(
         class = "mb-0",
@@ -79,8 +97,9 @@ cuidados_pareadas <- function() {
     list(
       "Ignorar o pareamento desperdiça precisão e controle" = paste(
         "aplicar o teste t independente a dados pareados positivamente correlacionados trata a variação entre indivíduos",
-        "como ruído amostral, inflando o erro padrão e reduzindo o poder do teste (Morettin e Bussab, seção 13.4; Agresti",
-        "e Finlay, seção 7.4, pp. 196–197)."
+        "como ruído amostral, inflando o erro padrão e reduzindo o poder do teste (Agresti e Finlay, seção 7.4,",
+        "pp. 196–197). O pareamento existe justamente para que os dois elementos de cada par sejam homogêneos em tudo,",
+        "exceto no fator comparado (Morettin e Bussab, seção 13.1, p. 364)."
       ),
       "Ponto exterior marginal vs. diferença comportada" = shiny::tagList(
         "no Exemplo 7.5 de Agresti e Finlay (Figura 7.3 e p. 196), o aluno 28 é ponto exterior (", shiny::em("outlier"), ") tanto sem celular (814 ms) quanto ",
@@ -93,15 +112,18 @@ cuidados_pareadas <- function() {
       ),
       "Efeitos de ordem, maturação e seleção da amostra" = paste(
         "em estudos antes-e-depois sem grupo de controle ou sem aleatorizar a ordem das condições (estudo cruzado),",
-        "aprendizado, fadiga ou choques temporais confundem D̄; além disso, amostras de voluntários limitam a generalização",
-        "populacional (Agresti e Finlay, seção 7.4, p. 196; Wooldridge, seção 13.4)."
+        "aprendizado, fadiga ou choques temporais confundem D̄: se todos passam à condição tratada no segundo período, o",
+        "efeito não se distingue do intercepto de período δ₀ (Wooldridge, seção 13.3, p. 462), e um grupo de controle",
+        "resolve isso (seção 13.4, eqs. 13.25–13.26, p. 467). Além disso, amostras de voluntários limitam a generalização",
+        "populacional (Agresti e Finlay, seção 7.4, p. 196)."
       )
     ),
     list(
       "Ignoring pairing wastes precision and confounding control" = paste(
         "running an independent-samples t test on positively correlated pairs treats between-subject heterogeneity as",
-        "random noise, inflating the standard error and lowering statistical power (Morettin and Bussab, section 13.4;",
-        "Agresti and Finlay, section 7.4, pp. 196–197)."
+        "random noise, inflating the standard error and lowering statistical power (Agresti and Finlay, section 7.4,",
+        "pp. 196–197). Pairing exists precisely so that both members of a pair are alike in every respect except the",
+        "factor being compared (Morettin and Bussab, section 13.1, p. 364)."
       ),
       "Marginal outlier vs. well-behaved difference" = paste(
         "in Agresti and Finlay's Example 7.5 (Figure 7.3 and p. 196), student 28 is an outlier both without (814 ms) and",
@@ -114,8 +136,10 @@ cuidados_pareadas <- function() {
       ),
       "Order effects, maturation and volunteer samples" = paste(
         "in before-and-after studies lacking a control group or randomized condition order (cross-over design), practice,",
-        "fatigue or time shocks confound D̄; moreover, volunteer samples restrict external generalization (Agresti and",
-        "Finlay, section 7.4, p. 196; Wooldridge, section 13.4)."
+        "fatigue or time shocks confound D̄: if every unit switches to the treated condition in the second period, the",
+        "effect cannot be separated from the period intercept δ₀ (Wooldridge, section 13.3, p. 462), and a control group",
+        "solves this (section 13.4, eqs. 13.25–13.26, p. 467). Moreover, volunteer samples restrict external",
+        "generalization (Agresti and Finlay, section 7.4, p. 196)."
       )
     )
   )
@@ -470,7 +494,7 @@ mod_pareadas_server <- function(id, modo = shiny::reactive("light")) {
           tr("t de Welch indep. (ignora par)", "Indep. Welch t (ignores pair)")
         ),
         EP = c(fmt_num(r$ep_par, 2), "—", fmt_num(r$ep_ind, 2)),
-        Estat = c(fmt_num(r$t_par_stat, 2), sprintf("V = %s", fmt_num(r$w_stat, 0)), fmt_num(r$t_ind_stat, 2)),
+        Estat = c(fmt_num(r$t_par_stat, 2), sprintf("T⁺ = %s", fmt_num(r$w_stat, 0)), fmt_num(r$t_ind_stat, 2)),
         GL = c(as.character(r$gl_par), "—", fmt_num(r$gl_ind, 1)),
         ValorP = c(fmt_valor_p(r$p_par, 4), fmt_valor_p(r$p_wilcox, 4), fmt_valor_p(r$p_ind, 4)),
         IC = c(
@@ -502,12 +526,24 @@ mod_pareadas_server <- function(id, modo = shiny::reactive("light")) {
         ""
       }
 
+      # Com H₁ unilateral, o dual do teste é o limite unilateral; o IC da tabela segue bilateral
+      extra_uni <- if (!is.null(r$lim_par)) {
+        lim_txt <- if (identical(r$alt, "maior")) {
+          sprintf("μ_D ≥ %s", fmt_num(r$lim_par[1], 2))
+        } else {
+          sprintf("μ_D ≤ %s", fmt_num(r$lim_par[2], 2))
+        }
+        sprintf(tr(" Limite unilateral %s (dual do t pareado): %s.", " One-sided %s bound (paired t dual): %s."), fmt_pct(1 - r$alpha, 0), lim_txt)
+      } else {
+        ""
+      }
+
       txt <- sprintf(
         tr(
-          "Identidade amostral: S_D² = %s = S_X² (%s) + S_Y² (%s) − 2·r·S_X·S_Y.%s",
-          "Sample identity: S_D² = %s = S_X² (%s) + S_Y² (%s) − 2·r·S_X·S_Y.%s"
+          "Identidade amostral: S_D² = %s = S_X² (%s) + S_Y² (%s) − 2·r·S_X·S_Y.%s%s",
+          "Sample identity: S_D² = %s = S_X² (%s) + S_Y² (%s) − 2·r·S_X·S_Y.%s%s"
         ),
-        fmt_num(r$sd_d^2, 1), fmt_num(r$sd_x^2, 1), fmt_num(r$sd_y^2, 1), contraste_dec
+        fmt_num(r$sd_d^2, 1), fmt_num(r$sd_x^2, 1), fmt_num(r$sd_y^2, 1), extra_uni, contraste_dec
       )
       shiny::p(class = "mb-0 small", txt)
     })
