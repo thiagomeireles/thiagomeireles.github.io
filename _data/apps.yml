@@ -1,5 +1,5 @@
 # Apps do "Estatística na prática" (um app Shiny por tópico, no Space do Hugging Face)
-# Autor: Thiago Meireles | Atualizado: 2026-12-04
+# Autor: Thiago Meireles | Atualizado: 2026-12-07
 # Lido por _includes/busca-apps.html (busca e tags em /aplicativos/ e /en/apps/), por _layouts/apps-tema.html
 # (cartões dos tópicos com app, que levam à tela cheia), por _layouts/app-tela-cheia.html
 # (páginas apps/<slug>/ e apps/en/<slug_en ou slug>/) e por _app_scripts/hf-space/montar_apps.R,
@@ -148,16 +148,16 @@
   atualizado: "2026-12-03"
 
 - slug: duas-populacoes
-  revisao: true
   slug_en: two-populations
   tema: inferencia
   titulo: Comparação de duas populações
   title: Comparing two populations
-  descricao: Comparação de médias com amostras independentes (teste F, t com variâncias iguais, Welch e Wilcoxon/Mann-Whitney), amostras pareadas, duas proporções e teste de permutação aleatória.
-  description: Comparing means with independent samples (F test, pooled t, Welch and Wilcoxon/Mann-Whitney), paired samples, two proportions and random permutation testing.
-  tags: [duas populações, teste t, Welch, teste F, variâncias, amostras pareadas, Mann-Whitney, Wilcoxon, duas proporções, permutação]
-  tags_en: [two populations, t test, Welch, F test, variances, paired samples, Mann-Whitney, Wilcoxon, two proportions, permutation]
+  descricao: Comparação de médias com amostras independentes (teste F, t combinado, Welch-Satterthwaite no problema de Behrens-Fisher, Wilcoxon/Mann-Whitney, tamanho de efeito d e probabilidade de superioridade), amostras pareadas (correlação intrapar, efeitos fixos e Wilcoxon pareado), duas proporções (Z combinado, IC de Wald, Fisher exato, IC ajustado +1/+1, risco relativo e McNemar) e teste de permutação aleatória sob a nula aguda de Fisher.
+  description: Comparing means with independent samples (F test, pooled t, Welch-Satterthwaite for the Behrens-Fisher problem, Wilcoxon/Mann-Whitney, Cohen's d and probability of superiority), paired samples (within-pair correlation, fixed effects and paired Wilcoxon), two proportions (pooled Z, Wald CI, Fisher's exact test, +1/+1 adjusted CI, relative risk and McNemar's test) and random permutation testing under Fisher's sharp null.
+  tags: [duas populações, teste t, Welch, Behrens-Fisher, teste F, variâncias, tamanho de efeito, amostras pareadas, Mann-Whitney, Wilcoxon, duas proporções, Fisher, McNemar, risco relativo, permutação]
+  tags_en: [two populations, t test, Welch, Behrens-Fisher, F test, variances, effect size, paired samples, Mann-Whitney, Wilcoxon, two proportions, Fisher, McNemar, relative risk, permutation]
   publicado: "2026-11-27"
+  atualizado: "2026-12-07"
 
 - slug: qui-quadrado
   revisao: true
