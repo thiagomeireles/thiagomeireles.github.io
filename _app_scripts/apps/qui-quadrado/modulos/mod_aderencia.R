@@ -155,24 +155,24 @@ mod_aderencia_server <- function(id, modo = shiny::reactive("light")) {
 
     output$vb_chi2_ad_sub <- shiny::renderText({
       r <- res()
-      sprintf("G² = %s | n = %s", fmt_num(r$g2, 2), fmt_num(r$n, 0))
+      sprintf_p("G² = %s | n = %s", fmt_num(r$g2, 2), fmt_num(r$n, 0))
     })
 
     output$vb_gl_ad <- shiny::renderText({
       r <- res()
-      sprintf("%d (k = %d, m = %d)", r$gl, r$k, r$n_par_est)
+      sprintf_p("%d (k = %d, m = %d)", r$gl, r$k, r$n_par_est)
     })
 
     output$vb_gl_ad_sub <- shiny::renderText({
       r <- res()
-      sprintf(
+      sprintf_p(
         tr("χ² crít. = %s | menor Eᵢ = %s", "χ² crit. = %s | min Eᵢ = %s"),
         fmt_num(r$crit, 2), fmt_num(r$min_e, 1)
       )
     })
 
     output$vb_dec_ad_titulo <- shiny::renderText({
-      sprintf(tr("Decisão (α = %s)", "Decision (α = %s)"), fmt_pct(input$alpha_ad, 0))
+      sprintf_p(tr("Decisão (α = %s)", "Decision (α = %s)"), fmt_pct(input$alpha_ad, 0))
     })
 
     output$vb_dec_ad <- shiny::renderText({
@@ -180,7 +180,7 @@ mod_aderencia_server <- function(id, modo = shiny::reactive("light")) {
     })
 
     output$vb_dec_ad_sub <- shiny::renderText({
-      sprintf(tr("valor-p = %s", "p-value = %s"), fmt_p_app(res()$valor_p))
+      sprintf_p(tr("valor-p = %s", "p-value = %s"), fmt_p_app(res()$valor_p))
     })
 
     output$titulo_graf_ad <- shiny::renderText({
@@ -215,11 +215,11 @@ mod_aderencia_server <- function(id, modo = shiny::reactive("light")) {
             ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
             ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
             ggplot2::labs(
-              title = sprintf(
+              title = sprintf_p(
                 tr("χ² = %s | crítico = %s | valor-p = %s", "χ² = %s | critical = %s | p-value = %s"),
                 fmt_num(r$chi2, 2), fmt_num(r$crit, 2), fmt_p_app(r$valor_p)
               ),
-              x = sprintf("χ² (%s = %d)", tr("gl", "df"), r$gl),
+              x = sprintf_p("χ² (%s = %d)", tr("gl", "df"), r$gl),
               y = tr("Densidade", "Density"),
               caption = com_cores(
                 tr(
@@ -227,7 +227,7 @@ mod_aderencia_server <- function(id, modo = shiny::reactive("light")) {
                   "{Destaque} line and area: observed χ² and p-value | {Referencia} dashed: critical cutoff (α = %s)"
                 ),
                 modo()
-              ) |> sprintf(fmt_pct(input$alpha_ad, 0))
+              ) |> sprintf_p(fmt_pct(input$alpha_ad, 0))
             ) +
             tema_grafico(modo())
         )
@@ -248,7 +248,7 @@ mod_aderencia_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::scale_fill_manual(values = c(p$destaque, p$referencia)) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
-          title = sprintf(
+          title = sprintf_p(
             "χ² = %s | %s = %d | %s = %s",
             fmt_num(r$chi2, 2), tr("gl", "df"), r$gl, tr("valor-p", "p-value"), fmt_p_app(r$valor_p)
           ),
@@ -267,7 +267,7 @@ mod_aderencia_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::theme(legend.position = "top")
     }, alt = shiny::reactive({
       r <- res()
-      sprintf(
+      sprintf_p(
         tr(
           "Gráfico do teste qui-quadrado de aderência com %d categorias: qui-quadrado igual a %s, %d graus de liberdade e valor-p igual a %s.",
           "Chi-squared goodness-of-fit chart with %d categories: chi-squared equals %s, %d degrees of freedom and p-value equals %s."
@@ -296,7 +296,7 @@ mod_aderencia_server <- function(id, modo = shiny::reactive("light")) {
       aviso_e <- if (r$n_menor_5 > 0) {
         shiny::p(
           class = "small text-danger fw-semibold mb-1",
-          sprintf(
+          sprintf_p(
             tr(
               "Atenção: %d de %d categorias têm Eᵢ < 5 (menor Eᵢ = %s). Agrupe classes adjacentes antes de confiar na cauda da χ².",
               "Warning: %d of %d categories have Eᵢ < 5 (smallest Eᵢ = %s). Pool adjacent cells before relying on the χ² tail."
@@ -322,7 +322,7 @@ mod_aderencia_server <- function(id, modo = shiny::reactive("light")) {
 
       resumo <- shiny::p(
         class = "small mb-0",
-        sprintf(
+        sprintf_p(
           tr(
             "Maior parcela de χ² na categoria %s: Oᵢ = %s contra Eᵢ = %s, contribuindo com %s (%s do total). Razão de verossimilhanças G² = %s (valor-p = %s).",
             "Largest contribution to χ² in category %s: Oᵢ = %s vs. Eᵢ = %s, adding %s (%s of total). Likelihood-ratio G² = %s (p-value = %s)."

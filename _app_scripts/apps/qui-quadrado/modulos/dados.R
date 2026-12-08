@@ -33,6 +33,11 @@ fmt_ic <- function(inf, sup, digitos = 3) {
   paste0("[", fmt_num(inf, digitos), sep, fmt_num(sup, digitos), "]")
 }
 
+# sprintf() que evita "valor-p = < 0,0001" quando fmt_p_app() devolve "< 0,0001"
+sprintf_p <- function(...) {
+  gsub("= <", "<", sprintf(...), fixed = TRUE)
+}
+
 fmt_p_app <- function(p) {
   purrr::map_chr(p, \(val) {
     if (!is.finite(val)) return("—")
@@ -70,13 +75,13 @@ presets_aderencia <- function() {
       nota = tr(
         paste(
           "Tabela 14.1 (p. 400): n = 300 e Eᵢ = 50 em cada face. A soma exata dos quadrados dos desvios é 448,",
-          "resultando em χ² = 448/50 = 8,96 (gl = 5, valor-p = 0,1107). Na p. 402 o texto imprimiu 376/50 = 8,56 por",
-          "erro tipográfico, mas a seção de Respostas (p. 534, Cap. 14, Prob. 1) registra o valor correto 8,96."
+          "resultando em χ² = 448/50 = 8,96 (gl = 5, valor-p = 0,1107). Na p. 402 o texto imprime \"376/50 = 8,56\", conta que",
+          "não fecha (376/50 = 7,52); a seção de Respostas (p. 534, Cap. 14, Prob. 1) registra o valor correto, 8,96."
         ),
         paste(
           "Table 14.1 (p. 400): n = 300 and Eᵢ = 50 per face. The exact sum of squared deviations is 448, giving",
-          "χ² = 448/50 = 8.96 (df = 5, p-value = 0.1107). Page 402 printed 376/50 = 8.56 due to a typographical slip,",
-          "whereas the Answers section (p. 534, Ch. 14, Prob. 1) reports the exact 8.96."
+          "χ² = 448/50 = 8.96 (df = 5, p-value = 0.1107). Page 402 prints \"376/50 = 8.56\", which does not add up",
+          "(376/50 = 7.52); the Answers section (p. 534, Ch. 14, Prob. 1) reports the correct 8.96."
         )
       )
     ),
@@ -95,11 +100,11 @@ presets_aderencia <- function() {
       nota = tr(
         paste(
           "Tabela 14.5 (p. 404): 150 acidentes distribuídos entre segunda e sexta-feira sob H₀ uniforme (Eᵢ = 30).",
-          "Obtém-se χ² = 7,933 (gl = 4, valor-p = 0,0941): não se rejeita H₀ a 5%, mas a decisão mudaria a α = 10%."
+          "Obtém-se χ² = 7,933 (gl = 4, valor-p = 0,0941): não se rejeita H₀ a 5%, mas a decisão muda a α = 10%. O livro imprime 7,932, somando parcelas arredondadas, e valor-p ≈ 0,0955, que não confere."
         ),
         paste(
           "Table 14.5 (p. 404): 150 accidents across Monday–Friday under a uniform H₀ (Eᵢ = 30). One gets χ² = 7.933",
-          "(df = 4, p-value = 0.0941): H₀ is not rejected at 5%, though the decision would flip at α = 10%."
+          "(df = 4, p-value = 0.0941): H₀ is not rejected at 5%, though the decision flips at α = 10%. The book prints 7.932, from rounded terms, and p ≈ 0.0955, which does not check out."
         )
       )
     ),
@@ -118,15 +123,15 @@ presets_aderencia <- function() {
       nota = tr(
         paste(
           "Tabela 6.13 (p. 150) e Ex. 14.5 (p. 404): n = 2.608 intervalos e 10.094 partículas, com λ̂ = 10.094/2.608 =",
-          "3,8704 estimado da amostra (k = 11 classes, agrupando ≥ 10). Com o desconto m = 1 de Fisher (1922) e Casella",
+          "3,8704 estimado da amostra (k = 11 classes, agrupando ≥ 10). Com o desconto m = 1 de Fisher (1922, 1924) e Casella",
           "e Berger (Teo. 10.3.3), gl = 11 − 1 − 1 = 9 (χ² = 12,88, valor-p = 0,1680); na p. 404, Morettin e Bussab",
-          "arredondam Eᵢ a três casas (χ² = 12,875) e comparam com gl = 10 sem descontar λ̂ (mude m para 0 e compare)."
+          "usam λ̂ = 3,87 e gl = 10, sem descontar λ̂; com os Eᵢ da própria Tabela 6.13 a conta dá 12,885, mas o texto imprime 12,875 (mude m para 0 e compare)."
         ),
         paste(
           "Table 6.13 (p. 150) and Ex. 14.5 (p. 404): n = 2,608 intervals and 10,094 particles, with λ̂ = 10,094/2,608 =",
-          "3.8704 estimated from the sample (k = 11 cells, pooling ≥ 10). Subtracting m = 1 under Fisher (1922) and",
+          "3.8704 estimated from the sample (k = 11 cells, pooling ≥ 10). Subtracting m = 1 under Fisher (1922, 1924) and",
           "Casella and Berger (Thm. 10.3.3) gives df = 11 − 1 − 1 = 9 (χ² = 12.88, p-value = 0.1680); on p. 404,",
-          "Morettin and Bussab round Eᵢ to 3 decimals (χ² = 12.875) and use df = 10 without subtracting λ̂ (set m = 0 to compare)."
+          "Morettin and Bussab use λ̂ = 3.87 and df = 10 without subtracting λ̂; their own Table 6.13 expected counts give 12.885, although the text prints 12.875 (set m = 0 to compare)."
         )
       )
     ),
@@ -233,9 +238,6 @@ sortear_tabela <- function(n, forca, desenho = c("indep", "homog")) {
     do.call(what = rbind)
 }
 
-tabela_esperada <- function(n, forca) {
-  round(n * probs_tabela(forca))
-}
 
 calcular_gamma_ordinal <- function(mat, alpha = 0.05) {
   m <- matrix(as.numeric(mat), nrow = nrow(mat), ncol = ncol(mat))
@@ -263,6 +265,7 @@ calcular_gamma_ordinal <- function(mat, alpha = 0.05) {
   }
 
   gam <- limpar_zero((c_tot - d_tot) / pares_uteis)
+  # Erro padrão assintótico (não nulo) de Goodman e Kruskal (1963), pelo método delta; usado também no z de H0: gamma = 0
   psi <- 2 * (d_tot * c_ij - c_tot * d_ij) / (pares_uteis^2)
   ep <- sqrt(max(0, sum(m * (psi^2))))
   z_stat <- if (ep > 0) gam / ep else NA_real_
@@ -335,8 +338,8 @@ presets_contingencia <- function() {
     ),
     mb_14_2 = list(
       rotulo = tr(
-        "Morettin e Bussab, Exs. 14.2 e 14.7: área × conceito em Estatística (2 × 5, homogeneidade)",
-        "Morettin & Bussab, Exs. 14.2 & 14.7: field × Statistics grade (2 × 5, homogeneity)"
+        "Morettin e Bussab, Ex. 14.2 (seção 14.3): área × conceito em Estatística (2 × 5, homogeneidade)",
+        "Morettin & Bussab, Ex. 14.2 (sec. 14.3): field × Statistics grade (2 × 5, homogeneity)"
       ),
       simulado = FALSE,
       desenho = "homog",
@@ -348,12 +351,12 @@ presets_contingencia <- function() {
       rot_coluna = tr("Conceito", "Letter grade"),
       nota = tr(
         paste(
-          "Tabelas 14.2 e 14.7 (pp. 401 e 406–407): duas amostras independentes fixadas em 100 alunos cada (desenho de",
-          "homogeneidade). Obtém-se χ² = 9,094 < χ²₄;₀,₉₅ = 9,488 (valor-p = 0,0588), próximo da fronteira de 5%."
+          "Tabelas 14.2 e 14.7 (pp. 400 e 407): duas amostras independentes fixadas em 100 alunos cada (desenho de",
+          "homogeneidade). Obtém-se χ² = 9,094 (o livro imprime 9,09) < χ²₄;₀,₉₅ = 9,488 (valor-p = 0,0588), perto da fronteira de 5%."
         ),
         paste(
-          "Tables 14.2 and 14.7 (pp. 401 and 406–407): two independent samples fixed at 100 students each (homogeneity",
-          "design). One obtains χ² = 9.094 < χ²₄,₀.₉₅ = 9.488 (p-value = 0.0588), right near the 5% boundary."
+          "Tables 14.2 and 14.7 (pp. 400 and 407): two independent samples fixed at 100 students each (homogeneity",
+          "design). One obtains χ² = 9.094 (printed as 9.09) < χ²₄,₀.₉₅ = 9.488 (p-value = 0.0588), right near the 5% boundary."
         )
       )
     ),
@@ -372,12 +375,12 @@ presets_contingencia <- function() {
       rot_coluna = tr("Tipo de cooperativa", "Cooperative type"),
       nota = tr(
         paste(
-          "Tabelas 4.8 e 14.11 (pp. 75–79 e 409–410): sem arredondar Eᵢⱼ, χ² = 173,38 (gl = 6, C = 0,317, T = 0,136 e",
-          "V = 0,236). Na Tabela 4.9 o livro arredonda Eᵢⱼ para inteiros antes de somar e chega a χ² = 171,76 (C = 0,32, T = 0,14)."
+          "Tabelas 4.8 e 14.11 (pp. 76–79 e 410): sem arredondar Eᵢⱼ, χ² = 173,38 (gl = 6, C = 0,317, T = 0,136 e",
+          "V = 0,236). Na Tabela 4.9 (p. 76) o livro usa Eᵢⱼ inteiros obtidos de percentuais marginais arredondados (Paraná–Produtor = 124, por exemplo) e chega a χ² = 171,76 (p. 77), com C = 0,32 e T = 0,14 (p. 79)."
         ),
         paste(
-          "Tables 4.8 and 14.11 (pp. 75–79 and 409–410): without rounding Eᵢⱼ, χ² = 173.38 (df = 6, C = 0.317, T = 0.136",
-          "and V = 0.236). In Table 4.9 the book rounds Eᵢⱼ to integers before summing, getting χ² = 171.76 (C = 0.32, T = 0.14)."
+          "Tables 4.8 and 14.11 (pp. 76–79 and 410): without rounding Eᵢⱼ, χ² = 173.38 (df = 6, C = 0.317, T = 0.136",
+          "and V = 0.236). In Table 4.9 (p. 76) the book uses integer Eᵢⱼ built from rounded marginal percentages (e.g., Paraná–Producer = 124), getting χ² = 171.76 (p. 77), with C = 0.32 and T = 0.14 (p. 79)."
         )
       )
     ),
@@ -398,12 +401,12 @@ presets_contingencia <- function() {
         paste(
           "Tabelas 8.15–8.18 (pp. 239–244, n = 157): tratando as categorias como nominais, o qui-quadrado dilui o sinal",
           "em 4 gl e não rejeita H₀ (χ² = 3,82, valor-p = 0,4315). Usando a ordem (C = 2.784 pares concordantes e",
-          "D = 1.749 discordantes), γ̂ = +0,228 (ep = 0,114, z = 2,01, valor-p bilateral = 0,0449) detecta a tendência positiva."
+          "D = 1.749 discordantes), γ̂ = +0,228 (ep = 0,114, z = 2,01, valor-p bilateral = 0,0449) detecta a tendência positiva. O livro arredonda γ̂ e ep antes de dividir e imprime z = 2,00 e P = 0,046 (p. 244)."
         ),
         paste(
           "Tables 8.15–8.18 (pp. 239–244, n = 157): treating categories as nominal spreads the signal across 4 df and",
           "fails to reject H₀ (χ² = 3.82, p-value = 0.4315). Using the ordering (C = 2,784 concordant and D = 1,749",
-          "discordant pairs), γ̂ = +0.228 (se = 0.114, z = 2.01, two-sided p-value = 0.0449) detects the positive trend."
+          "discordant pairs), γ̂ = +0.228 (se = 0.114, z = 2.01, two-sided p-value = 0.0449) detects the positive trend. The book rounds γ̂ and se before dividing and prints z = 2.00 and P = 0.046 (p. 244)."
         )
       )
     ),
@@ -627,11 +630,6 @@ calcular_ks_amostra <- function(x, media0 = 0, dp0 = 1, alpha = 0.05) {
   )
 }
 
-simular_ks_dados <- function(n = 40L, dist_real = c("normal", "assim", "unif", "t3"), alpha = 0.05) {
-  dist_real <- match.arg(dist_real)
-  x <- gerar_base_ks(n_max = as.integer(n), dist_real = dist_real)
-  calcular_ks_amostra(x, media0 = 0, dp0 = 1, alpha = alpha)
-}
 
 presets_correlacao <- function() {
   list(
@@ -648,14 +646,14 @@ presets_correlacao <- function() {
       rot_y = tr("Número de clientes", "Number of clients"),
       nota = tr(
         paste(
-          "Tabela 14.12 (pp. 412–414, subamostra de n = 5 agentes): r = 0,9500 e T = 5,270 com gl = 3 (o livro arredonda",
-          "√(1 − 0,95²) a três casas e imprime T = 5,254; valor-p = 0,0133). Pela transformação ξ de Fisher (eq. 14.8),",
-          "ξ₀ = 1,8318 e o IC 95% para ρ é [0,419; 0,997]."
+          "Tabela 14.12 (pp. 412–414, outra amostra, de n = 5 agentes): r = 0,9500 e T = 5,270 com gl = 3 (valor-p = 0,0133;",
+          "o livro imprime T = 5,254, valor que não se reproduz). Pela transformação ξ de Fisher (eqs. 14.7 e 14.8),",
+          "ξ₀ = 1,8318 e o IC 95% para ρ é [0,419; 0,997] (o livro, arredondando, dá (0,420; 0,997))."
         ),
         paste(
-          "Table 14.12 (pp. 412–414, subsample of n = 5 agents): r = 0.9500 and T = 5.270 with df = 3 (the book rounds",
-          "√(1 − 0.95²) to 3 decimals and prints T = 5.254; p-value = 0.0133). Via Fisher's ξ transform (eq. 14.8),",
-          "ξ₀ = 1.8318 and the 95% CI for ρ is [0.419, 0.997]."
+          "Table 14.12 (pp. 412–414, a separate sample of n = 5 agents): r = 0.9500 and T = 5.270 with df = 3 (p-value = 0.0133;",
+          "the book prints T = 5.254, which cannot be reproduced). Via Fisher's ξ transform (eqs. 14.7 and 14.8),",
+          "ξ₀ = 1.8318 and the 95% CI for ρ is [0.419, 0.997] (the book, after rounding, gives (0.420, 0.997))."
         )
       )
     ),
@@ -672,12 +670,12 @@ presets_correlacao <- function() {
       rot_y = tr("Número de clientes", "Number of clients"),
       nota = tr(
         paste(
-          "Tabelas 4.12 e 4.15 (pp. 80–84, n = 10 agentes): r = 0,8768, T = 5,157 (gl = 8, valor-p = 0,0009) e",
-          "IC 95% de Fisher [0,552; 0,971], bem mais estreito que na subamostra de n = 5."
+          "Tabelas 4.12 e 4.15 (pp. 80–84, n = 10 agentes): r = 0,8768 (0,877 no livro, p. 84). Aplicando a seção 14.5, T = 5,157",
+          "(gl = 8, valor-p = 0,0009) e IC 95% de Fisher [0,552; 0,971], bem mais estreito que na amostra de n = 5 do Ex. 14.9."
         ),
         paste(
-          "Tables 4.12 and 4.15 (pp. 80–84, n = 10 agents): r = 0.8768, T = 5.157 (df = 8, p-value = 0.0009) and",
-          "Fisher's 95% CI [0.552, 0.971], noticeably narrower than in the n = 5 subsample."
+          "Tables 4.12 and 4.15 (pp. 80–84, n = 10 agents): r = 0.8768 (0.877 in the book, p. 84). Applying sec. 14.5, T = 5.157",
+          "(df = 8, p-value = 0.0009) and Fisher's 95% CI [0.552, 0.971], much narrower than in Ex. 14.9's n = 5 sample."
         )
       )
     ),
@@ -694,12 +692,12 @@ presets_correlacao <- function() {
         paste(
           "Seção 14.5 (pp. 411–412; o livro repete a numeração 'Exemplo 14.8'): quando H₀: ρ = ρ₀ ≠ 0, a estatística T",
           "não se aplica; usa-se ξ = (1/2) ln[(1 + r)/(1 − r)] = 0,7753 contra μ_ξ = 0,5493, com ep = 1/√25 = 0,20,",
-          "resultando em Z = 1,130 e valor-p bilateral = 0,2585 (IC 95% [0,367; 0,823])."
+          "resultando em Z = 1,130 e valor-p bilateral = 0,2585 (IC 95% [0,366; 0,823]). O livro testa H₁: ρ > 0,50, unilateral (valor-p = 0,1292), e não rejeita H₀: ξ₀ = 0,774 fica fora da região ξ > 0,878."
         ),
         paste(
           "Section 14.5 (pp. 411–412; the book reuses the label 'Example 14.8'): when H₀: ρ = ρ₀ ≠ 0, the T statistic",
           "does not apply; Fisher's ξ = (1/2) ln[(1 + r)/(1 − r)] = 0.7753 vs. μ_ξ = 0.5493 with se = 1/√25 = 0.20",
-          "gives Z = 1.130 and two-sided p-value = 0.2585 (95% CI [0.367, 0.823])."
+          "gives Z = 1.130 and two-sided p-value = 0.2585 (95% CI [0.366, 0.823]). The book tests the one-sided H₁: ρ > 0.50 (p-value = 0.1292) and does not reject H₀: ξ₀ = 0.774 falls outside ξ > 0.878."
         )
       )
     ),
@@ -803,12 +801,6 @@ calcular_corr_teste <- function(x, y, rho0 = 0, alpha = 0.05) {
   res
 }
 
-simular_corr_teste <- function(n = 30L, rho_real = 0.35, alpha = 0.05, cenario = c("linear", "parabola")) {
-  cenario <- match.arg(cenario)
-  base <- gerar_base_corr(n_max = as.integer(n))
-  am <- construir_amostra_corr(base, n = as.integer(n), rho_real = rho_real, cenario = cenario)
-  calcular_corr_teste(am$x, am$y, rho0 = 0, alpha = alpha)
-}
 
 presets_2x2 <- function() {
   list(
@@ -821,23 +813,23 @@ presets_2x2 <- function() {
       nota = tr(
         paste(
           "Com n = 17 e todas as frequências esperadas entre 3,76 e 4,76 (< 5), o χ² sem correção rejeita H₀ a 5%",
-          "(valor-p = 0,0347), ao passo que o teste exato de Fisher (0,0665) e o χ² com correção de Yates (0,0953) não rejeitam."
+          "(valor-p = 0,0295), ao passo que o teste exato de Fisher (0,0567) e o χ² com correção de Yates (0,0912) não rejeitam."
         ),
         paste(
           "With n = 17 and all expected counts between 3.76 and 4.76 (< 5), uncorrected χ² rejects H₀ at 5%",
-          "(p-value = 0.0347), whereas Fisher's exact test (0.0665) and Yates-corrected χ² (0.0953) do not."
+          "(p-value = 0.0295), whereas Fisher's exact test (0.0567) and Yates-corrected χ² (0.0912) do not."
         )
       )
     ),
     fronteira_16 = list(
       rotulo = tr(
-        "Tabela simétrica pequena: (1, 7; 6, 2), n = 16 e menor Eᵢⱼ = 3,50",
+        "Tabela pequena: (1, 7; 6, 2), n = 16 e menor Eᵢⱼ = 3,50",
         "Small table: (1, 7; 6, 2), n = 16 and min Eᵢⱼ = 3.50"
       ),
       a = 1L, b = 7L, c_val = 6L, d = 2L, alt = "bilateral", alpha = 0.05,
       nota = tr(
-        "Com Eᵢⱼ entre 3,50 e 4,50, o valor-p salta de 0,0128 no χ² sem correção para 0,0406 no Fisher exato e 0,0436 no Yates.",
-        "With Eᵢⱼ between 3.50 and 4.50, the p-value jumps from 0.0128 under uncorrected χ² to 0.0406 under Fisher and 0.0436 under Yates."
+        "Com Eᵢⱼ entre 3,50 e 4,50, o valor-p salta de 0,0117 no χ² sem correção para 0,0406 no Fisher exato e 0,0438 no Yates.",
+        "With Eᵢⱼ between 3.50 and 4.50, the p-value jumps from 0.0117 under uncorrected χ² to 0.0406 under Fisher and 0.0438 under Yates."
       )
     ),
     af_7_9 = list(
@@ -848,12 +840,12 @@ presets_2x2 <- function() {
       a = 10L, b = 18L, c_val = 1L, d = 22L, alt = "maior", alpha = 0.05,
       nota = tr(
         paste(
-          "Tabela 7.8 (seção 7.6, pp. 203–204, n = 51 e menor Eᵢⱼ = 4,96): como n₁ = 28 ≠ n₂ = 23, a hipergeométrica é",
-          "assimétrica; o valor-p unilateral à direita é 0,0068 e o bilateral é 0,0075 (e não 2 × 0,0068 = 0,0136)."
+          "Tabela 7.8 (seção 7.6, pp. 203–204, n = 51 e menor Eᵢⱼ = 4,96): como nem as linhas (28, 23) nem as colunas (11, 40)",
+          "são balanceadas, a hipergeométrica é assimétrica; o valor-p unilateral à direita é 0,0068 e o bilateral é 0,0075 (e não 2 × 0,0068 = 0,0136)."
         ),
         paste(
-          "Table 7.8 (section 7.6, pp. 203–204, n = 51 and min Eᵢⱼ = 4.96): since n₁ = 28 ≠ n₂ = 23, the hypergeometric",
-          "is asymmetric; the right-tailed p-value is 0.0068 and the two-sided p-value is 0.0075 (not 2 × 0.0068 = 0.0136)."
+          "Table 7.8 (section 7.6, pp. 203–204, n = 51 and min Eᵢⱼ = 4.96): since neither the row (28, 23) nor the column",
+          "(11, 40) totals are balanced, the hypergeometric is asymmetric; the right-tailed p-value is 0.0068 and the two-sided p-value is 0.0075 (not 2 × 0.0068 = 0.0136)."
         )
       )
     ),
@@ -1005,10 +997,10 @@ texto_aderencia <- function() {
     shiny::withMathJax(
       shiny::p(
         "Avaliar se uma distribuição de contagens acompanha um modelo probabilístico exige medir a distância global entre o",
-        "que saiu na amostra e o que a hipótese nula prevê em cada categoria. Morettin e Bussab (seção 14.2, pp. 402–405)",
+        "que saiu na amostra e o que a hipótese nula prevê em cada categoria. Morettin e Bussab (seção 14.2, pp. 402–406)",
         "comparam as frequências observadas \\(O_i\\) com as esperadas \\(E_i = n p_{0i}\\) pela estatística de Pearson",
         "\\(\\chi^2 = \\sum_{i=1}^{k} (O_i - E_i)^2 / E_i\\), ao passo que Casella e Berger (seção 10.3.1, Exemplo 10.3.4,",
-        "eq. 10.3.2, pp. 489–490) chegam à estatística da razão de verossimilhanças \\(G^2 = -2 \\ln \\lambda = 2 \\sum_{i=1}^{k} O_i \\ln(O_i / E_i)\\).",
+        "eq. 10.3.2) chegam à estatística da razão de verossimilhanças \\(G^2 = -2 \\ln \\lambda = 2 \\sum_{i=1}^{k} O_i \\ln(O_i / E_i)\\).",
         "Em amostras grandes sob \\(H_0\\), as duas convergem para a mesma distribuição qui-quadrado, cujo valor-p corresponde",
         "à área na cauda direita acima do valor observado (Agresti e Finlay, seção 8.2, pp. 225–227)."
       ),
@@ -1016,8 +1008,10 @@ texto_aderencia <- function() {
         "Os graus de liberdade refletem quantas probabilidades celulares ficam livres depois de fixado o total \\(\\sum O_i = n\\)",
         "e eventuais parâmetros estimados sob \\(H_0\\). Quando \\(p_{01}, \\dots, p_{0k}\\) são inteiramente especificados",
         "de antemão, restam \\(k - 1\\) graus de liberdade; no entanto, quando \\(m\\) parâmetros do modelo nulo são",
-        "estimados por máxima verossimilhança a partir das próprias frequências celulares, Fisher (1922) e o Teorema 10.3.3",
-        "de Casella e Berger (p. 489, \\(\\nu = q - p\\)) reduzem a referência para \\(k - 1 - m\\) graus de liberdade."
+        "estimados por máxima verossimilhança a partir das próprias frequências celulares, Fisher (1922, 1924) e Casella e",
+        "Berger (Teorema 10.3.3 e a regra \\(\\nu = q - p\\) que o acompanha, aqui com \\(q = k - 1\\) e \\(p = m\\))",
+        "reduzem a referência de \\(G^2\\) para \\(k - 1 - m\\) graus de liberdade; o \\(\\chi^2\\) de Pearson herda o mesmo",
+        "gl por ser assintoticamente equivalente a \\(G^2\\)."
       ),
       shiny::p(
         class = "mb-0",
@@ -1031,10 +1025,10 @@ texto_aderencia <- function() {
     shiny::withMathJax(
       shiny::p(
         "Checking whether observed counts match a probability model requires summarizing how far the sample departs from",
-        "the null predictions across all categories. Morettin and Bussab (section 14.2, pp. 402–405) compare observed",
+        "the null predictions across all categories. Morettin and Bussab (section 14.2, pp. 402–406) compare observed",
         "frequencies \\(O_i\\) against expected counts \\(E_i = n p_{0i}\\) via Pearson's statistic",
         "\\(\\chi^2 = \\sum_{i=1}^{k} (O_i - E_i)^2 / E_i\\), whereas Casella and Berger (section 10.3.1, Example 10.3.4,",
-        "eq. 10.3.2, pp. 489–490) derive the likelihood-ratio statistic \\(G^2 = -2 \\ln \\lambda = 2 \\sum_{i=1}^{k} O_i \\ln(O_i / E_i)\\).",
+        "eq. 10.3.2) derive the likelihood-ratio statistic \\(G^2 = -2 \\ln \\lambda = 2 \\sum_{i=1}^{k} O_i \\ln(O_i / E_i)\\).",
         "In large samples under \\(H_0\\), both converge to the same chi-squared distribution, whose right-tail area above",
         "the observed statistic gives the p-value (Agresti and Finlay, section 8.2, pp. 225–227)."
       ),
@@ -1042,8 +1036,9 @@ texto_aderencia <- function() {
         "Degrees of freedom count how many cell probabilities remain free once \\(\\sum O_i = n\\) and any parameters",
         "estimated under \\(H_0\\) are fixed. When \\(p_{01}, \\dots, p_{0k}\\) are fully specified in advance, \\(k - 1\\)",
         "degrees of freedom remain; however, when \\(m\\) null parameters are estimated by maximum likelihood from the",
-        "grouped cell counts, Fisher (1922) and Casella and Berger's Theorem 10.3.3 (p. 489, \\(\\nu = q - p\\)) reduce the",
-        "reference distribution to \\(k - 1 - m\\) degrees of freedom."
+        "grouped cell counts, Fisher (1922, 1924) and Casella and Berger (Theorem 10.3.3 and the accompanying rule",
+        "\\(\\nu = q - p\\), here with \\(q = k - 1\\) and \\(p = m\\)) reduce the reference distribution of \\(G^2\\) to",
+        "\\(k - 1 - m\\) degrees of freedom; Pearson's \\(\\chi^2\\) inherits the same df through its asymptotic equivalence to \\(G^2\\)."
       ),
       shiny::p(
         class = "mb-0",
@@ -1062,33 +1057,39 @@ cuidados_aderencia <- function() {
     list(
       "Desconto de parâmetros estimados no R e nos livros" = paste(
         "stats::chisq.test() usa sempre k − 1 graus de liberdade; quando m parâmetros são ajustados na amostra agrupada,",
-        "é preciso calcular gl = k − 1 − m manualmente (Fisher, 1922; Casella e Berger, Teo. 10.3.3). Em Morettin e Bussab,",
+        "é preciso calcular gl = k − 1 − m manualmente (Fisher, 1922, 1924; Casella e Berger, Teo. 10.3.3). Isso vale para",
+        "estimativas de MV feitas sobre as contagens agrupadas; se o parâmetro vier dos dados brutos, como o λ̂ de Rutherford e",
+        "Geiger, a distribuição fica entre χ²(k − 1 − m) e χ²(k − 1) (Chernoff e Lehmann, 1954), e gl = k − 1 − m deixa o",
+        "teste um pouco liberal (cerca de 6% de erro tipo I a 5% nesse exemplo, por simulação). Em Morettin e Bussab,",
         "a seção 14.2 não apresenta esse desconto e mantém gl = 10 no Exemplo 14.5."
       ),
       "Frequências esperadas pequenas" = paste(
         "a aproximação assintótica pela distribuição qui-quadrado pede Eᵢ ≥ 5 nas categorias (Morettin e Bussab, seção 14.4,",
-        "p. 410; Agresti e Finlay, seção 8.2, pp. 227–228, Tabela 8.5); abaixo disso, convém agrupar caudas adjacentes,",
+        "p. 410; Agresti e Finlay, seção 8.2, pp. 227–228, Tabela 8.5; os dois livros enunciam a regra para o teste de independência); abaixo disso, convém agrupar caudas adjacentes,",
         "como na classe '≥ 10' de Rutherford e Geiger."
       ),
       "Não rejeitar H₀ não prova o modelo" = paste(
         "um valor-p alto indica que os dados são compatíveis com p₀ no tamanho amostral disponível, mas amostras pequenas",
-        "têm baixo poder contra desvios moderados (Agresti e Finlay, seção 6.4)."
+        "têm baixo poder contra desvios moderados (Agresti e Finlay, seção 6.4, pp. 159 e 161, e seção 6.6, p. 169)."
       )
     ),
     list(
       "Discounting estimated parameters in R and textbooks" = paste(
         "stats::chisq.test() always uses k − 1 degrees of freedom; when m parameters are fitted from the cell counts,",
-        "df = k − 1 − m must be applied manually (Fisher, 1922; Casella and Berger, Thm. 10.3.3). Morettin and Bussab's",
+        "df = k − 1 − m must be applied manually (Fisher, 1922, 1924; Casella and Berger, Thm. 10.3.3). This holds for ML",
+        "estimates computed from the grouped counts; when the parameter comes from the raw data, like Rutherford and",
+        "Geiger's λ̂, the distribution lies between χ²(k − 1 − m) and χ²(k − 1) (Chernoff and Lehmann, 1954), and",
+        "df = k − 1 − m makes the test slightly liberal (about 6% type I error at 5% in this example, by simulation). Morettin and Bussab's",
         "section 14.2 omits this discount and keeps df = 10 in Example 14.5."
       ),
       "Small expected counts" = paste(
         "the chi-squared large-sample approximation requires Eᵢ ≥ 5 across categories (Morettin and Bussab, section 14.4,",
-        "p. 410; Agresti and Finlay, section 8.2, pp. 227–228, Table 8.5); below that threshold, adjacent tail cells",
+        "p. 410; Agresti and Finlay, section 8.2, pp. 227–228, Table 8.5; both state the rule for the test of independence); below that threshold, adjacent tail cells",
         "should be pooled, as in Rutherford and Geiger's '≥ 10' cell."
       ),
       "Not rejecting H₀ does not prove the model" = paste(
         "a large p-value indicates compatibility with p₀ at the current sample size, whereas small samples have low power",
-        "against moderate departures (Agresti and Finlay, section 6.4)."
+        "against moderate departures (Agresti and Finlay, section 6.4, pp. 159 and 161, and section 6.6, p. 169)."
       )
     )
   )
@@ -1101,8 +1102,8 @@ texto_contingencia <- function() {
         "Em tabelas de dupla entrada \\(r \\times s\\), uma mesma conta algébrica atende a dois desenhos amostrais distintos.",
         "Na independência, sorteia-se uma única amostra de tamanho \\(n\\) e observam-se duas variáveis em cada unidade;",
         "na homogeneidade, fixam-se os tamanhos \\(n_{i\\cdot}\\) de \\(r\\) subpopulações para comparar suas distribuições",
-        "condicionais \\(P(Y = j \\mid X = i)\\) (Morettin e Bussab, seções 14.3 e 14.4, pp. 405–410; Agresti e Finlay,",
-        "seções 8.1 e 8.2, pp. 221–228). Nos dois casos, \\(E_{ij} = n_{i\\cdot} n_{\\cdot j} / n\\) leva a",
+        "condicionais \\(P(Y = j \\mid X = i)\\) (Morettin e Bussab, seções 14.3 e 14.4, pp. 406–410). Agresti e Finlay",
+        "(seção 8.2, p. 229) chamam o mesmo teste de homogeneidade quando há uma variável resposta. Nos dois casos, \\(E_{ij} = n_{i\\cdot} n_{\\cdot j} / n\\) leva a",
         "\\(\\chi^2 = \\sum_{i,j} (O_{ij} - E_{ij})^2 / E_{ij}\\) e \\(G^2 = 2 \\sum_{i,j} O_{ij} \\ln(O_{ij} / E_{ij})\\)",
         "com \\(\\text{gl} = (r - 1)(s - 1)\\)."
       ),
@@ -1112,8 +1113,8 @@ texto_contingencia <- function() {
         "\\(z_{ij} = (O_{ij} - E_{ij}) / \\sqrt{E_{ij}(1 - p_{i\\cdot})(1 - p_{\\cdot j})}\\), que sob \\(H_0\\) segue",
         "aproximadamente \\(N(0, 1)\\) (\\(|z_{ij}| > 2\\) sugere desvio local; \\(|z_{ij}| > 3\\) é evidência forte). Já",
         "quando ambas as variáveis são ordinais (seções 8.5 e 8.6, pp. 239–245), o coeficiente \\(\\hat{\\gamma} = (C - D)/(C + D)\\)",
-        "de Goodman e Kruskal concentra o teste em \\(1\\) grau de liberdade direcional sobre os pares concordantes \\(C\\) e",
-        "discordantes \\(D\\), ganhando poder diante de tendências monótonas."
+        "de Goodman e Kruskal, calculado sobre os pares concordantes \\(C\\) e discordantes \\(D\\), resume a associação num",
+        "único teste \\(z = \\hat{\\gamma}/\\text{ep}\\) (erro padrão assintótico de Goodman e Kruskal, 1963), em geral mais poderoso diante de tendências monótonas (pp. 244–245)."
       ),
       shiny::p(
         class = "mb-0",
@@ -1130,8 +1131,8 @@ texto_contingencia <- function() {
         "In \\(r \\times s\\) two-way tables, the same algebraic formula serves two distinct sampling designs. Under",
         "independence, a single sample of size \\(n\\) is drawn and cross-classified on two variables; under homogeneity,",
         "fixed sample sizes \\(n_{i\\cdot}\\) are drawn from \\(r\\) subpopulations to compare their conditional",
-        "distributions \\(P(Y = j \\mid X = i)\\) (Morettin and Bussab, sections 14.3 and 14.4, pp. 405–410; Agresti and",
-        "Finlay, sections 8.1 and 8.2, pp. 221–228). Either way, \\(E_{ij} = n_{i\\cdot} n_{\\cdot j} / n\\) yields",
+        "distributions \\(P(Y = j \\mid X = i)\\) (Morettin and Bussab, sections 14.3 and 14.4, pp. 406–410). Agresti and",
+        "Finlay (section 8.2, p. 229) call it a test of homogeneity when a response variable is identified. Either way, \\(E_{ij} = n_{i\\cdot} n_{\\cdot j} / n\\) yields",
         "\\(\\chi^2 = \\sum_{i,j} (O_{ij} - E_{ij})^2 / E_{ij}\\) and \\(G^2 = 2 \\sum_{i,j} O_{ij} \\ln(O_{ij} / E_{ij})\\)",
         "with \\(\\text{df} = (r - 1)(s - 1)\\)."
       ),
@@ -1141,8 +1142,8 @@ texto_contingencia <- function() {
         "\\(z_{ij} = (O_{ij} - E_{ij}) / \\sqrt{E_{ij}(1 - p_{i\\cdot})(1 - p_{\\cdot j})}\\), approximately \\(N(0, 1)\\)",
         "under \\(H_0\\) (\\(|z_{ij}| > 2\\) flags a local departure; \\(|z_{ij}| > 3\\) gives strong evidence). When both",
         "variables are ordinal (sections 8.5 and 8.6, pp. 239–245), Goodman and Kruskal's \\(\\hat{\\gamma} = (C - D)/(C + D)\\)",
-        "focuses inference onto \\(1\\) directional degree of freedom across concordant (\\(C\\)) and discordant (\\(D\\))",
-        "pairs, gaining power for monotone trends."
+        "computed from concordant (\\(C\\)) and discordant (\\(D\\)) pairs, summarizes the association in a single",
+        "\\(z = \\hat{\\gamma}/\\text{se}\\) test (Goodman and Kruskal's 1963 asymptotic standard error), usually more powerful for monotone trends (pp. 244–245)."
       ),
       shiny::p(
         class = "mb-0",
@@ -1203,14 +1204,14 @@ texto_ks_corr <- function() {
         "Quando a variável é contínua, agrupar observações em faixas arbitrárias para aplicar o qui-quadrado desperdiça",
         "informação nas caudas. O teste de Kolmogorov-Smirnov (Morettin e Bussab, seção 14.6, pp. 414–417) evita classes",
         "ao comparar diretamente a função de distribuição empírica \\(F_e(x)\\) com uma contínua \\(F_0(x)\\) totalmente",
-        "especificada por \\(D = \\sup_x |F_e(x) - F_0(x)| = \\max(D^+, D^-)\\), inspecionando tanto o topo \\(i/n\\)",
-        "quanto a base \\((i - 1)/n\\) de cada salto em \\(x_{(i)}\\)."
+        "especificada. O livro usa \\(D = \\max_i |F_0(x_{(i)}) - i/n|\\) (eq. 14.10), que olha só o topo de cada salto; o",
+        "supremo \\(D = \\sup_x |F_e(x) - F_0(x)| = \\max(D^+, D^-)\\), que olha também a base \\((i - 1)/n\\), é o que stats::ks.test() calcula e o app usa."
       ),
       shiny::p(
         "Na associação entre duas variáveis quantitativas \\((X, Y)\\), Morettin e Bussab (seção 14.5, pp. 411–414) distinguem",
         "dois problemas sob normalidade bivariada: (1) para testar \\(H_0: \\rho = 0\\), a estatística",
         "\\(T = r\\sqrt{n - 2}/\\sqrt{1 - r^2}\\) segue exatamente a distribuição \\(t(n - 2)\\) (eq. 14.9, equivalente ao",
-        "teste \\(t\\) da inclinação de MQO em Agresti e Finlay, seção 9.5, p. 274); e (2) para testar \\(H_0: \\rho = \\rho_0\\)",
+        "teste \\(t\\) da inclinação de MQO em Agresti e Finlay, seção 9.5, p. 282); e (2) para testar \\(H_0: \\rho = \\rho_0\\)",
         "com \\(\\rho_0 \\neq 0\\) ou construir intervalos de confiança, aplica-se a transformação de Fisher",
         "\\(\\xi = \\frac{1}{2}\\ln\\frac{1 + r}{1 - r}\\), aproximadamente normal com média",
         "\\(\\frac{1}{2}\\ln\\frac{1 + \\rho}{1 - \\rho}\\) e variância \\(1/(n - 3)\\) (eqs. 14.7 e 14.8)."
@@ -1227,15 +1228,15 @@ texto_ks_corr <- function() {
       shiny::p(
         "For continuous data, binning observations into arbitrary intervals for a chi-squared test discards tail information.",
         "The Kolmogorov-Smirnov test (Morettin and Bussab, section 14.6, pp. 414–417) avoids binning by comparing the",
-        "empirical distribution function \\(F_e(x)\\) directly against a fully specified continuous \\(F_0(x)\\) through",
-        "\\(D = \\sup_x |F_e(x) - F_0(x)| = \\max(D^+, D^-)\\), checking both the top \\(i/n\\) and bottom \\((i - 1)/n\\)",
-        "of every jump at \\(x_{(i)}\\)."
+        "empirical distribution function \\(F_e(x)\\) directly against a fully specified continuous \\(F_0(x)\\). The book uses",
+        "\\(D = \\max_i |F_0(x_{(i)}) - i/n|\\) (eq. 14.10), which checks only the top of each jump; the supremum",
+        "\\(D = \\sup_x |F_e(x) - F_0(x)| = \\max(D^+, D^-)\\), which also checks the bottom \\((i - 1)/n\\), is what stats::ks.test() computes and the app uses."
       ),
       shiny::p(
         "For two quantitative variables \\((X, Y)\\), Morettin and Bussab (section 14.5, pp. 411–414) separate two problems",
         "under bivariate normality: (1) to test \\(H_0: \\rho = 0\\), \\(T = r\\sqrt{n - 2}/\\sqrt{1 - r^2}\\) follows",
         "\\(t(n - 2)\\) exactly (eq. 14.9, identical to the OLS slope \\(t\\) test in Agresti and Finlay, section 9.5,",
-        "p. 274); and (2) to test \\(H_0: \\rho = \\rho_0\\) with \\(\\rho_0 \\neq 0\\) or build confidence intervals,",
+        "p. 282); and (2) to test \\(H_0: \\rho = \\rho_0\\) with \\(\\rho_0 \\neq 0\\) or build confidence intervals,",
         "Fisher's transform \\(\\xi = \\frac{1}{2}\\ln\\frac{1 + r}{1 - r}\\) is approximately normal with mean",
         "\\(\\frac{1}{2}\\ln\\frac{1 + \\rho}{1 - \\rho}\\) and variance \\(1/(n - 3)\\) (eqs. 14.7 and 14.8)."
       ),
@@ -1259,11 +1260,12 @@ cuidados_ks_corr <- function() {
       ),
       "Parâmetros estimados invalidam a tabela padrão do K-S" = paste(
         "F₀ precisa estar fixada antes de olhar os dados. Se μ e σ forem estimados pela média e desvio padrão da própria",
-        "amostra, D encolhe e o K-S padrão fica conservador; usa-se então a correção de Lilliefors (1967)."
+        "amostra, D encolhe e o K-S padrão fica conservador; usam-se então os valores críticos de Lilliefors (1967), obtidos por simulação."
       ),
       "Correlação nula não implica independência" = paste(
         "o coeficiente r mede apenas alinhamento linear: sob normalidade bivariada, ρ = 0 equivale a independência, mas",
-        "em relações curvilíneas simétricas (como Y = X² − 1 + ε) a dependência é forte com ρ = 0 (Casella e Berger, Ex. 4.5.9)."
+        "em relações curvilíneas simétricas a dependência pode ser forte com ρ = 0. No Ex. 4.5.9 de Casella e Berger,",
+        "X ~ U(−1, 1) e Y = X² + Z, com Z ~ U(0; 0,1), dão ρ = 0; a simulação do app usa Y = X² − 1 + ε."
       )
     ),
     list(
@@ -1273,11 +1275,12 @@ cuidados_ks_corr <- function() {
       ),
       "Estimated parameters invalidate the standard K-S table" = paste(
         "F₀ must be specified in advance. Plugging the sample mean and standard deviation into F₀ pulls the curve toward",
-        "Fₑ and makes the usual K-S p-value overly conservative; Lilliefors's (1967) correction is required instead."
+        "Fₑ and makes the usual K-S p-value overly conservative; Lilliefors's (1967) simulated critical values are needed instead."
       ),
       "Zero correlation does not imply independence" = paste(
         "Pearson's r captures linear alignment only: under bivariate normality ρ = 0 is equivalent to independence, whereas",
-        "symmetric curved relationships (such as Y = X² − 1 + ε) exhibit strong dependence with ρ = 0 (Casella and Berger, Ex. 4.5.9)."
+        "symmetric curved relationships can be strongly dependent with ρ = 0. In Casella and Berger's Ex. 4.5.9,",
+        "X ~ U(−1, 1) and Y = X² + Z, with Z ~ U(0, 0.1), give ρ = 0; the app's simulation uses Y = X² − 1 + ε."
       )
     )
   )
@@ -1290,15 +1293,16 @@ texto_alem_qui2 <- function() {
         "Quando alguma célula esperada \\(E_{ij}\\) fica abaixo de \\(5\\) numa tabela \\(2 \\times 2\\), a distribuição",
         "discreta das contagens pode afastar-se bastante da curva contínua \\(\\chi^2_1\\). Em duas binomiais independentes",
         "\\(S_1 \\sim \\text{Binomial}(n_1, p_1)\\) e \\(S_2 \\sim \\text{Binomial}(n_2, p_2)\\), Casella e Berger (seção",
-        "8.3.4, eq. 8.3.10, Exemplo 8.3.30 e Exercício 8.48, p. 399) condicionam na soma suficiente sob \\(H_0: p_1 = p_2\\),",
-        "\\(S = S_1 + S_2 = s_1\\), eliminando o parâmetro incômodo comum \\(p\\): a contagem \\(N_{11} \\mid S = s_1\\)",
-        "segue exatamente a distribuição \\(\\text{Hipergeométrica}(n_1 + n_2,\\, n_1,\\, s_1)\\), base do teste exato de",
-        "Fisher (Fisher, 1935; Agresti e Finlay, seção 7.6, pp. 203–204)."
+        "8.3.4, eq. 8.3.10 e Exemplo 8.3.30; ver também o Exercício 8.48) condicionam na soma suficiente sob",
+        "\\(H_0: p_1 = p_2\\), \\(S = S_1 + S_2 = s\\), eliminando o parâmetro incômodo comum \\(p\\): \\(S_1 \\mid S = s\\)",
+        "segue exatamente a distribuição \\(\\text{Hipergeométrica}(n_1 + n_2,\\, n_1,\\, s)\\). O livro usa a cauda direita",
+        "(teste unilateral); Agresti e Finlay (seção 7.6, pp. 203–204) trazem também o bilateral. É o teste exato de",
+        "Fisher (Fisher, 1935)."
       ),
       shiny::p(
         "Além da inferência exata, tabelas \\(2 \\times 2\\) permitem separar significância e magnitude pela diferença de",
         "proporções \\(\\hat{p}_1 - \\hat{p}_2\\) e pela razão de chances \\(\\hat{\\theta} = (ad)/(bc)\\) (Agresti e",
-        "Finlay, seção 8.4, pp. 235–238; Casella e Berger, Exemplo 5.5.19). Ao multiplicar todas as quatro células por uma",
+        "Finlay, seção 8.4, pp. 235–238; Casella e Berger definem a razão de chances populacional no Exemplo 5.5.19, ao motivar o método delta). Ao multiplicar todas as quatro células por uma",
         "mesma constante \\(k\\), \\(\\hat{p}_1 - \\hat{p}_2\\) e \\(\\hat{\\theta}\\) permanecem idênticos, enquanto",
         "\\(\\chi^2\\) e \\(G^2\\) são multiplicados por \\(k\\) e os valores-p assintóticos convergem para o valor exato."
       ),
@@ -1316,15 +1320,16 @@ texto_alem_qui2 <- function() {
         "Whenever an expected cell count \\(E_{ij}\\) drops below \\(5\\) in a \\(2 \\times 2\\) table, the discrete",
         "sampling distribution of the counts can depart noticeably from the continuous \\(\\chi^2_1\\) curve. For two",
         "independent binomials \\(S_1 \\sim \\text{Binomial}(n_1, p_1)\\) and \\(S_2 \\sim \\text{Binomial}(n_2, p_2)\\),",
-        "Casella and Berger (section 8.3.4, eq. 8.3.10, Example 8.3.30 and Exercise 8.48, p. 399) condition on the null",
-        "sufficient statistic \\(S = S_1 + S_2 = s_1\\) under \\(H_0: p_1 = p_2\\), eliminating the nuisance parameter",
-        "\\(p\\): \\(N_{11} \\mid S = s_1\\) follows \\(\\text{Hypergeometric}(n_1 + n_2,\\, n_1,\\, s_1)\\) exactly,",
-        "yielding Fisher's exact test (Fisher, 1935; Agresti and Finlay, section 7.6, pp. 203–204)."
+        "Casella and Berger (section 8.3.4, eq. 8.3.10 and Example 8.3.30; see also Exercise 8.48) condition on the null",
+        "sufficient statistic \\(S = S_1 + S_2 = s\\) under \\(H_0: p_1 = p_2\\), eliminating the nuisance parameter",
+        "\\(p\\): \\(S_1 \\mid S = s\\) follows \\(\\text{Hypergeometric}(n_1 + n_2,\\, n_1,\\, s)\\) exactly. The book uses the",
+        "right tail (one-sided test); Agresti and Finlay (section 7.6, pp. 203–204) also give the two-sided version. This",
+        "is Fisher's exact test (Fisher, 1935)."
       ),
       shiny::p(
         "Alongside exact testing, \\(2 \\times 2\\) tables separate statistical evidence from effect magnitude through the",
         "proportion difference \\(\\hat{p}_1 - \\hat{p}_2\\) and the odds ratio \\(\\hat{\\theta} = (ad)/(bc)\\) (Agresti",
-        "and Finlay, section 8.4, pp. 235–238; Casella and Berger, Example 5.5.19). Multiplying all four cells by the same",
+        "and Finlay, section 8.4, pp. 235–238; Casella and Berger define the population odds ratio in Example 5.5.19, when motivating the delta method). Multiplying all four cells by the same",
         "factor \\(k\\) leaves \\(\\hat{p}_1 - \\hat{p}_2\\) and \\(\\hat{\\theta}\\) unchanged while scaling \\(\\chi^2\\)",
         "and \\(G^2\\) by \\(k\\) and bringing the asymptotic and exact p-values together."
       ),
@@ -1343,32 +1348,32 @@ cuidados_alem_qui2 <- function() {
   tr(
     list(
       "Correção de Yates é o padrão do R, mas quebra χ² = z²" = paste(
-        "em tabelas 2 × 2, stats::chisq.test() aplica a correção de continuidade de Yates (|Oᵢⱼ − Eᵢⱼ| − 0,5) por padrão,",
-        "imitando o condicionamento discreto de Fisher e gerando valores-p frequentemente conservadores. A identidade",
-        "χ² = z² dos livros (Morettin e Bussab, seção 13.5; Agresti e Finlay, seção 8.3, p. 231) vale apenas sem correção."
+        "em tabelas 2 × 2, stats::chisq.test() aplica por padrão a correção de continuidade de Yates (1934), |Oᵢⱼ − Eᵢⱼ| − 0,5,",
+        "que aproxima o valor-p do teste exato de Fisher e tende a ser conservadora. A identidade",
+        "χ² = z² (Agresti e Finlay, seção 8.3, p. 231) vale apenas sem correção; Morettin e Bussab usam o mesmo Z na seção 13.5 (eq. 13.36), sem enunciar a identidade."
       ),
       "Fisher bilateral soma probabilidades ≤ P(observado)" = paste(
         "quando n₁ ≠ n₂ e s₁ ≠ s₂, a distribuição hipergeométrica sob H₀ é assimétrica; stats::fisher.test() soma todas as",
-        "tabelas compatíveis com as margens cuja probabilidade não excede a da tabela observada (Agresti e Finlay, seção 7.6, p. 204)."
+        "tabelas compatíveis com as margens cuja probabilidade não excede a da tabela observada. Agresti e Finlay (seção 7.6, p. 204) só observam que, por essa assimetria, o bilateral não é o dobro do unilateral."
       ),
       "Razão de chances não é razão de probabilidades" = paste(
-        "a razão de chances θ̂ = (ad)/(bc) divide duas chances [p̂₁/(1 − p̂₁)] / [p̂₂/(1 − p̂₂)], e só aproxima o risco",
-        "relativo p̂₁/p̂₂ quando o desfecho é raro nos dois grupos (Agresti e Finlay, seção 8.4, p. 237)."
+        "a razão de chances θ̂ = (ad)/(bc) divide duas chances, [p̂₁/(1 − p̂₁)] / [p̂₂/(1 − p̂₂)], e não duas probabilidades",
+        "(Agresti e Finlay, seção 8.4, p. 237); p̂₁/p̂₂ é o risco relativo (seção 7.1), e as duas medidas só ficam próximas quando o desfecho é raro nos dois grupos."
       )
     ),
     list(
       "Yates's correction is R's default, but breaks χ² = z²" = paste(
-        "in 2 × 2 tables, stats::chisq.test() applies Yates's continuity correction (|Oᵢⱼ − Eᵢⱼ| − 0.5) by default,",
-        "approximating Fisher's conditional distribution and often producing conservative p-values. The textbook identity",
-        "χ² = z² (Morettin and Bussab, section 13.5; Agresti and Finlay, section 8.3, p. 231) holds only without correction."
+        "in 2 × 2 tables, stats::chisq.test() applies Yates's (1934) continuity correction, |Oᵢⱼ − Eᵢⱼ| − 0.5, by default,",
+        "which approximates Fisher's exact p-value and tends to be conservative. The identity",
+        "χ² = z² (Agresti and Finlay, section 8.3, p. 231) holds only without correction; Morettin and Bussab use the same Z in section 13.5 (eq. 13.36) without stating the identity."
       ),
       "Two-sided Fisher sums probabilities ≤ P(observed)" = paste(
         "whenever n₁ ≠ n₂ and s₁ ≠ s₂, the null hypergeometric distribution is asymmetric; stats::fisher.test() sums all",
-        "margin-compatible tables whose probability is less than or equal to the observed table's (Agresti and Finlay, section 7.6, p. 204)."
+        "margin-compatible tables whose probability is less than or equal to the observed table's. Agresti and Finlay (section 7.6, p. 204) only note that, given this asymmetry, the two-sided P is not double the one-sided one."
       ),
       "Odds ratio is not a ratio of probabilities" = paste(
-        "the odds ratio θ̂ = (ad)/(bc) divides two odds [p̂₁/(1 − p̂₁)] / [p̂₂/(1 − p̂₂)] and approximates the relative risk",
-        "p̂₁/p̂₂ only when the outcome is rare in both groups (Agresti and Finlay, section 8.4, p. 237)."
+        "the odds ratio θ̂ = (ad)/(bc) divides two odds, [p̂₁/(1 − p̂₁)] / [p̂₂/(1 − p̂₂)], not two probabilities",
+        "(Agresti and Finlay, section 8.4, p. 237); p̂₁/p̂₂ is the relative risk (section 7.1), and the two are close only when the outcome is rare in both groups."
       )
     )
   )

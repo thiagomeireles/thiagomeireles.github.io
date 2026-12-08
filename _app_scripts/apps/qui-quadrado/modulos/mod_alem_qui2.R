@@ -128,7 +128,13 @@ mod_alem_qui2_server <- function(id, modo = shiny::reactive("light")) {
 
     shiny::observeEvent(input$mult3, {
       shiny::req(is.finite(input$c_a), is.finite(input$c_b), is.finite(input$c_c), is.finite(input$c_d))
-      if ((input$c_a + input$c_b + input$c_c + input$c_d) * 3 > 30000) return()
+      if ((input$c_a + input$c_b + input$c_c + input$c_d) * 3 > 30000) {
+        shiny::showNotification(
+          tr("Com n acima de 30.000 a multiplicação fica desativada.", "Multiplying is disabled once n would exceed 30,000."),
+          type = "warning"
+        )
+        return()
+      }
       shiny::updateNumericInput(session, "c_a", value = as.integer(round(input$c_a * 3)))
       shiny::updateNumericInput(session, "c_b", value = as.integer(round(input$c_b * 3)))
       shiny::updateNumericInput(session, "c_c", value = as.integer(round(input$c_c * 3)))
@@ -176,7 +182,7 @@ mod_alem_qui2_server <- function(id, modo = shiny::reactive("light")) {
 
     output$vb_fisher_2x2_sub <- shiny::renderText({
       r <- res()
-      sprintf(
+      sprintf_p(
         tr("χ² s/ corr.: %s | Yates: %s", "Uncorr. χ²: %s | Yates: %s"),
         fmt_p_app(r$p_qui2), fmt_p_app(r$p_yates)
       )
@@ -184,14 +190,15 @@ mod_alem_qui2_server <- function(id, modo = shiny::reactive("light")) {
 
     output$vb_or_2x2 <- shiny::renderText({
       r <- res()
-      suf <- if (r$or_haldane) " (+0,5)" else ""
+      suf <- if (r$or_haldane) tr(" (+0,5)", " (+0.5)") else ""
       paste0("θ̂ = ", fmt_num(r$or_est, 2), suf)
     })
 
     output$vb_or_2x2_sub <- shiny::renderText({
       r <- res()
-      sprintf(
-        "IC %s | p̂₁ − p̂₂ = %s",
+      sprintf_p(
+        tr("IC %s: %s | p̂₁ − p̂₂ = %s", "%s CI: %s | p̂₁ − p̂₂ = %s"),
+        fmt_pct(1 - input$alpha_2x2, 0),
         fmt_ic(r$ic_or[1], r$ic_or[2], 2),
         fmt_num(r$dif_p, 3)
       )
@@ -199,7 +206,7 @@ mod_alem_qui2_server <- function(id, modo = shiny::reactive("light")) {
 
     output$vb_esp_2x2 <- shiny::renderText({
       r <- res()
-      sprintf("%s (n = %s)", fmt_num(r$min_esp, 2), fmt_num(r$n, 0))
+      sprintf_p("%s (n = %s)", fmt_num(r$min_esp, 2), fmt_num(r$n, 0))
     })
 
     output$vb_esp_2x2_sub <- shiny::renderText({
@@ -249,7 +256,7 @@ mod_alem_qui2_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::scale_x_continuous(breaks = pretty(df_h$k, n = min(12L, nrow(df_h)))) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
-          title = sprintf(
+          title = sprintf_p(
             tr("a observado = %s | P(N11 = a) = %s | Fisher p = %s", "observed a = %s | P(N11 = a) = %s | Fisher p = %s"),
             fmt_num(r$mat[1, 1], 0),
             fmt_p_app(df_obs$prob[1]),
@@ -270,7 +277,7 @@ mod_alem_qui2_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::theme(legend.position = "top")
     }, alt = shiny::reactive({
       r <- res()
-      sprintf(
+      sprintf_p(
         tr(
           "Gráfico de barras da distribuição hipergeométrica condicional sob H0 para n igual a %s: célula observada a igual a %s e valor-p exato de Fisher igual a %s.",
           "Bar chart of the null conditional hypergeometric distribution for n equal to %s: observed cell a equals %s and Fisher's exact p-value equals %s."
@@ -283,9 +290,9 @@ mod_alem_qui2_server <- function(id, modo = shiny::reactive("light")) {
       r <- res()
       rot_dec <- \(rej) if (rej) tr("Rejeita H₀", "Reject H₀") else tr("Não rejeita", "Do not reject")
       rot_est_sem <- if (identical(input$alt_2x2, "bilateral")) {
-        sprintf("χ² = %s (z² = %s)", fmt_num(r$chi2, 2), fmt_num(r$z_stat^2, 2))
+        sprintf_p("χ² = %s (z² = %s)", fmt_num(r$chi2, 2), fmt_num(r$z_stat^2, 2))
       } else {
-        sprintf("Z = %s", fmt_num(r$z_stat, 2))
+        sprintf_p("Z = %s", fmt_num(r$z_stat, 2))
       }
 
       df <- data.frame(
@@ -297,9 +304,9 @@ mod_alem_qui2_server <- function(id, modo = shiny::reactive("light")) {
         ),
         Estat = c(
           rot_est_sem,
-          sprintf("G² = %s", fmt_num(r$g2, 2)),
-          sprintf("χ²_Y = %s", fmt_num(r$chi2_yates, 2)),
-          sprintf("a = %s", fmt_num(r$mat[1, 1], 0))
+          sprintf_p("G² = %s", fmt_num(r$g2, 2)),
+          sprintf_p("χ²_Y = %s", fmt_num(r$chi2_yates, 2)),
+          sprintf_p("a = %s", fmt_num(r$mat[1, 1], 0))
         ),
         ValorP = c(
           fmt_p_app(r$p_qui2),
@@ -319,7 +326,7 @@ mod_alem_qui2_server <- function(id, modo = shiny::reactive("light")) {
         tr("Método", "Method"),
         tr("Estatística", "Statistic"),
         tr("Valor-p", "p-value"),
-        sprintf(tr("Decisão (%s)", "Decision (%s)"), fmt_pct(input$alpha_2x2, 0))
+        sprintf_p(tr("Decisão (%s)", "Decision (%s)"), fmt_pct(input$alpha_2x2, 0))
       )
       tabela_html(df, c("", "num", "num", ""))
     })
@@ -330,7 +337,7 @@ mod_alem_qui2_server <- function(id, modo = shiny::reactive("light")) {
       msg_esp <- if (r$min_esp < 5) {
         shiny::p(
           class = "small text-danger fw-semibold mb-1",
-          sprintf(
+          sprintf_p(
             tr(
               "Menor frequência esperada = %s (< 5): a aproximação contínua χ² não é segura; baseie a decisão no teste exato de Fisher.",
               "Smallest expected count = %s (< 5): the continuous χ² approximation is unreliable; base the decision on Fisher's exact test."
@@ -341,7 +348,7 @@ mod_alem_qui2_server <- function(id, modo = shiny::reactive("light")) {
       } else {
         shiny::p(
           class = "small fw-semibold mb-1",
-          sprintf(
+          sprintf_p(
             tr(
               "Menor frequência esperada = %s (≥ 5): a aproximação χ² já acompanha de perto o teste exato.",
               "Smallest expected count = %s (≥ 5): the χ² approximation tracks the exact test closely."
@@ -353,7 +360,7 @@ mod_alem_qui2_server <- function(id, modo = shiny::reactive("light")) {
 
       msg_caudas <- shiny::p(
         class = "small mb-0",
-        sprintf(
+        sprintf_p(
           tr(
             "Proporções nas linhas: p̂₁ = %s vs. p̂₂ = %s. Valores-p exatos de Fisher nas três direções: unilateral > 0 = %s, unilateral < 0 = %s e bilateral = %s%s.",
             "Row proportions: p̂₁ = %s vs. p̂₂ = %s. Exact Fisher p-values across alternatives: right-tailed (> 0) = %s, left-tailed (< 0) = %s and two-sided = %s%s."

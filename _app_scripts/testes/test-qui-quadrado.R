@@ -330,3 +330,57 @@ testthat::test_that("app.R e _data/apps.yml carregam sem vazamento de idioma", {
   testthat::expect_s3_class(app_obj, "shiny.appobj")
 })
 
+
+testthat::test_that("v0.3: notas recalculadas, valor-p sem '= <', gráfico t na correlação e IC traduzido", {
+  # Notas da Aba 4 (valores-p exatos dos presets de fronteira)
+  f17 <- comparar_fisher_qui2(2, 7, 6, 2, alt = "bilateral")
+  testthat::expect_equal(round(c(f17$p_qui2, f17$p_fisher, f17$p_yates), 4), c(0.0295, 0.0567, 0.0912))
+  f16 <- comparar_fisher_qui2(1, 7, 6, 2, alt = "bilateral")
+  testthat::expect_equal(round(c(f16$p_qui2, f16$p_fisher, f16$p_yates), 4), c(0.0117, 0.0406, 0.0438))
+  testthat::expect_true(grepl(fmt_num(0.0295, 4), presets_2x2()$fronteira_17$nota, fixed = TRUE))
+
+  # IC de Fisher do Ex. 14.8 (seção 14.5) e valor-p unilateral do livro
+  c148 <- calcular_corr_resumo(0.65, 28L, rho0 = 0.5)
+  testthat::expect_equal(round(c148$ic_fisher, 3), c(0.366, 0.823))
+  testthat::expect_equal(round(c148$valor_p_xi / 2, 4), 0.1292)
+
+  # sprintf_p evita "valor-p = < 0,0001"
+  txt <- sprintf_p(tr("valor-p = %s", "p-value = %s"), fmt_p_app(1e-8))
+  testthat::expect_false(grepl("= <", txt, fixed = TRUE))
+  testthat::expect_true(grepl("< 0", txt, fixed = TRUE))
+  testthat::expect_identical(sprintf_p("p = %s", fmt_p_app(0.5)), sprintf("p = %s", fmt_p_app(0.5)))
+
+  # Correlação em modo resumo: com rho0 = 0 a decisão e o gráfico usam o T exato
+  shiny::testServer(mod_ks_corr_server, args = list(modo = shiny::reactiveVal("light")), {
+    session$setInputs(preset_ks = "mb_14_6", vis_ks = "ecdf", alpha_ks = 0.05, preset_corr = "mb_14_8_corr", rho0_c = 0, alpha_c = 0.05)
+    session$elapse(250)
+    testthat::expect_true(corr_res()$usa_t)
+    testthat::expect_no_error(output$grafico_corr)
+    session$setInputs(rho0_c = 0.5)
+    testthat::expect_false(corr_res()$usa_t)
+    testthat::expect_no_error(output$grafico_corr)
+  })
+
+  # IC da razão de chances com nível e tradução
+  shiny::testServer(mod_alem_qui2_server, args = list(modo = shiny::reactiveVal("light")), {
+    session$setInputs(preset_2x2 = "af_7_9", c_a = 10, c_b = 18, c_c = 1, c_d = 22, alt_2x2 = "maior", alpha_2x2 = 0.05, mult3 = 0, restaurar_2x2 = 0)
+    testthat::expect_true(startsWith(output$vb_or_2x2_sub, tr("IC 95%", "95% CI")))
+  })
+
+  # Português vazando no HTML em inglês (o detector precisa achar os marcadores em pt)
+  marcadores <- c("valor-p", "Decisão", "Atenção", " não ", "Rejeitar", "Exemplo", "ção ", "IC ")
+  html <- paste(
+    as.character(mod_aderencia_ui("a")), as.character(mod_contingencia_ui("b")),
+    as.character(mod_ks_corr_ui("c")), as.character(mod_alem_qui2_ui("d")),
+    unlist(purrr::map(presets_aderencia(), "nota")), unlist(purrr::map(presets_contingencia(), "nota")),
+    unlist(purrr::map(presets_ks(), "nota")), unlist(purrr::map(presets_correlacao(), "nota")),
+    unlist(purrr::map(presets_2x2(), "nota")),
+    collapse = " "
+  )
+  achados <- marcadores[purrr::map_lgl(marcadores, \(m) grepl(m, html, fixed = TRUE))]
+  if (identical(idioma, "en")) {
+    testthat::expect_identical(achados, character(0))
+  } else {
+    testthat::expect_true(length(achados) >= 5L)
+  }
+})

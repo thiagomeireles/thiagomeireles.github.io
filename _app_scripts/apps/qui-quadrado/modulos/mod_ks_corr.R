@@ -145,7 +145,7 @@ mod_ks_corr_server <- function(id, modo = shiny::reactive("light")) {
     output$grafico_ks <- shiny::renderPlot({
       r <- ks_res()
       p <- paleta_modo(modo())
-      rot_f0 <- sprintf("N(%s, %s²)", fmt_num(r$media0, 0), fmt_num(r$dp0, 0))
+      rot_f0 <- sprintf_p("N(%s, %s²)", fmt_num(r$media0, 0), fmt_num(r$dp0, 0))
 
       if (identical(input$vis_ks, "qq")) {
         return(
@@ -155,13 +155,13 @@ mod_ks_corr_server <- function(id, modo = shiny::reactive("light")) {
             ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
             ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
             ggplot2::labs(
-              title = sprintf(tr("Q-Q contra %s (n = %d)", "Q-Q against %s (n = %d)"), rot_f0, r$n),
+              title = sprintf_p(tr("Q-Q contra %s (n = %d)", "Q-Q against %s (n = %d)"), rot_f0, r$n),
               x = tr("Quantis teóricos de F0", "Theoretical quantiles of F0"),
               y = tr("Estatísticas de ordem x(i)", "Order statistics x(i)"),
               caption = com_cores(
                 tr(
-                  "Pontos {destaque_pl}: (i − 0,5)/n | Tracejada {referencia_f}: identidade y = x",
-                  "{Destaque} points: (i − 0.5)/n | {Referencia} dashed: identity line y = x"
+                  "Pontos {destaque_pl}: x(i) contra o quantil (i − 0,5)/n de F0 | Tracejada {referencia_f}: identidade y = x",
+                  "{Destaque} points: x(i) against the (i − 0.5)/n quantile of F0 | {Referencia} dashed: identity line y = x"
                 ),
                 modo()
               )
@@ -191,7 +191,7 @@ mod_ks_corr_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(limits = c(0, 1.03), labels = rotulos_eixo()) +
         ggplot2::labs(
-          title = sprintf("D = %s | %s = %s", fmt_num(r$d_stat, 4), tr("valor-p", "p-value"), fmt_p_app(r$valor_p)),
+          title = sprintf_p("D = %s | %s = %s", fmt_num(r$d_stat, 4), tr("valor-p", "p-value"), fmt_p_app(r$valor_p)),
           x = "x",
           y = "F(x)",
           caption = com_cores(
@@ -200,12 +200,12 @@ mod_ks_corr_server <- function(id, modo = shiny::reactive("light")) {
               "{Destaque} step: Fe(x) | Dashed: %s | {Referencia} segment: D at x = %s"
             ),
             modo()
-          ) |> sprintf(rot_f0, fmt_num(r$x_max, 2))
+          ) |> sprintf_p(rot_f0, fmt_num(r$x_max, 2))
         ) +
         tema_grafico(modo())
     }, alt = shiny::reactive({
       r <- ks_res()
-      sprintf(
+      sprintf_p(
         tr(
           "Gráfico do teste de Kolmogorov-Smirnov com n igual a %d: estatística D igual a %s e valor-p igual a %s.",
           "Kolmogorov-Smirnov plot with n equal to %d: statistic D equals %s and p-value equals %s."
@@ -221,7 +221,7 @@ mod_ks_corr_server <- function(id, modo = shiny::reactive("light")) {
           tr("Tamanho da amostra n", "Sample size n"),
           tr("D = sup |Fₑ − F₀| (2 lados do salto)", "D = sup |Fₑ − F₀| (both step sides)"),
           tr("D no topo i/n (eq. 14.10 de M&B)", "Top-of-step D at i/n (M&B eq. 14.10)"),
-          sprintf(tr("Valor crítico aprox. (α = %s)", "Approx. critical value (α = %s)"), fmt_pct(input$alpha_ks, 0)),
+          sprintf_p(tr("Valor crítico aprox. (α = %s)", "Approx. critical value (α = %s)"), fmt_pct(input$alpha_ks, 0)),
           tr("Valor-p (ks.test)", "p-value (ks.test)")
         ),
         Valor = c(
@@ -242,7 +242,7 @@ mod_ks_corr_server <- function(id, modo = shiny::reactive("light")) {
       dec <- if (r$rejeita) tr("Rejeita-se F₀", "F₀ is rejected") else tr("Não se rejeita F₀", "F₀ is not rejected")
       shiny::p(
         class = "small mb-0",
-        sprintf(
+        sprintf_p(
           tr(
             "%s ao nível %s: o maior afastamento vertical (%s) ocorre em x = %s.",
             "%s at the %s level: the largest vertical gap (%s) occurs at x = %s."
@@ -299,31 +299,44 @@ mod_ks_corr_server <- function(id, modo = shiny::reactive("light")) {
       p <- paleta_modo(modo())
 
       if (is.null(r$x)) {
-        lim_x <- max(3.6, abs(r$z_xi) + 1.2)
+        # Com rho0 = 0 a decisão sai do T exato com t(n - 2); com rho0 != 0, do Z de Fisher
+        est <- if (r$usa_t) r$t_stat else r$z_xi
+        lim_x <- max(3.6, abs(est) + 1.2)
         zs <- seq(-lim_x, lim_x, length.out = 350L)
-        df_z <- data.frame(z = zs, dens = stats::dnorm(zs), stringsAsFactors = FALSE)
-        df_cauda <- df_z[abs(df_z$z) >= abs(r$z_xi), , drop = FALSE]
-        z_crit <- stats::qnorm(1 - input$alpha_c / 2)
+        dens <- if (r$usa_t) stats::dt(zs, df = r$gl) else stats::dnorm(zs)
+        df_z <- data.frame(z = zs, dens = dens, stringsAsFactors = FALSE)
+        df_cauda <- df_z[abs(df_z$z) >= abs(est), , drop = FALSE]
+        df_cauda$lado <- sign(df_cauda$z)
+        z_crit <- if (r$usa_t) r$t_crit else stats::qnorm(1 - input$alpha_c / 2)
+        titulo <- if (r$usa_t) {
+          sprintf_p("T = %s (%s = %d) | %s = %s", fmt_num(est, 3), tr("gl", "df"), r$gl, tr("valor-p", "p-value"), fmt_p_app(r$valor_p))
+        } else {
+          sprintf_p("Z(ξ) = %s | %s = %s", fmt_num(est, 3), tr("valor-p", "p-value"), fmt_p_app(r$valor_p_xi))
+        }
 
         return(
           ggplot2::ggplot(df_z, ggplot2::aes(x = z, y = dens)) +
-            ggplot2::geom_area(data = df_cauda, fill = p$destaque, alpha = 0.35) +
+            ggplot2::geom_area(data = df_cauda, ggplot2::aes(group = lado), fill = p$destaque, alpha = 0.35) +
             ggplot2::geom_line(colour = p$linha, linewidth = 1.0) +
             ggplot2::geom_vline(xintercept = c(-z_crit, z_crit), colour = p$referencia, linetype = "dashed", linewidth = 0.9) +
-            ggplot2::geom_vline(xintercept = r$z_xi, colour = p$destaque, linewidth = 1.15) +
+            ggplot2::geom_vline(xintercept = est, colour = p$destaque, linewidth = 1.15) +
             ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
             ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
             ggplot2::labs(
-              title = sprintf("Z(ξ) = %s | %s = %s", fmt_num(r$z_xi, 3), tr("valor-p", "p-value"), fmt_p_app(r$valor_p_xi)),
-              x = tr("Estatística padronizada Z = (ξ − ξ0) / ep", "Standardized statistic Z = (ξ − ξ0) / se"),
-              y = tr("Densidade N(0, 1)", "N(0, 1) density"),
+              title = titulo,
+              x = if (r$usa_t) {
+                tr("Estatística T = r√(n − 2) / √(1 − r²)", "Statistic T = r√(n − 2) / √(1 − r²)")
+              } else {
+                tr("Estatística padronizada Z = (ξ − ξ0) / ep", "Standardized statistic Z = (ξ − ξ0) / se")
+              },
+              y = if (r$usa_t) sprintf_p(tr("Densidade t(%d)", "t(%d) density"), r$gl) else tr("Densidade N(0, 1)", "N(0, 1) density"),
               caption = com_cores(
                 tr(
-                  "Linha {destaque_f}: Z observado | Tracejadas {referencia_f_pl}: cortes ±%s",
-                  "{Destaque} line: observed Z | {Referencia} dashed: ±%s cutoffs"
+                  "Linha {destaque_f}: estatística observada | Tracejadas {referencia_f_pl}: cortes ±%s",
+                  "{Destaque} line: observed statistic | {Referencia} dashed: ±%s cutoffs"
                 ),
                 modo()
-              ) |> sprintf(fmt_num(z_crit, 2))
+              ) |> sprintf_p(fmt_num(z_crit, 2))
             ) +
             tema_grafico(modo())
         )
@@ -339,7 +352,11 @@ mod_ks_corr_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
-          title = sprintf("r = %s | T = %s (%s = %d)", fmt_num(r$r, 3), fmt_num(r$t_stat, 2), tr("gl", "df"), r$gl),
+          title = if (r$usa_t) {
+            sprintf_p("r = %s | T = %s (%s = %d) | %s = %s", fmt_num(r$r, 3), fmt_num(r$t_stat, 2), tr("gl", "df"), r$gl, tr("valor-p", "p-value"), fmt_p_app(r$valor_p))
+          } else {
+            sprintf_p("r = %s | Z(ξ) = %s | %s = %s", fmt_num(r$r, 3), fmt_num(r$z_xi, 2), tr("valor-p", "p-value"), fmt_p_app(r$valor_p_xi))
+          },
           x = pr$rot_x,
           y = pr$rot_y,
           caption = com_cores(
@@ -348,12 +365,12 @@ mod_ks_corr_server <- function(id, modo = shiny::reactive("light")) {
               "{Destaque} points: sample (n = %d) | {Referencia} dashed: OLS line"
             ),
             modo()
-          ) |> sprintf(r$n)
+          ) |> sprintf_p(r$n)
         ) +
         tema_grafico(modo())
     }, alt = shiny::reactive({
       r <- corr_res()
-      sprintf(
+      sprintf_p(
         tr(
           "Gráfico do teste de correlação linear com n igual a %d: correlação amostral r igual a %s e valor-p igual a %s.",
           "Linear correlation chart with n equal to %d: sample correlation r equals %s and p-value equals %s."
@@ -371,15 +388,15 @@ mod_ks_corr_server <- function(id, modo = shiny::reactive("light")) {
           "T = r√(n − 2) / √(1 − r²) (H₀: ρ = 0)",
           tr("Valor-p exato de T (gl = n − 2)", "Exact T p-value (df = n − 2)"),
           tr("Transformação ξ de Fisher", "Fisher's ξ transform"),
-          sprintf(tr("Teste Z de Fisher (H₀: ρ = %s)", "Fisher's Z test (H₀: ρ = %s)"), fmt_num(r$rho0, 2)),
-          sprintf(tr("IC %s para ρ (via ξ)", "%s CI for ρ (via ξ)"), fmt_pct(1 - input$alpha_c, 0))
+          sprintf_p(tr("Teste Z de Fisher (H₀: ρ = %s)", "Fisher's Z test (H₀: ρ = %s)"), fmt_num(r$rho0, 2)),
+          sprintf_p(tr("IC %s para ρ (via ξ)", "%s CI for ρ (via ξ)"), fmt_pct(1 - input$alpha_c, 0))
         ),
         Valor = c(
           fmt_num(r$r, 4),
-          sprintf("%s (%s = %d)", fmt_num(r$t_stat, 3), tr("gl", "df"), r$gl),
+          sprintf_p("%s (%s = %d)", fmt_num(r$t_stat, 3), tr("gl", "df"), r$gl),
           fmt_p_app(r$valor_p),
           if (is.finite(r$xi)) fmt_num(r$xi, 4) else "—",
-          if (is.finite(r$z_xi)) sprintf("Z = %s (p = %s)", fmt_num(r$z_xi, 2), fmt_p_app(r$valor_p_xi)) else "—",
+          if (is.finite(r$z_xi)) sprintf_p("Z = %s (p = %s)", fmt_num(r$z_xi, 2), fmt_p_app(r$valor_p_xi)) else "—",
           ic_txt
         ),
         stringsAsFactors = FALSE
@@ -394,7 +411,7 @@ mod_ks_corr_server <- function(id, modo = shiny::reactive("light")) {
       dec <- if (r$rejeita) tr("Rejeita-se H₀", "H₀ is rejected") else tr("Não se rejeita H₀", "H₀ is not rejected")
       shiny::p(
         class = "small mb-0",
-        sprintf(
+        sprintf_p(
           tr(
             "%s: ρ = %s ao nível %s %s (valor-p = %s).",
             "%s: ρ = %s at the %s level %s (p-value = %s)."

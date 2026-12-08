@@ -26,7 +26,7 @@ c(list.files(pasta_comum, pattern = "\\.R$", full.names = TRUE), modulos) |>
 
 ui <- pagina_tema(
   titulo = tr("Qui-quadrado de aderência e independência", "Chi-squared goodness of fit and independence"),
-  versao = tr("0.2 (dezembro de 2026)", "0.2 (December 2026)"),
+  versao = tr("0.3 (dezembro de 2026)", "0.3 (December 2026)"),
   descricao = tr(
     paste(
       "Como testar aderência a modelos probabilísticos e associação entre variáveis categóricas: teste qui-quadrado",
@@ -39,7 +39,8 @@ ui <- pagina_tema(
       "condicional em amostras pequenas, separando significância e razão de chances θ̂. O conteúdo segue Morettin e",
       "Bussab (Estatística Básica, caps. 4, 6, 13 e 14) e Agresti e Finlay (Statistical Methods for the Social",
       "Sciences, caps. 6, 7, 8 e 9), com Casella e Berger (Statistical Inference, caps. 4, 5, 8 e 10), Cramér (1946),",
-      "Fisher (1922, 1935), Goodman e Kruskal (1954) e Lilliefors (1967) no aprofundamento."
+      "Fisher (1922, 1924, 1935), Yates (1934), Chernoff e Lehmann (1954), Goodman e Kruskal (1954, 1963) e",
+      "Lilliefors (1967) no aprofundamento."
     ),
     paste(
       "How to test goodness of fit to probability models and association between categorical variables: Pearson's",
@@ -52,18 +53,29 @@ ui <- pagina_tema(
       "hypergeometric distribution in small samples, separating p-values from the odds ratio θ̂. Content follows",
       "Morettin and Bussab (Estatística Básica, chs. 4, 6, 13 and 14) and Agresti and Finlay (Statistical Methods for",
       "the Social Sciences, chs. 6, 7, 8 and 9), with Casella and Berger (Statistical Inference, chs. 4, 5, 8 and 10),",
-      "Cramér (1946), Fisher (1922, 1935), Goodman and Kruskal (1954) and Lilliefors (1967) in the advanced material."
+      "Cramér (1946), Fisher (1922, 1924, 1935), Yates (1934), Chernoff and Lehmann (1954), Goodman and Kruskal",
+      "(1954, 1963) and Lilliefors (1967) in the advanced material."
     )
   ),
   referencias = list(
     referencia_livro("Agresti, A., & Finlay, B.", 2009, "Statistical methods for the social sciences", "Pearson Prentice Hall", edicao = 4),
     referencia_livro("Casella, G., & Berger, R. L.", 2002, "Statistical inference", "Duxbury", edicao = 2),
+    referencia_artigo(
+      "Chernoff, H., & Lehmann, E. L.", 1954,
+      "The use of maximum likelihood estimates in χ² tests for goodness of fit",
+      "Annals of Mathematical Statistics", 25, "579–586", numero = 3
+    ),
     referencia_livro("Cramér, H.", 1946, "Mathematical methods of statistics", "Princeton University Press"),
     referencia_artigo(
       "Fisher, R. A.", 1922,
       "On the interpretation of χ² from contingency tables, and the calculation of P",
       "Journal of the Royal Statistical Society", 85, "87–94", numero = 1,
       doi = "10.2307/2340521"
+    ),
+    referencia_artigo(
+      "Fisher, R. A.", 1924,
+      "The conditions under which χ² measures the discrepancy between observation and hypothesis",
+      "Journal of the Royal Statistical Society", 87, "442–450", numero = 3
     ),
     referencia_livro("Fisher, R. A.", 1935, "The design of experiments", "Oliver and Boyd"),
     referencia_artigo(
@@ -73,12 +85,22 @@ ui <- pagina_tema(
       doi = "10.1080/01621459.1954.10501231"
     ),
     referencia_artigo(
+      "Goodman, L. A., & Kruskal, W. H.", 1963,
+      "Measures of association for cross classifications III: Approximate sampling theory",
+      "Journal of the American Statistical Association", 58, "310–364", numero = 302
+    ),
+    referencia_artigo(
       "Lilliefors, H. W.", 1967,
       "On the Kolmogorov-Smirnov test for normality with mean and variance unknown",
       "Journal of the American Statistical Association", 62, "399–402", numero = 318,
       doi = "10.1080/01621459.1967.10482916"
     ),
-    referencia_livro("Morettin, P. A., & Bussab, W. O.", 2010, "Estatística básica", "Saraiva", edicao = 6)
+    referencia_livro("Morettin, P. A., & Bussab, W. O.", 2010, "Estatística básica", "Saraiva", edicao = 6),
+    referencia_artigo(
+      "Yates, F.", 1934,
+      "Contingency tables involving small numbers and the χ² test",
+      "Supplement to the Journal of the Royal Statistical Society", 1, "217–235", numero = 2
+    )
   ),
   bslib::nav_panel(
     tr("Aderência", "Goodness of fit"),

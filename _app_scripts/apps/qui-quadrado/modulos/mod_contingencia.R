@@ -163,12 +163,12 @@ mod_contingencia_server <- function(id, modo = shiny::reactive("light")) {
 
     output$vb_chi2_ct <- shiny::renderText({
       r <- res()
-      sprintf("%s (%s = %d)", fmt_num(r$chi2, 2), tr("gl", "df"), r$gl)
+      sprintf_p("%s (%s = %d)", fmt_num(r$chi2, 2), tr("gl", "df"), r$gl)
     })
 
     output$vb_chi2_ct_sub <- shiny::renderText({
       r <- res()
-      sprintf("G² = %s | %s = %s", fmt_num(r$g2, 2), tr("valor-p", "p-value"), fmt_p_app(r$valor_p))
+      sprintf_p("G² = %s | %s = %s", fmt_num(r$g2, 2), tr("valor-p", "p-value"), fmt_p_app(r$valor_p))
     })
 
     output$vb_assoc_ct_titulo <- shiny::renderText({
@@ -185,25 +185,25 @@ mod_contingencia_server <- function(id, modo = shiny::reactive("light")) {
     output$vb_assoc_ct <- shiny::renderText({
       r <- res()
       if (r$ordinal && !is.null(r$gamma)) {
-        sprintf("γ̂ = %s", fmt_num(r$gamma$gamma, 3))
+        sprintf_p("γ̂ = %s", fmt_num(r$gamma$gamma, 3))
       } else if (r$r == 2L && r$s == 2L) {
-        sprintf("θ̂ = %s | V = %s", fmt_num(r$or_2x2, 2), fmt_num(r$cramer_v, 3))
+        sprintf_p("θ̂ = %s | V = %s", fmt_num(r$or_2x2, 2), fmt_num(r$cramer_v, 3))
       } else {
-        sprintf("V = %s", fmt_num(r$cramer_v, 3))
+        sprintf_p("V = %s", fmt_num(r$cramer_v, 3))
       }
     })
 
     output$vb_assoc_ct_sub <- shiny::renderText({
       r <- res()
       if (r$ordinal && !is.null(r$gamma)) {
-        sprintf("z = %s | %s = %s", fmt_num(r$gamma$z_stat, 2), tr("valor-p ordinal", "ordinal p-value"), fmt_p_app(r$gamma$valor_p))
+        sprintf_p("z = %s | %s = %s", fmt_num(r$gamma$z_stat, 2), tr("valor-p ordinal", "ordinal p-value"), fmt_p_app(r$gamma$valor_p))
       } else {
-        sprintf("C = %s | T = %s", fmt_num(r$coef_c, 3), fmt_num(r$coef_t, 3))
+        sprintf_p("C = %s | T = %s", fmt_num(r$coef_c, 3), fmt_num(r$coef_t, 3))
       }
     })
 
     output$vb_dec_ct_titulo <- shiny::renderText({
-      sprintf(tr("Decisão χ² (α = %s)", "χ² decision (α = %s)"), fmt_pct(input$alpha_ct, 0))
+      sprintf_p(tr("Decisão χ² (α = %s)", "χ² decision (α = %s)"), fmt_pct(input$alpha_ct, 0))
     })
 
     output$vb_dec_ct <- shiny::renderText({
@@ -212,7 +212,7 @@ mod_contingencia_server <- function(id, modo = shiny::reactive("light")) {
 
     output$vb_dec_ct_sub <- shiny::renderText({
       r <- res()
-      sprintf(
+      sprintf_p(
         tr("máx |zᵢⱼ| = %s | menor Eᵢⱼ = %s", "max |zᵢⱼ| = %s | min Eᵢⱼ = %s"),
         fmt_num(r$max_stdres, 2), fmt_num(r$min_esp, 1)
       )
@@ -244,7 +244,7 @@ mod_contingencia_server <- function(id, modo = shiny::reactive("light")) {
             ggplot2::scale_fill_manual(values = cores_col) +
             ggplot2::scale_y_continuous(labels = \(v) paste0(fmt_num(v, 0), "%")) +
             ggplot2::labs(
-              title = sprintf(
+              title = sprintf_p(
                 "χ² = %s | %s = %d | %s = %s",
                 fmt_num(r$chi2, 2), tr("gl", "df"), r$gl, tr("valor-p", "p-value"), fmt_p_app(r$valor_p)
               ),
@@ -266,7 +266,7 @@ mod_contingencia_server <- function(id, modo = shiny::reactive("light")) {
 
       if (identical(input$vis_ct, "stdres")) {
         lim_z <- max(2.5, max(abs(g$stdres), na.rm = TRUE))
-        g$rotulo <- sprintf("O=%s (%s)\nE=%s\nz=%s", fmt_num(g$obs, 0), fmt_pct(g$prop_linha, 1), fmt_num(g$esp, 1), fmt_num(g$stdres, 2))
+        g$rotulo <- sprintf_p("O=%s (%s)\nE=%s\nz=%s", fmt_num(g$obs, 0), fmt_pct(g$prop_linha, 1), fmt_num(g$esp, 1), fmt_num(g$stdres, 2))
         pal_div <- scales::div_gradient_pal(low = p$referencia, mid = p$fundo, high = p$destaque)
         cores_tile <- pal_div((g$stdres + lim_z) / (2 * lim_z))
         g$cor_texto <- cor_texto_sobre(cores_tile)
@@ -284,7 +284,7 @@ mod_contingencia_server <- function(id, modo = shiny::reactive("light")) {
               limits = c(-lim_z, lim_z)
             ) +
             ggplot2::labs(
-              title = sprintf(
+              title = sprintf_p(
                 "χ² = %s | %s = %d | %s = %s",
                 fmt_num(r$chi2, 2), tr("gl", "df"), r$gl, tr("valor-p", "p-value"), fmt_p_app(r$valor_p)
               ),
@@ -304,7 +304,7 @@ mod_contingencia_server <- function(id, modo = shiny::reactive("light")) {
       }
 
       teto_c <- max(1e-6, max(g$contrib, na.rm = TRUE))
-      g$rotulo <- sprintf("O=%s\nE=%s\nc=%s", fmt_num(g$obs, 0), fmt_num(g$esp, 1), fmt_num(g$contrib, 2))
+      g$rotulo <- sprintf_p("O=%s\nE=%s\nc=%s", fmt_num(g$obs, 0), fmt_num(g$esp, 1), fmt_num(g$contrib, 2))
       pal_seq <- scales::seq_gradient_pal(low = p$fundo, high = p$destaque)
       g$cor_texto <- cor_texto_sobre(pal_seq(pmin(1, pmax(0, g$contrib / teto_c))))
 
@@ -312,9 +312,9 @@ mod_contingencia_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::geom_tile(colour = p$fundo, linewidth = 1.2) +
         ggplot2::geom_text(ggplot2::aes(label = rotulo, colour = cor_texto), fontface = "bold", size = 3.65, lineheight = 0.95) +
         ggplot2::scale_colour_identity() +
-        ggplot2::scale_fill_gradient(low = p$fundo, high = p$destaque) +
+        ggplot2::scale_fill_gradient(low = p$fundo, high = p$destaque, limits = c(0, teto_c)) +
         ggplot2::labs(
-          title = sprintf(
+          title = sprintf_p(
             "χ² = %s | %s = %d | %s = %s",
             fmt_num(r$chi2, 2), tr("gl", "df"), r$gl, tr("valor-p", "p-value"), fmt_p_app(r$valor_p)
           ),
@@ -332,7 +332,7 @@ mod_contingencia_server <- function(id, modo = shiny::reactive("light")) {
         ggplot2::theme(panel.grid.major = ggplot2::element_blank())
     }, alt = shiny::reactive({
       r <- res()
-      sprintf(
+      sprintf_p(
         tr(
           "Gráfico de tabela de contingência %d por %d com n igual a %s, qui-quadrado igual a %s e valor-p igual a %s.",
           "Contingency table chart (%d by %d) with n equal to %s, chi-squared equal to %s and p-value equal to %s."
@@ -358,8 +358,8 @@ mod_contingencia_server <- function(id, modo = shiny::reactive("light")) {
         fmt_num(r$g2, 3),
         as.character(r$gl),
         fmt_p_app(r$valor_p),
-        sprintf("%s (%s %s)", fmt_num(r$coef_c, 3), tr("máx.", "max"), fmt_num(r$c_max, 3)),
-        sprintf("%s (%s %s)", fmt_num(r$coef_t, 3), tr("máx.", "max"), fmt_num(r$t_max, 3)),
+        sprintf_p("%s (%s %s)", fmt_num(r$coef_c, 3), tr("máx.", "max"), fmt_num(r$c_max, 3)),
+        sprintf_p("%s (%s %s)", fmt_num(r$coef_t, 3), tr("máx.", "max"), fmt_num(r$t_max, 3)),
         fmt_num(r$cramer_v, 3),
         fmt_num(r$min_esp, 2)
       )
@@ -378,9 +378,9 @@ mod_contingencia_server <- function(id, modo = shiny::reactive("light")) {
         )
         valores <- c(
           valores,
-          sprintf("C = %s | D = %s", fmt_num(r$gamma$c_pares, 0), fmt_num(r$gamma$d_pares, 0)),
-          sprintf("%s %s", fmt_num(r$gamma$gamma, 3), fmt_ic(r$gamma$ic[1], r$gamma$ic[2], 3)),
-          sprintf("z = %s (p = %s)", fmt_num(r$gamma$z_stat, 2), fmt_p_app(r$gamma$valor_p))
+          sprintf_p("C = %s | D = %s", fmt_num(r$gamma$c_pares, 0), fmt_num(r$gamma$d_pares, 0)),
+          sprintf_p("%s %s", fmt_num(r$gamma$gamma, 3), fmt_ic(r$gamma$ic[1], r$gamma$ic[2], 3)),
+          sprintf_p("z = %s (p = %s)", fmt_num(r$gamma$z_stat, 2), fmt_p_app(r$gamma$valor_p))
         )
       }
 
@@ -407,7 +407,7 @@ mod_contingencia_server <- function(id, modo = shiny::reactive("light")) {
       aviso_e <- if (r$n_esp_menor_5 > 0) {
         shiny::p(
           class = "small text-danger fw-semibold mb-1",
-          sprintf(
+          sprintf_p(
             tr(
               "Atenção: %d células têm Eᵢⱼ < 5 (menor Eᵢⱼ = %s). A aproximação χ² pode perder precisão.",
               "Warning: %d cells have Eᵢⱼ < 5 (smallest Eᵢⱼ = %s). The χ² approximation may lose accuracy."
