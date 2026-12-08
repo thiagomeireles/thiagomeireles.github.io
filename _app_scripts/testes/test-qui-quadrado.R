@@ -216,6 +216,8 @@ testthat::test_that("mod_aderencia_server funciona em presets, simulação e dua
     session$flushReact()
     testthat::expect_equal(res()$gl, 9L)
     testthat::expect_no_error(output$grafico_ad)
+    session$setInputs(n_par_est = 0)
+    testthat::expect_equal(res()$gl, 10L)
 
     # Modo simulado preserva contagens ao variar m ou alpha
     session$setInputs(preset_ad = "sim_honesto", n_lanc = 90)
@@ -223,6 +225,8 @@ testthat::test_that("mod_aderencia_server funciona em presets, simulação e dua
     o_antes <- res()$o
     session$setInputs(n_par_est = 1, alpha_ad = 0.01, vis_ad = "barras")
     testthat::expect_identical(res()$o, o_antes)
+    # Sem parâmetro estimado em p0, o m do controle é ignorado
+    testthat::expect_equal(res()$gl, 5L)
     testthat::expect_no_error(output$grafico_ad)
   })
 })

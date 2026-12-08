@@ -39,7 +39,7 @@ ui <- pagina_tema(
       "condicional em amostras pequenas, separando significância e razão de chances θ̂. O conteúdo segue Morettin e",
       "Bussab (Estatística Básica, caps. 4, 6, 13 e 14) e Agresti e Finlay (Statistical Methods for the Social",
       "Sciences, caps. 6, 7, 8 e 9), com Casella e Berger (Statistical Inference, caps. 4, 5, 8 e 10), Cramér (1946),",
-      "Fisher (1922, 1924, 1935), Yates (1934), Chernoff e Lehmann (1954), Goodman e Kruskal (1954, 1963) e",
+      "Fisher (1922, 1924, 1934, 1935), Yates (1934), Chernoff e Lehmann (1954), Goodman e Kruskal (1954, 1963) e",
       "Lilliefors (1967) no aprofundamento."
     ),
     paste(
@@ -53,7 +53,7 @@ ui <- pagina_tema(
       "hypergeometric distribution in small samples, separating p-values from the odds ratio θ̂. Content follows",
       "Morettin and Bussab (Estatística Básica, chs. 4, 6, 13 and 14) and Agresti and Finlay (Statistical Methods for",
       "the Social Sciences, chs. 6, 7, 8 and 9), with Casella and Berger (Statistical Inference, chs. 4, 5, 8 and 10),",
-      "Cramér (1946), Fisher (1922, 1924, 1935), Yates (1934), Chernoff and Lehmann (1954), Goodman and Kruskal",
+      "Cramér (1946), Fisher (1922, 1924, 1934, 1935), Yates (1934), Chernoff and Lehmann (1954), Goodman and Kruskal",
       "(1954, 1963) and Lilliefors (1967) in the advanced material."
     )
   ),
@@ -63,7 +63,8 @@ ui <- pagina_tema(
     referencia_artigo(
       "Chernoff, H., & Lehmann, E. L.", 1954,
       "The use of maximum likelihood estimates in χ² tests for goodness of fit",
-      "Annals of Mathematical Statistics", 25, "579–586", numero = 3
+      "Annals of Mathematical Statistics", 25, "579–586", numero = 3,
+      doi = "10.1214/aoms/1177728726"
     ),
     referencia_livro("Cramér, H.", 1946, "Mathematical methods of statistics", "Princeton University Press"),
     referencia_artigo(
@@ -77,6 +78,7 @@ ui <- pagina_tema(
       "The conditions under which χ² measures the discrepancy between observation and hypothesis",
       "Journal of the Royal Statistical Society", 87, "442–450", numero = 3
     ),
+    referencia_livro("Fisher, R. A.", 1934, "Statistical methods for research workers", "Oliver and Boyd", edicao = 5),
     referencia_livro("Fisher, R. A.", 1935, "The design of experiments", "Oliver and Boyd"),
     referencia_artigo(
       "Goodman, L. A., & Kruskal, W. H.", 1954,
@@ -87,7 +89,8 @@ ui <- pagina_tema(
     referencia_artigo(
       "Goodman, L. A., & Kruskal, W. H.", 1963,
       "Measures of association for cross classifications III: Approximate sampling theory",
-      "Journal of the American Statistical Association", 58, "310–364", numero = 302
+      "Journal of the American Statistical Association", 58, "310–364", numero = 302,
+      doi = "10.1080/01621459.1963.10500850"
     ),
     referencia_artigo(
       "Lilliefors, H. W.", 1967,
@@ -99,7 +102,8 @@ ui <- pagina_tema(
     referencia_artigo(
       "Yates, F.", 1934,
       "Contingency tables involving small numbers and the χ² test",
-      "Supplement to the Journal of the Royal Statistical Society", 1, "217–235", numero = 2
+      "Supplement to the Journal of the Royal Statistical Society", 1, "217–235", numero = 2,
+      doi = "10.2307/2983604"
     )
   ),
   bslib::nav_panel(

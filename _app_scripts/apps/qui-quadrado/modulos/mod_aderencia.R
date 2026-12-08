@@ -40,10 +40,15 @@ mod_aderencia_ui <- function(id) {
           class = "btn-sm btn-primary mb-2"
         )
       ),
-      shiny::sliderInput(
-        ns("n_par_est"),
-        tr("Parâmetros estimados m (gl = k − 1 − m)", "Estimated parameters m (df = k − 1 − m)"),
-        min = 0, max = 2, value = 0, step = 1
+      # m só faz sentido onde algum parâmetro de p0 é estimado (Poisson do Ex. 14.5)
+      shiny::conditionalPanel(
+        condition = "input.preset_ad == 'mb_14_5'",
+        ns = ns,
+        shiny::sliderInput(
+          ns("n_par_est"),
+          tr("Parâmetros estimados m (gl = k − 1 − m)", "Estimated parameters m (df = k − 1 − m)"),
+          min = 0, max = 1, value = 0, step = 1
+        )
       ),
       shiny::sliderInput(
         ns("alpha_ad"),
@@ -134,10 +139,11 @@ mod_aderencia_server <- function(id, modo = shiny::reactive("light")) {
       pr <- presets_aderencia()[[input$preset_ad]]
       shiny::req(!is.null(pr))
       o_uso <- if (isTRUE(pr$simulado)) obs_sim() else pr$o
+      m_uso <- if (isTRUE(pr$m_livre)) input$n_par_est else pr$n_par_est
       calcular_aderencia(
         o_vec = o_uso,
         p0_vec = pr$p0,
-        n_par_est = input$n_par_est,
+        n_par_est = m_uso,
         alpha = input$alpha_ad,
         categorias = pr$categorias
       )
@@ -308,18 +314,6 @@ mod_aderencia_server <- function(id, modo = shiny::reactive("light")) {
         NULL
       }
 
-      aviso_gl <- if (r$gl_bruto < 1L) {
-        shiny::p(
-          class = "small text-danger mb-1",
-          tr(
-            "O desconto m excedeu k − 2; gl foi mantido no piso mínimo 1.",
-            "Discount m exceeded k − 2; df was floored at 1."
-          )
-        )
-      } else {
-        NULL
-      }
-
       resumo <- shiny::p(
         class = "small mb-0",
         sprintf_p(
@@ -337,7 +331,7 @@ mod_aderencia_server <- function(id, modo = shiny::reactive("light")) {
         )
       )
 
-      shiny::tagList(aviso_e, aviso_gl, resumo)
+      shiny::tagList(aviso_e, resumo)
     })
   })
 }

@@ -119,6 +119,7 @@ presets_aderencia <- function() {
       o = c(57, 203, 383, 525, 532, 408, 273, 139, 45, 27, 16),
       p0 = p_rg,
       n_par_est = 1L,
+      m_livre = TRUE,
       alpha = 0.05,
       nota = tr(
         paste(
@@ -401,12 +402,12 @@ presets_contingencia <- function() {
         paste(
           "Tabelas 8.15–8.18 (pp. 239–244, n = 157): tratando as categorias como nominais, o qui-quadrado dilui o sinal",
           "em 4 gl e não rejeita H₀ (χ² = 3,82, valor-p = 0,4315). Usando a ordem (C = 2.784 pares concordantes e",
-          "D = 1.749 discordantes), γ̂ = +0,228 (ep = 0,114, z = 2,01, valor-p bilateral = 0,0449) detecta a tendência positiva. O livro arredonda γ̂ e ep antes de dividir e imprime z = 2,00 e P = 0,046 (p. 244)."
+          "D = 1.749 discordantes), γ̂ = +0,228 (ep = 0,114, z = 2,01, valor-p bilateral = 0,0449) detecta a tendência positiva. O livro arredonda γ̂ e ep antes de dividir e imprime z = 2,00 e P = 0,046 (p. 244); a saída do SPSS na Tabela 8.18 dá P = 0,050 porque usa o erro padrão calculado sob H₀, enquanto o app, como o texto do livro, usa o erro padrão não nulo."
         ),
         paste(
           "Tables 8.15–8.18 (pp. 239–244, n = 157): treating categories as nominal spreads the signal across 4 df and",
           "fails to reject H₀ (χ² = 3.82, p-value = 0.4315). Using the ordering (C = 2,784 concordant and D = 1,749",
-          "discordant pairs), γ̂ = +0.228 (se = 0.114, z = 2.01, two-sided p-value = 0.0449) detects the positive trend. The book rounds γ̂ and se before dividing and prints z = 2.00 and P = 0.046 (p. 244)."
+          "discordant pairs), γ̂ = +0.228 (se = 0.114, z = 2.01, two-sided p-value = 0.0449) detects the positive trend. The book rounds γ̂ and se before dividing and prints z = 2.00 and P = 0.046 (p. 244); the SPSS output in Table 8.18 shows P = 0.050 because it uses the standard error computed under H₀, whereas the app, like the book's text, uses the non-null standard error."
         )
       )
     ),
@@ -648,12 +649,12 @@ presets_correlacao <- function() {
         paste(
           "Tabela 14.12 (pp. 412–414, outra amostra, de n = 5 agentes): r = 0,9500 e T = 5,270 com gl = 3 (valor-p = 0,0133;",
           "o livro imprime T = 5,254, valor que não se reproduz). Pela transformação ξ de Fisher (eqs. 14.7 e 14.8),",
-          "ξ₀ = 1,8318 e o IC 95% para ρ é [0,419; 0,997] (o livro, arredondando, dá (0,420; 0,997))."
+          "ξ₀ = 1,8318 e o IC 95% para ρ é [0,419; 0,997]; com as contas arredondadas, o livro chega a (0,420; 0,997)."
         ),
         paste(
           "Table 14.12 (pp. 412–414, a separate sample of n = 5 agents): r = 0.9500 and T = 5.270 with df = 3 (p-value = 0.0133;",
           "the book prints T = 5.254, which cannot be reproduced). Via Fisher's ξ transform (eqs. 14.7 and 14.8),",
-          "ξ₀ = 1.8318 and the 95% CI for ρ is [0.419, 0.997] (the book, after rounding, gives (0.420, 0.997))."
+          "ξ₀ = 1.8318 and the 95% CI for ρ is [0.419, 0.997]; with rounded arithmetic, the book reaches (0.420, 0.997)."
         )
       )
     ),
@@ -692,12 +693,12 @@ presets_correlacao <- function() {
         paste(
           "Seção 14.5 (pp. 411–412; o livro repete a numeração 'Exemplo 14.8'): quando H₀: ρ = ρ₀ ≠ 0, a estatística T",
           "não se aplica; usa-se ξ = (1/2) ln[(1 + r)/(1 − r)] = 0,7753 contra μ_ξ = 0,5493, com ep = 1/√25 = 0,20,",
-          "resultando em Z = 1,130 e valor-p bilateral = 0,2585 (IC 95% [0,366; 0,823]). O livro testa H₁: ρ > 0,50, unilateral (valor-p = 0,1292), e não rejeita H₀: ξ₀ = 0,774 fica fora da região ξ > 0,878."
+          "resultando em Z = 1,130 e valor-p bilateral = 0,2585 (IC 95% [0,366; 0,823]). O livro testa a alternativa unilateral H₁: ρ > 0,50 (valor-p = 0,1292) e não rejeita H₀, uma vez que ξ₀ = 0,774 fica abaixo do corte 0,878."
         ),
         paste(
           "Section 14.5 (pp. 411–412; the book reuses the label 'Example 14.8'): when H₀: ρ = ρ₀ ≠ 0, the T statistic",
           "does not apply; Fisher's ξ = (1/2) ln[(1 + r)/(1 − r)] = 0.7753 vs. μ_ξ = 0.5493 with se = 1/√25 = 0.20",
-          "gives Z = 1.130 and two-sided p-value = 0.2585 (95% CI [0.366, 0.823]). The book tests the one-sided H₁: ρ > 0.50 (p-value = 0.1292) and does not reject H₀: ξ₀ = 0.774 falls outside ξ > 0.878."
+          "gives Z = 1.130 and two-sided p-value = 0.2585 (95% CI [0.366, 0.823]). The book tests the one-sided alternative H₁: ρ > 0.50 (p-value = 0.1292) and does not reject H₀, since ξ₀ = 0.774 falls below the 0.878 cutoff."
         )
       )
     ),
@@ -1057,10 +1058,11 @@ cuidados_aderencia <- function() {
     list(
       "Desconto de parâmetros estimados no R e nos livros" = paste(
         "stats::chisq.test() usa sempre k − 1 graus de liberdade; quando m parâmetros são ajustados na amostra agrupada,",
-        "é preciso calcular gl = k − 1 − m manualmente (Fisher, 1922, 1924; Casella e Berger, Teo. 10.3.3). Isso vale para",
-        "estimativas de MV feitas sobre as contagens agrupadas; se o parâmetro vier dos dados brutos, como o λ̂ de Rutherford e",
-        "Geiger, a distribuição fica entre χ²(k − 1 − m) e χ²(k − 1) (Chernoff e Lehmann, 1954), e gl = k − 1 − m deixa o",
-        "teste um pouco liberal (cerca de 6% de erro tipo I a 5% nesse exemplo, por simulação). Em Morettin e Bussab,",
+        "é preciso calcular gl = k − 1 − m manualmente (Fisher, 1922, 1924; Casella e Berger, Teo. 10.3.3). O desconto supõe",
+        "que o parâmetro foi estimado por MV a partir das contagens agrupadas. No exemplo de Rutherford e Geiger, λ̂ vem dos",
+        "dados brutos e, nesse caso, a distribuição da estatística fica entre χ²(k − 1 − m) e χ²(k − 1) (Chernoff e Lehmann,",
+        "1954). Com gl = k − 1 − m o teste fica liberal, ainda que pouco: por simulação, o erro tipo I nominal de 5% vira",
+        "cerca de 6%, de acordo com o efeito pequeno que os autores encontram no ajuste da Poisson. Em Morettin e Bussab,",
         "a seção 14.2 não apresenta esse desconto e mantém gl = 10 no Exemplo 14.5."
       ),
       "Frequências esperadas pequenas" = paste(
@@ -1076,10 +1078,11 @@ cuidados_aderencia <- function() {
     list(
       "Discounting estimated parameters in R and textbooks" = paste(
         "stats::chisq.test() always uses k − 1 degrees of freedom; when m parameters are fitted from the cell counts,",
-        "df = k − 1 − m must be applied manually (Fisher, 1922, 1924; Casella and Berger, Thm. 10.3.3). This holds for ML",
-        "estimates computed from the grouped counts; when the parameter comes from the raw data, like Rutherford and",
-        "Geiger's λ̂, the distribution lies between χ²(k − 1 − m) and χ²(k − 1) (Chernoff and Lehmann, 1954), and",
-        "df = k − 1 − m makes the test slightly liberal (about 6% type I error at 5% in this example, by simulation). Morettin and Bussab's",
+        "df = k − 1 − m must be applied manually (Fisher, 1922, 1924; Casella and Berger, Thm. 10.3.3). The discount assumes",
+        "the parameter was estimated by ML from the grouped counts. In Rutherford and Geiger's example, λ̂ comes from the raw",
+        "data, and the statistic's distribution then lies between χ²(k − 1 − m) and χ²(k − 1) (Chernoff and Lehmann, 1954).",
+        "With df = k − 1 − m the test becomes liberal, although only slightly: by simulation, the nominal 5% type I error",
+        "becomes about 6%, in line with the small effect the authors find when fitting a Poisson. Morettin and Bussab's",
         "section 14.2 omits this discount and keeps df = 10 in Example 14.5."
       ),
       "Small expected counts" = paste(
@@ -1111,7 +1114,9 @@ texto_contingencia <- function() {
         "Rejeitar \\(H_0\\) informa que existe evidência global de associação, mas não diz onde nem com que intensidade.",
         "Agresti e Finlay (seção 8.3, pp. 230–232) inspecionam cada célula pelo resíduo padronizado",
         "\\(z_{ij} = (O_{ij} - E_{ij}) / \\sqrt{E_{ij}(1 - p_{i\\cdot})(1 - p_{\\cdot j})}\\), que sob \\(H_0\\) segue",
-        "aproximadamente \\(N(0, 1)\\) (\\(|z_{ij}| > 2\\) sugere desvio local; \\(|z_{ij}| > 3\\) é evidência forte). Já",
+        "aproximadamente \\(N(0, 1)\\): \\(|z_{ij}| > 2\\) sugere desvio local e \\(|z_{ij}| > 3\\) é evidência forte (p. 230).",
+        "Como cada célula tem cerca de 5% de chance de passar de 2 sob \\(H_0\\), numa tabela grande alguns desses desvios",
+        "aparecem por acaso. Já",
         "quando ambas as variáveis são ordinais (seções 8.5 e 8.6, pp. 239–245), o coeficiente \\(\\hat{\\gamma} = (C - D)/(C + D)\\)",
         "de Goodman e Kruskal, calculado sobre os pares concordantes \\(C\\) e discordantes \\(D\\), resume a associação num",
         "único teste \\(z = \\hat{\\gamma}/\\text{ep}\\) (erro padrão assintótico de Goodman e Kruskal, 1963), em geral mais poderoso diante de tendências monótonas (pp. 244–245)."
@@ -1140,7 +1145,9 @@ texto_contingencia <- function() {
         "Rejecting \\(H_0\\) signals global evidence of association, without showing where it occurs or how strong it is.",
         "Agresti and Finlay (section 8.3, pp. 230–232) inspect cell-by-cell departures via the standardized residual",
         "\\(z_{ij} = (O_{ij} - E_{ij}) / \\sqrt{E_{ij}(1 - p_{i\\cdot})(1 - p_{\\cdot j})}\\), approximately \\(N(0, 1)\\)",
-        "under \\(H_0\\) (\\(|z_{ij}| > 2\\) flags a local departure; \\(|z_{ij}| > 3\\) gives strong evidence). When both",
+        "under \\(H_0\\): \\(|z_{ij}| > 2\\) flags a local departure and \\(|z_{ij}| > 3\\) gives strong evidence (p. 230).",
+        "Since each cell has about a 5% chance of exceeding 2 under \\(H_0\\), a large table will show some of these by",
+        "chance. When both",
         "variables are ordinal (sections 8.5 and 8.6, pp. 239–245), Goodman and Kruskal's \\(\\hat{\\gamma} = (C - D)/(C + D)\\)",
         "computed from concordant (\\(C\\)) and discordant (\\(D\\)) pairs, summarizes the association in a single",
         "\\(z = \\hat{\\gamma}/\\text{se}\\) test (Goodman and Kruskal's 1963 asymptotic standard error), usually more powerful for monotone trends (pp. 244–245)."
@@ -1165,7 +1172,8 @@ cuidados_contingencia <- function() {
         "para percentuais celulares fixos, χ² é diretamente proporcional a n (Agresti e Finlay, seção 8.4, Tabela 8.12,",
         "pp. 234–235). Morettin e Bussab (seção 4.4, eqs. 4.5 e 4.6, p. 79) resumem a magnitude com C = √[χ²/(χ² + n)] e",
         "T = √[(χ²/n)/((r − 1)(s − 1))]; o V de Cramér (1946) usa min(r − 1, s − 1) no denominador para atingir 1 em",
-        "qualquer tabela r × s, mas Agresti e Finlay (pp. 238–239) preferem percentuais condicionais, resíduos zᵢⱼ e razões de chances."
+        "qualquer tabela r × s. Agresti e Finlay (pp. 238–239) acham essas medidas nominais difíceis de interpretar e não as",
+        "apresentam: preferem percentuais condicionais, resíduos zᵢⱼ, razões de chances em subtabelas 2 × 2 e os modelos do Cap. 15."
       ),
       "Invariância à ordem vs. variáveis ordinais" = paste(
         "permutar linhas ou colunas não altera χ² nem G² (Agresti e Finlay, p. 229). Se houver ordem natural e tendência",
@@ -1181,8 +1189,9 @@ cuidados_contingencia <- function() {
       "χ² measures evidence, not strength of association" = paste(
         "for fixed cell percentages, χ² grows proportionally to n (Agresti and Finlay, section 8.4, Table 8.12, pp. 234–235).",
         "Morettin and Bussab (section 4.4, eqs. 4.5 and 4.6, p. 79) use C = √[χ²/(χ² + n)] and T = √[(χ²/n)/((r − 1)(s − 1))];",
-        "Cramér's V (1946) divides by min(r − 1, s − 1) so the upper bound is 1 in any r × s table, whereas Agresti and",
-        "Finlay (pp. 238–239) prefer conditional percentages, zᵢⱼ residuals and odds ratios."
+        "Cramér's V (1946) divides by min(r − 1, s − 1) so the upper bound is 1 in any r × s table. Agresti and Finlay",
+        "(pp. 238–239) find these nominal measures hard to interpret and leave them out, preferring conditional percentages,",
+        "zᵢⱼ residuals, odds ratios in 2 × 2 subtables and the models of Ch. 15."
       ),
       "Order invariance vs. ordinal variables" = paste(
         "permuting rows or columns leaves χ² and G² unchanged (Agresti and Finlay, p. 229). When categories are ordered and",
@@ -1265,7 +1274,8 @@ cuidados_ks_corr <- function() {
       "Correlação nula não implica independência" = paste(
         "o coeficiente r mede apenas alinhamento linear: sob normalidade bivariada, ρ = 0 equivale a independência, mas",
         "em relações curvilíneas simétricas a dependência pode ser forte com ρ = 0. No Ex. 4.5.9 de Casella e Berger,",
-        "X ~ U(−1, 1) e Y = X² + Z, com Z ~ U(0; 0,1), dão ρ = 0; a simulação do app usa Y = X² − 1 + ε."
+        "X ~ U(−1, 1) e Y = X² + Z, com Z ~ U(0; 0,1), dão ρ = 0; a simulação do app usa Y = X² − 1 + ε. Agresti e Finlay",
+        "(seção 9.6, p. 283) fazem o mesmo alerta para a inclinação: numa relação em U, β = 0 não corresponde a independência."
       )
     ),
     list(
@@ -1280,7 +1290,8 @@ cuidados_ks_corr <- function() {
       "Zero correlation does not imply independence" = paste(
         "Pearson's r captures linear alignment only: under bivariate normality ρ = 0 is equivalent to independence, whereas",
         "symmetric curved relationships can be strongly dependent with ρ = 0. In Casella and Berger's Ex. 4.5.9,",
-        "X ~ U(−1, 1) and Y = X² + Z, with Z ~ U(0, 0.1), give ρ = 0; the app's simulation uses Y = X² − 1 + ε."
+        "X ~ U(−1, 1) and Y = X² + Z, with Z ~ U(0, 0.1), give ρ = 0; the app's simulation uses Y = X² − 1 + ε. Agresti and",
+        "Finlay (section 9.6, p. 283) make the same point for the slope: in a U-shaped relationship, β = 0 need not mean independence."
       )
     )
   )
@@ -1295,9 +1306,9 @@ texto_alem_qui2 <- function() {
         "\\(S_1 \\sim \\text{Binomial}(n_1, p_1)\\) e \\(S_2 \\sim \\text{Binomial}(n_2, p_2)\\), Casella e Berger (seção",
         "8.3.4, eq. 8.3.10 e Exemplo 8.3.30; ver também o Exercício 8.48) condicionam na soma suficiente sob",
         "\\(H_0: p_1 = p_2\\), \\(S = S_1 + S_2 = s\\), eliminando o parâmetro incômodo comum \\(p\\): \\(S_1 \\mid S = s\\)",
-        "segue exatamente a distribuição \\(\\text{Hipergeométrica}(n_1 + n_2,\\, n_1,\\, s)\\). O livro usa a cauda direita",
-        "(teste unilateral); Agresti e Finlay (seção 7.6, pp. 203–204) trazem também o bilateral. É o teste exato de",
-        "Fisher (Fisher, 1935)."
+        "segue exatamente a distribuição \\(\\text{Hipergeométrica}(n_1 + n_2,\\, n_1,\\, s)\\), base do teste exato de Fisher",
+        "(Fisher, 1934, 1935). O livro usa só a cauda direita, isto é, o teste unilateral; Agresti e Finlay (seção 7.6,",
+        "pp. 203–204) trazem também o bilateral."
       ),
       shiny::p(
         "Além da inferência exata, tabelas \\(2 \\times 2\\) permitem separar significância e magnitude pela diferença de",
@@ -1322,9 +1333,9 @@ texto_alem_qui2 <- function() {
         "independent binomials \\(S_1 \\sim \\text{Binomial}(n_1, p_1)\\) and \\(S_2 \\sim \\text{Binomial}(n_2, p_2)\\),",
         "Casella and Berger (section 8.3.4, eq. 8.3.10 and Example 8.3.30; see also Exercise 8.48) condition on the null",
         "sufficient statistic \\(S = S_1 + S_2 = s\\) under \\(H_0: p_1 = p_2\\), eliminating the nuisance parameter",
-        "\\(p\\): \\(S_1 \\mid S = s\\) follows \\(\\text{Hypergeometric}(n_1 + n_2,\\, n_1,\\, s)\\) exactly. The book uses the",
-        "right tail (one-sided test); Agresti and Finlay (section 7.6, pp. 203–204) also give the two-sided version. This",
-        "is Fisher's exact test (Fisher, 1935)."
+        "\\(p\\): \\(S_1 \\mid S = s\\) follows \\(\\text{Hypergeometric}(n_1 + n_2,\\, n_1,\\, s)\\) exactly, the basis of",
+        "Fisher's exact test (Fisher, 1934, 1935). The book uses only the right tail, that is, the one-sided test; Agresti",
+        "and Finlay (section 7.6, pp. 203–204) also give the two-sided version."
       ),
       shiny::p(
         "Alongside exact testing, \\(2 \\times 2\\) tables separate statistical evidence from effect magnitude through the",
