@@ -237,13 +237,13 @@ mod_estimador_ui <- function(id) {
         shiny::actionButton(ns("usar_cv"), tr("Usar o h da validação cruzada", "Use the cross-validated h"), class = "btn-outline-primary btn-sm")
       ),
       shiny::div(
-        class = "mb-3",
+        class = "mb-0",
         shiny::tags$small(class = "d-block mb-1", tr("Usar uma regra prática:", "Use a rule of thumb:")),
         shiny::div(
           class = "btn-group btn-group-sm w-100", role = "group",
-          shiny::actionButton(ns("usar_sturges"), "Sturges", class = "btn-outline-secondary"),
-          shiny::actionButton(ns("usar_scott"), "Scott", class = "btn-outline-secondary"),
-          shiny::actionButton(ns("usar_fd"), "F-D", class = "btn-outline-secondary")
+          shiny::actionButton(ns("usar_sturges"), "Sturges", class = "btn-outline-primary"),
+          shiny::actionButton(ns("usar_scott"), "Scott", class = "btn-outline-primary"),
+          shiny::actionButton(ns("usar_fd"), "F-D", class = "btn-outline-primary")
         ),
         shiny::div(class = "mt-2", shiny::checkboxInput(ns("arredondar"), tr("Arredondar para um valor redondo (1, 2, 2,5 ou 5 × 10^k)", "Round to a round value (1, 2, 2.5 or 5 × 10^k)"), value = FALSE))
       ),
