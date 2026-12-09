@@ -85,6 +85,15 @@ regras_largura <- function(x) {
 rotulos_regras <- c(sturges = "Sturges", scott = "Scott", fd = "Freedman-Diaconis")
 siglas_regras <- c(sturges = "St", scott = "Sc", fd = "FD")
 
+# Regra de negócio: leva h ao valor redondo mais próximo (1, 2, 2,5 ou 5 × 10^k),
+# medindo a distância em escala log, como se arredonda R$ 70 para R$ 50 ou R$ 100
+arredondar_redondo <- function(h) {
+  purrr::map_dbl(h, \(v) {
+    candidatos <- c(1, 2, 2.5, 5, 10) * 10^floor(log10(v))
+    candidatos[which.min(abs(log(candidatos / v)))]
+  })
+}
+
 grade_h <- function(modelo) {
   amplitude <- diff(modelo$suporte)
   exp(seq(log(amplitude / 200), log(amplitude / 4), length.out = 80))
@@ -126,7 +135,10 @@ texto_estimador <- function() {
         "distância interquartil, que não se deixa levar pela cauda. A tabela abaixo dos gráficos compara o MISE de",
         "cada uma com o mínimo: na normal, Scott acerta; na assimétrica, Scott alarga demais e Freedman-Diaconis fica",
         "perto do ótimo; na bimodal, as três erram, porque o desvio padrão e a DIQ medem a distância entre os picos,",
-        "e não a largura de cada um."
+        "e não a largura de cada um. Quem apresenta o gráfico ainda costuma arredondar a largura para um valor",
+        "redondo, como R$ 50 ou R$ 100 num valor de venda. A opção de arredondar mostra quanto isso custa: perto do",
+        "mínimo a curva do MISE é plana, e arredondar uma regra que já estava boa muda pouco o erro (às vezes até",
+        "melhora). Arredondar uma regra ruim, porém, não a conserta."
       ),
       shiny::p(
         "O histograma tem dois defeitos: depende da origem das classes e dá o mesmo peso a todos os pontos da",
@@ -180,7 +192,10 @@ texto_estimador <- function() {
         "with the interquartile range, which is not dragged by the tail. The table below the plots compares the MISE",
         "of each rule with the minimum: for the normal, Scott gets it right; for the skewed model, Scott is too wide",
         "and Freedman-Diaconis lands near the optimum; for the bimodal model, all three miss, because the standard",
-        "deviation and the IQR measure the distance between the peaks, not the width of each one."
+        "deviation and the IQR measure the distance between the peaks, not the width of each one. Whoever presents",
+        "the chart also tends to round the width to a round value, such as $50 or $100 for sales amounts. The",
+        "rounding option shows what that costs: near the minimum the MISE curve is flat, and rounding a rule that was",
+        "already good barely changes the error (sometimes it even helps). Rounding a bad rule, however, does not fix it."
       ),
       shiny::p(
         "The histogram has two flaws: it depends on where the bins start, and it gives the same weight to every point",
@@ -229,7 +244,8 @@ mod_estimador_ui <- function(id) {
           shiny::actionButton(ns("usar_sturges"), "Sturges", class = "btn-outline-secondary"),
           shiny::actionButton(ns("usar_scott"), "Scott", class = "btn-outline-secondary"),
           shiny::actionButton(ns("usar_fd"), "F-D", class = "btn-outline-secondary")
-        )
+        ),
+        shiny::div(class = "mt-2", shiny::checkboxInput(ns("arredondar"), tr("Arredondar para um valor redondo (1, 2, 2,5 ou 5 × 10^k)", "Round to a round value (1, 2, 2.5 or 5 × 10^k)"), value = FALSE))
       ),
       shiny::checkboxInput(ns("kde"), tr("Sobrepor a KDE gaussiana", "Overlay the Gaussian KDE"), value = FALSE),
       shiny::radioButtons(
@@ -266,10 +282,12 @@ mod_estimador_server <- function(id, modo = shiny::reactive("light")) {
 
     output$controle_h <- shiny::renderUI({
       hs <- grade_h(modelo())
+      # Passo potência de 10 e mínimo múltiplo dele: os valores redondos (0,25; 0,5...) caem exatos no slider
+      passo <- 10^floor(log10(min(hs) / 5))
       shiny::sliderInput(
         session$ns("h"), tr("Largura das classes (h)", "Bin width (h)"),
-        min = signif(min(hs), 2), max = signif(max(hs), 2),
-        value = signif(stats::median(hs), 2), step = signif(min(hs) / 5, 1)
+        min = passo * ceiling(min(hs) / passo), max = signif(max(hs), 2),
+        value = signif(stats::median(hs), 2), step = passo
       )
     })
 
@@ -337,14 +355,19 @@ mod_estimador_server <- function(id, modo = shiny::reactive("light")) {
     shiny::observeEvent(input$usar_cv, shiny::updateSliderInput(session, "h", value = h_cv()))
 
     h_regras <- shiny::reactive(regras_largura(amostra()))
-    shiny::observeEvent(input$usar_sturges, shiny::updateSliderInput(session, "h", value = h_regras()[["sturges"]]))
-    shiny::observeEvent(input$usar_scott, shiny::updateSliderInput(session, "h", value = h_regras()[["scott"]]))
-    shiny::observeEvent(input$usar_fd, shiny::updateSliderInput(session, "h", value = h_regras()[["fd"]]))
+    # Com a regra de negócio ligada, os botões aplicam a largura arredondada
+    h_aplicar <- function(regra) {
+      h <- h_regras()[[regra]]
+      if (isTRUE(input$arredondar)) arredondar_redondo(h) else h
+    }
+    shiny::observeEvent(input$usar_sturges, shiny::updateSliderInput(session, "h", value = h_aplicar("sturges")))
+    shiny::observeEvent(input$usar_scott, shiny::updateSliderInput(session, "h", value = h_aplicar("scott")))
+    shiny::observeEvent(input$usar_fd, shiny::updateSliderInput(session, "h", value = h_aplicar("fd")))
 
-    # MISE exato de cada regra, comparado com o mínimo (o h ótimo e o da validação cruzada entram como referência)
+    # MISE exato de cada regra, comparado com o mínimo (o h ótimo e o da validação cruzada entram como referência).
+    # Com o arredondamento ligado, cada regra ganha uma linha com a largura redonda.
     output$tabela_regras <- shiny::renderUI({
-      hs <- c(h_regras(), otimo = h_otimo(), cv = h_cv())
-      mises <- purrr::map_dbl(hs, \(h) mise_histograma(modelo(), input$n, h)[["mise"]])
+      hr <- h_regras()
       formulas <- c(
         sturges = tr("amplitude ÷ ⌈1 + log₂ n⌉", "range ÷ ⌈1 + log₂ n⌉"),
         scott = tr("3,49 s n^(−1/3)", "3.49 s n^(−1/3)"),
@@ -353,6 +376,16 @@ mod_estimador_server <- function(id, modo = shiny::reactive("light")) {
         cv = tr("mínimo de J(h), só com os dados", "minimum of J(h), from the data alone")
       )
       nomes <- c(rotulos_regras, otimo = tr("h ótimo", "Optimal h"), cv = tr("Validação cruzada", "Cross-validation"))
+      if (isTRUE(input$arredondar)) {
+        redondos <- stats::setNames(arredondar_redondo(hr), paste0(names(hr), "_r"))
+        ordem <- c(rbind(names(hr), names(redondos)))
+        hs <- c(hr, redondos, otimo = h_otimo(), cv = h_cv())[c(ordem, "otimo", "cv")]
+        nomes <- c(nomes, stats::setNames(paste(rotulos_regras, tr("arredondada", "rounded")), names(redondos)))
+        formulas <- c(formulas, stats::setNames(rep(tr("valor redondo mais próximo", "nearest round value"), 3), names(redondos)))
+      } else {
+        hs <- c(hr, otimo = h_otimo(), cv = h_cv())
+      }
+      mises <- purrr::map_dbl(hs, \(h) mise_histograma(modelo(), input$n, h)[["mise"]])
       excesso <- mises / mises[["otimo"]] - 1
       dados <- data.frame(
         nomes[names(hs)],
