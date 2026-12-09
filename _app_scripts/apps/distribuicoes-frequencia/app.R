@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  app.R (tópico Distribuições de frequência e gráficos)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-11-27
+# Atualizado: 2026-12-09
 #
 # Entrada:
 #   - _app_scripts/apps/comum/utilitarios.R
@@ -26,13 +26,14 @@ c(list.files(pasta_comum, pattern = "\\.R$", full.names = TRUE), modulos) |>
 
 ui <- pagina_tema(
   titulo = tr("Distribuições de frequência e gráficos", "Frequency distributions and graphs"),
-  versao = tr("0.2 (novembro de 2026)", "0.2 (November 2026)"),
+  versao = tr("0.3 (dezembro de 2026)", "0.3 (December 2026)"),
   descricao = tr(
     paste(
       "Como organizar os dados numa tabela de frequências e representá-los no gráfico de barras, no histograma com",
       "densidade e no ramo-e-folhas, com os salários da Companhia MB de Morettin e Bussab e dados simulados.",
       "As duas últimas abas tratam do histograma como estimador da densidade da população, com a escolha da",
-      "largura das classes pelo MISE e a passagem para o estimador de kernel, e da amostra ordenada, com as",
+      "largura das classes pelo MISE, comparada às regras de Sturges, Scott e Freedman-Diaconis, e a passagem para o",
+      "estimador de kernel, e da amostra ordenada, com as",
       "estatísticas de ordem e a função de distribuição empírica. O conteúdo segue Morettin e Bussab",
       "(Estatística Básica, cap. 2) e Agresti e Finlay (Statistical Methods for the Social Sciences, cap. 3), com",
       "Yuksel e Aydede (Causal Inference and Machine Learning, cap. 8) na estimação não paramétrica e Casella e",
@@ -42,6 +43,7 @@ ui <- pagina_tema(
       "How to organize data in a frequency table and represent them in a bar graph, a density histogram and a",
       "stem-and-leaf plot, using the MB Company salaries from Morettin and Bussab and simulated data. The last two",
       "tabs deal with the histogram as an estimator of the population density, with the bin width chosen by MISE",
+      "and compared with the Sturges, Scott and Freedman-Diaconis rules,",
       "and the step to the kernel estimator, and with the sorted sample, with order statistics and the empirical",
       "distribution function. The content follows Morettin and Bussab (Estatística Básica, ch. 2) and Agresti and",
       "Finlay (Statistical Methods for the Social Sciences, ch. 3), with Yuksel and Aydede (Causal Inference and",
