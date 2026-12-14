@@ -219,7 +219,7 @@ mod_pressupostos_anova_server <- function(id, modo, anova_reativa) {
         tr("≤ 2: Sₑ combinado aceitável (A&F p. 401)", "≤ 2: pooled Sₑ acceptable (A&F p. 401)")
       }
       sprintf(
-        "mín Sᵢ = %s | máx Sᵢ = %s (%s)",
+        tr("mín Sᵢ = %s | máx Sᵢ = %s (%s)", "min Sᵢ = %s | max Sᵢ = %s (%s)"),
         fmt_num(min(an$sds_g), 2), fmt_num(max(an$sds_g), 2), regra
       )
     })

@@ -315,7 +315,7 @@ mod_decomposicao_anova_server <- function(id, modo, anova_reativa) {
               fmt_num(an$f_val, 2), fmt_num(an$f_crit, 2), fmt_p_app(an$p_val)
             ),
             subtitle = if (an$f_val > x_max * 0.985) {
-              tr("Seta encostada à direita: F observado excede a janela exibida", "Right-edge line: observed F exceeds the displayed x-axis range")
+              tr("Linha encostada à direita: F observado excede a janela exibida", "Right-edge line: observed F exceeds the displayed x-axis range")
             } else {
               NULL
             },

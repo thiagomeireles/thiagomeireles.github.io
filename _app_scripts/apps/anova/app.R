@@ -26,7 +26,7 @@ c(list.files(pasta_comum, pattern = "\\.R$", full.names = TRUE), modulos) |>
 
 ui <- pagina_tema(
   titulo = tr("Análise de variância", "Analysis of variance"),
-  versao = tr("0.2 (dezembro de 2026)", "0.2 (December 2026)"),
+  versao = tr("0.3 (dezembro de 2026)", "0.3 (December 2026)"),
   descricao = tr(
     paste(
       "Como comparar várias médias simultaneamente pela ANOVA de um fator: decomposição das somas de quadrados",
@@ -84,7 +84,7 @@ ui <- pagina_tema(
     ),
     referencia_artigo(
       "Gelman, A.", 2006,
-      "Prior distributions for variance parameters in hierarchical models",
+      "Prior distributions for variance parameters in hierarchical models (comment on article by Browne and Draper)",
       "Bayesian Analysis", 1, "515–534", numero = 3,
       doi = "10.1214/06-BA117A"
     ),
@@ -110,13 +110,13 @@ ui <- pagina_tema(
     referencia_artigo(
       "Rubin, D. B.", 1981,
       "Estimation in parallel randomized experiments",
-      "Journal of Educational Statistics", 6, "377–399", numero = 4,
+      "Journal of Educational Statistics", 6, "377–401", numero = 4,
       doi = "10.3102/10769986006004377"
     ),
     referencia_artigo(
       "Scheffé, H.", 1953,
       "A method for judging all contrasts in the analysis of variance",
-      "Biometrika", 40, "87–104", numero = "1–2",
+      "Biometrika", 40, "87–110", numero = "1–2",
       doi = "10.1093/biomet/40.1-2.87"
     ),
     referencia_artigo(

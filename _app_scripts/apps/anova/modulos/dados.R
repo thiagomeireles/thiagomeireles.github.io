@@ -191,12 +191,16 @@ presets_anova <- function() {
         paste(
           "Tabela 15.3 (p. 424) e Probs. 15.2 e 15.20–15.22 (pp. 425, 447 e 535): seis homens por regime (n = 18).",
           "μ̂ = 10,70 kg e α̂ = (1,63; −2,67; 1,03); SQEntre = 65,08, SQDentro = 32,22 (Sₑ = 1,47), F = 15,15",
-          "(valor-p = 0,0003). O Regime 2 perde menos peso que os Regimes 1 e 3, que não diferem entre si."
+          "(valor-p = 0,0003). O Regime 2 perde menos peso que os Regimes 1 e 3, que não diferem entre si. Para o",
+          "Prob. 15.22, a resposta da p. 535 traz M/C = 2,01 (valor-p = 0,367), que não se reproduz pela seção 15.5:",
+          "a conta com estes dados dá K² = 1,31 (valor-p = 0,520), com a mesma decisão de variâncias iguais."
         ),
         paste(
           "Table 15.3 (p. 424) and Probs. 15.2 and 15.20–15.22 (pp. 425, 447 and 535): six men per diet (n = 18).",
           "μ̂ = 10.70 kg and α̂ = (1.63, −2.67, 1.03); SSBetween = 65.08, SSWithin = 32.22 (Sₑ = 1.47), F = 15.15",
-          "(p-value = 0.0003). Diet 2 yields less weight loss than Diets 1 and 3, which do not differ from each other."
+          "(p-value = 0.0003). Diet 2 yields less weight loss than Diets 1 and 3, which do not differ from each other.",
+          "For Prob. 15.22, the answer on p. 535 gives M/C = 2.01 (p-value = 0.367), which section 15.5 does not reproduce:",
+          "the computation with these data gives K² = 1.31 (p-value = 0.520), with the same equal-variance decision."
         )
       )
     ),
@@ -505,11 +509,11 @@ cenarios_pressupostos <- function() {
       dist = "normal",
       nota = tr(
         paste(
-          "Sob H₀ verdadeira (μ₁ = μ₂ = μ₃ = 50) e tamanhos iguais, Bartlett detecta σ₁ ≠ σ₃ (máx Sᵢ / mín Sᵢ > 2),",
+          "Sob H₀ verdadeira (μ₁ = μ₂ = μ₃ = 50) e tamanhos iguais, Bartlett tende a acusar σ₁ ≠ σ₃ (máx Sᵢ / mín Sᵢ > 2),",
           "mas o teste F clássico mantém o erro Tipo I próximo do nível nominal (Box, 1954; Agresti e Finlay, seção 12.8, p. 401)."
         ),
         paste(
-          "Under a true H₀ (μ₁ = μ₂ = μ₃ = 50) with equal group sizes, Bartlett flags σ₁ ≠ σ₃ (max Sᵢ / min Sᵢ > 2),",
+          "Under a true H₀ (μ₁ = μ₂ = μ₃ = 50) with equal group sizes, Bartlett tends to flag σ₁ ≠ σ₃ (max Sᵢ / min Sᵢ > 2),",
           "yet the classical F test keeps its Type I error close to the nominal level (Box, 1954; Agresti & Finlay, section 12.8, p. 401)."
         )
       )
@@ -789,13 +793,15 @@ presets_hierarquico <- function() {
           "Tabela 5.2 (p. 120; Rubin, 1981): efeitos estimados yⱼ e erros-padrão σⱼ em 8 experimentos aleatorizados.",
           "Com os inteiros da Tabela 5.2, o pooling completo dá 7,69 (ep = 4,07) e χ² = 4,71 < 7 (nos dados sem",
           "arredondamento citados no texto da p. 120, y₁ = 28,4, σ₁ = 14,9 e χ² = 4,6), deixando τ̂²_ANOVA < 0 (Eq. 5.22,",
-          "p. 118). Integrar p(τ | y) encolhe a mediana da Escola A para 10,2 (IC 95% [−2,1; 31,6]; Tabela 5.3, p. 123)."
+          "p. 118). Integrar p(τ | y) encolhe a mediana da Escola A para 10,2 (intervalo a posteriori de 95% [−2,1; 31,6]",
+          "na grade do app; a Tabela 5.3, p. 123, resume 200 simulações e traz 10 e [−2; 31])."
         ),
         paste(
           "Table 5.2 (p. 120; Rubin, 1981): estimated coaching effects yⱼ and standard errors σⱼ across 8 randomized trials.",
           "From Table 5.2's rounded integers, complete pooling gives 7.69 (SE = 4.07) and χ² = 4.71 < 7 (in Rubin's unrounded",
           "figures quoted on p. 120, y₁ = 28.4, σ₁ = 14.9 and χ² = 4.6), making τ̂²_ANOVA < 0 (Eq. 5.22, p. 118).",
-          "Integrating p(τ | y) shrinks School A's median to 10.2 (95% CI [−2.1, 31.6]; Table 5.3, p. 123)."
+          "Integrating p(τ | y) shrinks School A's median to 10.2 (95% posterior interval [−2.1, 31.6] on the app's grid;",
+          "Table 5.3, p. 123, summarizes 200 simulations and shows 10 and [−2, 31])."
         )
       )
     ),
@@ -816,13 +822,15 @@ presets_hierarquico <- function() {
       nota = tr(
         paste(
           "Seção 5.7 (pp. 131–132, Fig. 5.10; Gelman, 2006): com apenas J = 3 escolas (mínimo para p(τ) ∝ 1 gerar posteriori",
-          "própria), a priori uniforme deixa uma cauda direita muito pesada em p(τ | y) e subagrupa as médias. Alterne para",
-          "Half-Cauchy(25) na visualização de p(τ | y) para ver a contenção da cauda superior."
+          "própria), a priori uniforme deixa uma cauda direita muito pesada em p(τ | y) e subagrupa as médias: o quantil de",
+          "97,5% de τ passa de 500, muito além da janela do gráfico. Alterne para Half-Cauchy(25) na visualização de p(τ | y)",
+          "para ver a contenção da cauda superior."
         ),
         paste(
           "Section 5.7 (pp. 131–132, Fig. 5.10; Gelman, 2006): with only J = 3 schools (the minimum for p(τ) ∝ 1 to yield",
-          "a proper posterior), the uniform prior leaves an unrealistically heavy right tail in p(τ | y) and underpools.",
-          "Switch to Half-Cauchy(25) in the p(τ | y) view to see how the upper tail is regularized."
+          "a proper posterior), the uniform prior leaves an unrealistically heavy right tail in p(τ | y) and underpools:",
+          "the 97.5% quantile of τ exceeds 500, far beyond the plot window. Switch to Half-Cauchy(25) in the p(τ | y) view",
+          "to see how the upper tail is regularized."
         )
       )
     ),
@@ -906,10 +914,20 @@ calcular_hierarquico_normal <- function(
   denom_dl <- sum(pesos_0) - sum(pesos_0^2) / sum(pesos_0)
   tau2_anova_bruto <- if (denom_dl > 0) (chi2_homog - gl_homog) / denom_dl else 0
 
-  # 2. Grade fina em tau para integração marginal p(tau | y) e curvas E(theta_j | tau, y)
-  n_grade <- 600L
-  tau_g <- seq(0.02, max(tau_max, tau_fixo * 1.25), length.out = n_grade)
-  dtau <- tau_g[2] - tau_g[1]
+  # 2. Grade em tau: trecho linear fino até a janela exibida e cauda em escala log até
+  # tau_lim. Com priori uniforme, p(tau | y) cai como tau^-(J - 1); com J = 3 a massa
+  # além da janela (ex.: tau > 120) passa de 10%, e cortar a grade nela truncaria a cauda
+  # que a Seção 5.7 quer mostrar. Massa além de tau_lim = 1e5 com J = 3: cerca de 0,01%.
+  tau_vis <- max(tau_max, tau_fixo * 1.25)
+  tau_lim <- 1e5
+  tau_lin <- seq(0, tau_vis, length.out = 600L)
+  tau_cauda <- exp(seq(log(tau_vis), log(tau_lim), length.out = 1201L))[-1]
+  tau_g <- c(tau_lin, tau_cauda)
+  n_grade <- length(tau_g)
+  # Pesos de integração (regra do trapézio em grade não uniforme)
+  dif_g <- diff(tau_g)
+  dtau <- (c(dif_g, 0) + c(0, dif_g)) / 2
+  idx_vis <- seq_along(tau_lin)
 
   s2_t2 <- outer(tau_g^2, sigma^2, "+")
   w_mat <- 1 / s2_t2
@@ -923,26 +941,31 @@ calcular_hierarquico_normal <- function(
     log_pri_g <- -log(1 + (tau_g / escala_hc)^2)
     dens_pri_g <- (2 / (pi * escala_hc)) / (1 + (tau_g / escala_hc)^2)
   } else {
+    # Priori imprópria: só a forma (constante) importa; o gráfico a desenha em escala própria
     log_pri_g <- rep(0, n_grade)
-    dens_pri_g <- rep(1 / (max(tau_g) - min(tau_g)), n_grade)
+    dens_pri_g <- rep(NA_real_, n_grade)
   }
 
   log_post_g <- log_lik_g + log_pri_g
-  p_tau <- exp(log_post_g - max(log_post_g))
+  nucleo <- exp(log_post_g - max(log_post_g))
+  p_tau <- nucleo * dtau
+  dens_post_g <- nucleo / sum(p_tau)
   p_tau <- p_tau / sum(p_tau)
-  dens_post_g <- p_tau / dtau
 
   # B_j(tau) = sigma_j^2 / (sigma_j^2 + tau^2): peso dado a mu_hat(tau)
   b_mat <- sweep(w_mat, 2L, sigma^2, "*")
   e_theta_g <- b_mat * mu_hat_g + sweep(1 - b_mat, 2L, y, "*")
-  # Var(theta_j | tau, y) = (1 - B_j)*sigma_j^2 + B_j^2 * V_mu (lei da variância total, Exercício 5.12, p. 122)
+  # Var(theta_j | tau, y) = (1 - B_j)*sigma_j^2 + B_j^2 * V_mu (lei da variância total; Gelman et al. remetem ao Exercício 5.12 na p. 121)
   v_theta_g <- sweep(1 - b_mat, 2L, sigma^2, "*") + (b_mat^2) * v_mu_g
 
-  cdf_tau <- cumsum(p_tau)
-  tau_moda <- if (which.max(p_tau) == 1L) 0 else tau_g[which.max(p_tau)]
-  tau_mediana <- tau_g[which(cdf_tau >= 0.50)[1]]
-  tau_q025 <- tau_g[which(cdf_tau >= 0.025)[1]]
-  tau_q975 <- tau_g[which(cdf_tau >= 0.975)[1]]
+  # Função de distribuição nos nós da grade (trapézio acumulado) e quantis por interpolação linear
+  area_seg <- (nucleo[-1] + nucleo[-n_grade]) / 2 * dif_g
+  cdf_tau <- c(0, cumsum(area_seg)) / sum(area_seg)
+  quantil_tau <- function(prob) stats::approx(cdf_tau, tau_g, xout = prob, ties = "ordered")$y
+  tau_moda <- tau_g[which.max(nucleo)]
+  tau_mediana <- quantil_tau(0.50)
+  tau_q025 <- quantil_tau(0.025)
+  tau_q975 <- quantil_tau(0.975)
   tau_media <- sum(p_tau * tau_g)
 
   # 3. Resumos por grupo conforme modo_tau ("bayes" ou "fixo")
@@ -1010,7 +1033,7 @@ calcular_hierarquico_normal <- function(
   )
 
   # Subconjunto da grade para plotagem enxuta das trajetórias E(theta_j | tau, y)
-  idx_curva <- unique(round(seq(1L, n_grade, length.out = 160L)))
+  idx_curva <- unique(round(seq(1L, length(idx_vis), length.out = 160L)))
   curvas_lista <- purrr::map(seq_len(j_tot), \(j) {
     data.frame(
       tau = tau_g[idx_curva],
@@ -1039,10 +1062,11 @@ calcular_hierarquico_normal <- function(
     tau_mediana = tau_mediana,
     tau_media = tau_media,
     tau_ic = c(tau_q025, tau_q975),
+    tau_vis = tau_vis,
     grade_tau = data.frame(
-      tau = tau_g,
-      dens_post = dens_post_g,
-      dens_pri = dens_pri_g,
+      tau = tau_g[idx_vis],
+      dens_post = dens_post_g[idx_vis],
+      dens_pri = dens_pri_g[idx_vis],
       stringsAsFactors = FALSE
     ),
     curvas_tau = purrr::list_rbind(curvas_lista),
@@ -1314,7 +1338,7 @@ texto_comparacoes_anova <- function() {
         "Com I grupos existem c = I(I − 1)/2 pares de médias. Testar cada par isoladamente ao nível α eleva a",
         "probabilidade de cometer ao menos um erro Tipo I quando todas as médias são iguais (taxa de erro global,",
         "FWER). No Exemplo 15.5 (I = 5, gl = 15, c = 10), a probabilidade exata pela distribuição da amplitude",
-        "studentizada é 25,8% (no limite normal gl → ∞ chega a 28,6%, origem do \"em torno de 29%\" citado por",
+        "studentizada é 25,8% (no limite normal gl → ∞ chega a 28,6%, perto do \"em torno de 29%\" citado por",
         "Morettin e Bussab na p. 440, contra 1 − 0,95¹⁰ = 40,1% se os testes fossem independentes, Problema 15.19, p. 446).",
         "A correção de Bonferroni (Morettin e Bussab, eq. 15.43, p. 440; Agresti e Finlay, seção 12.2, pp. 377–378;",
         "Casella e Berger, Ex. 11.2.9) usa nível α/c por par a partir da cota de Boole, garantindo confiança",
@@ -1324,7 +1348,7 @@ texto_comparacoes_anova <- function() {
         "With I groups there are c = I(I − 1)/2 pairs of means. Testing each pair separately at level α inflates",
         "the probability of at least one Type I error when all population means are equal (family-wise error rate,",
         "FWER). In Example 15.5 (I = 5, df = 15, c = 10), the exact probability via the Studentized range",
-        "distribution is 25.8% (in the normal limit df → ∞ it reaches 28.6%, matching the \"around 29%\" noted by",
+        "distribution is 25.8% (in the normal limit df → ∞ it reaches 28.6%, close to the \"around 29%\" noted by",
         "Morettin and Bussab on p. 440, versus 1 − 0.95¹⁰ = 40.1% if the tests were independent, Problem 15.19, p. 446).",
         "Bonferroni's adjustment (Morettin and Bussab, eq. 15.43, p. 440; Agresti and Finlay, section 12.2, pp. 377–378;",
         "Casella and Berger, Ex. 11.2.9) applies level α/c per pair via Boole's inequality, guaranteeing simultaneous",
@@ -1336,8 +1360,9 @@ texto_comparacoes_anova <- function() {
         "Para comparações exclusivamente par a par, Agresti e Finlay (seção 12.2, p. 378) e Casella e Berger",
         "(Miscellanea 11.5.2) recomendam o método HSD de Tukey, baseado na amplitude studentizada",
         "Q = máx |ȳᵢ − ȳⱼ| / (Sₑ/√n): ele calibra exatamente a FWER em amostras balanceadas e permanece conservador",
-        "com tamanhos desiguais pela extensão de Tukey-Kramer (Hayter, 1984), produzindo intervalos sempre mais",
-        "curtos que os de Bonferroni e Scheffé em todos os pares. Já o procedimento S de Scheffé (1953; Casella e Berger,",
+        "com tamanhos desiguais pela extensão de Tukey-Kramer (Hayter, 1984). Com I ≥ 3, seus intervalos par a par",
+        "saem mais curtos que os de Scheffé e, nos níveis usuais, que os de Bonferroni; com I = 2, os métodos coincidem.",
+        "Já o procedimento S de Scheffé (1953; Casella e Berger,",
         "seção 11.2.5, Teo. 11.2.10), com multiplicador M = √[(I − 1)F_{I−1,N−I;α}], protege simultaneamente",
         "infinitos contrastes lineares Σ aᵢμᵢ (Σ aᵢ = 0), legitimando a exploração pós-dados (data snooping) porque",
         "o próprio teste F global é o teste união-interseção sobre todos os contrastes (Lema 11.2.7 e Teo. 11.2.8)."
@@ -1346,8 +1371,9 @@ texto_comparacoes_anova <- function() {
         "For strictly pairwise comparisons, Agresti and Finlay (section 12.2, p. 378) and Casella and Berger",
         "(Miscellanea 11.5.2) recommend Tukey's HSD method, built on the Studentized range",
         "Q = max |ȳᵢ − ȳⱼ| / (Sₑ/√n): it calibrates the exact FWER in balanced designs and remains conservative",
-        "for unequal group sizes via the Tukey-Kramer extension (Hayter, 1984), yielding narrower intervals",
-        "than both Bonferroni and Scheffé across all pairs. Scheffé's (1953) S procedure (Casella and Berger,",
+        "for unequal group sizes via the Tukey-Kramer extension (Hayter, 1984). With I ≥ 3, its pairwise intervals",
+        "are shorter than Scheffé's and, at the usual levels, than Bonferroni's; with I = 2, the methods coincide.",
+        "Scheffé's (1953) S procedure (Casella and Berger,",
         "section 11.2.5, Thm. 11.2.10), using multiplier M = √[(I − 1)F_{I−1,N−I;α}], simultaneously protects",
         "all linear contrasts Σ aᵢμᵢ (Σ aᵢ = 0), legitimizing post-hoc data snooping because",
         "the global F test is itself the union-intersection test over every contrast (Lemma 11.2.7 and Thm. 11.2.8)."
@@ -1415,12 +1441,12 @@ cuidados_comparacoes_anova <- function() {
     d = tr(
       paste(
         "Quando apenas m contrastes específicos são definidos antes da coleta e m é pequeno, Bonferroni pode ter",
-        "multiplicador t_{N−I; α/(2m)} menor que o M de Scheffé; para muitos contrastes, Scheffé passa a dominar",
+        "multiplicador t_{N−I; α/(2m)} menor que o M de Scheffé; para muitos contrastes, os intervalos de Scheffé ficam mais curtos",
         "(Casella e Berger, seções 11.2.5 e 11.3.6)."
       ),
       paste(
         "When only m specific contrasts are pre-planned before seeing the data and m is small, Bonferroni's",
-        "t_{N−I; α/(2m)} multiplier can beat Scheffé's M; once m grows large, Scheffé strictly dominates",
+        "t_{N−I; α/(2m)} multiplier can beat Scheffé's M; once m grows large, Scheffé's intervals become the shorter ones",
         "(Casella and Berger, sections 11.2.5 and 11.3.6)."
       )
     )
@@ -1464,20 +1490,22 @@ texto_alem_anova <- function() {
         "análise separada sugere probabilidade de 50% de a Escola A superar 28 pontos no SAT-V, ao passo que o teste",
         "clássico de homogeneidade dá χ² < 7 e estimativa de momentos τ̂²_ANOVA negativa (Eq. 5.22, p. 118). Integrar",
         "toda a distribuição marginal p(τ | y) (Eq. 5.21, p. 117) evita fixar τ = 0, preserva a incerteza sobre a",
-        "heterogeneidade e reduz P(θ_A > 28 | y) para menos de 10% (4,3% na grade exata da Tabela 5.2). Pelo ângulo",
-        "frequentista, Casella e Berger (2002, Miscellanea 11.5.6) mostram que esse encolhimento ecoa o paradoxo de",
-        "Stein (1956) e o estimador de Lindley (1962): a partir de três médias normais, puxar as estimativas individuais",
-        "em direção ao centro comum reduz o erro quadrático médio total."
+        "heterogeneidade e reduz P(θ_A > 28 | y) para menos de 10% (4,4% na grade do app, com os dados da Tabela 5.2).",
+        "Pelo ângulo frequentista, Casella e Berger (2002, Miscellanea 11.5.6) mostram que esse encolhimento ecoa o",
+        "paradoxo de Stein (1956): com três ou mais médias normais, puxar as estimativas para zero já reduz o erro",
+        "quadrático médio somado, e o estimador de Lindley (1962), que puxa para a média geral, faz o mesmo a partir",
+        "de quatro grupos."
       ),
       paste(
         "In the eight-schools experiment (Rubin, 1981; Gelman et al., section 5.5, Tables 5.2–5.3, pp. 119–123),",
         "separate estimation assigns a 50% probability to School A exceeding 28 SAT-V points, whereas the classical",
         "homogeneity test yields χ² < 7 and a negative moment estimate τ̂²_ANOVA (Eq. 5.22, p. 118). Integrating",
         "over the full marginal posterior p(τ | y) (Eq. 5.21, p. 117) avoids fixing τ = 0, propagates uncertainty about",
-        "heterogeneity and brings P(θ_A > 28 | y) below 10% (4.3% on Table 5.2's exact grid). From a frequentist",
-        "standpoint, Casella and Berger (2002, Miscellanea 11.5.6) note that this shrinkage parallels Stein's (1956)",
-        "paradox and Lindley's (1962) estimator: with three or more normal means, pulling individual estimates",
-        "toward a common center lowers total mean squared error."
+        "heterogeneity and brings P(θ_A > 28 | y) below 10% (4.4% on the app's grid, using Table 5.2's data).",
+        "From a frequentist standpoint, Casella and Berger (2002, Miscellanea 11.5.6) note that this shrinkage parallels",
+        "Stein's (1956) paradox: with three or more normal means, pulling the estimates toward zero already lowers",
+        "the summed mean squared error, and Lindley's (1962) estimator, which pulls toward the grand mean, does the",
+        "same from four groups on."
       )
     )),
     shiny::p(

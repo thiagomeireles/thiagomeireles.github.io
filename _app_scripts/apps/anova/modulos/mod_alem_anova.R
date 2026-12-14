@@ -68,7 +68,7 @@ mod_alem_anova_ui <- function(id) {
           choices = stats::setNames(
             c("uniforme", "half_cauchy"),
             c(
-              tr("Uniforme p(τ) ∝ 1 (própria se J ≥ 3)", "Uniform p(τ) ∝ 1 (proper for J ≥ 3)"),
+              tr("Uniforme p(τ) ∝ 1 (posteriori própria se J ≥ 3)", "Uniform p(τ) ∝ 1 (proper posterior for J ≥ 3)"),
               tr("Half-Cauchy(25) fracamente informativa", "Weakly informative Half-Cauchy(25)")
             )
           ),
@@ -233,7 +233,7 @@ mod_alem_anova_server <- function(id, modo) {
       } else {
         sprintf(
           "%s %s | %s",
-          tr("IC 95%", "95% CI"),
+          tr("int. a posteriori 95%", "95% posterior int."),
           fmt_ic(r$tau_ic[1], r$tau_ic[2], 1),
           nota_anova
         )
@@ -329,15 +329,23 @@ mod_alem_anova_server <- function(id, modo) {
           ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
           ggplot2::labs(
             title = sprintf(
-              tr("Mediana de τ = %s | IC 95%% = %s", "Median τ = %s | 95%% CI = %s"),
+              tr("Mediana de τ = %s | intervalo de 95%% = %s", "Median τ = %s | 95%% interval = %s"),
               fmt_num(r$tau_mediana, 2), fmt_ic(r$tau_ic[1], r$tau_ic[2], 1)
             ),
+            subtitle = if (r$tau_ic[2] > r$tau_vis) {
+              tr(
+                "Posteriori; o limite superior passa da janela e a cauda continua além do eixo",
+                "Posterior; the upper limit lies beyond the window and the tail continues past the axis"
+              )
+            } else {
+              NULL
+            },
             x = expression(tau),
             y = expression(p(tau * " | " * y)),
             caption = com_cores(
               tr(
-                "Curva e área {destaque_pl}: posteriori p(τ | y) e IC 95%. Tracejado {referencia}: mediana. Pontilhado {apoio}: forma da priori.",
-                "{Destaque} curve and area: posterior p(τ | y) and 95% CI. {Referencia} dashed: median. {Apoio} dotted: prior shape."
+                "Curva e área {destaque_pl}: p(τ | y) e intervalo de 95%. Tracejado {referencia}: mediana. Pontilhado {apoio}: priori.",
+                "{Destaque} curve and area: p(τ | y) and 95% interval. {Referencia} dashed: median. {Apoio} dotted: prior."
               ),
               modo()
             )
@@ -430,7 +438,7 @@ mod_alem_anova_server <- function(id, modo) {
           "σⱼ",
           "Bⱼ",
           tr("Parcial", "Partial"),
-          tr("IC 95%", "95% CI")
+          tr("Int. 95%", "95% int.")
         )
         tabela_html(df_out, c("", "num", "num", "num", "num", "num", "num"))
       } else {
@@ -440,7 +448,7 @@ mod_alem_anova_server <- function(id, modo) {
           "σⱼ",
           "Bⱼ",
           tr("Mediana", "Median"),
-          tr("IC 95%", "95% CI")
+          tr("Int. 95%", "95% int.")
         )
         tabela_html(df_out, c("", "num", "num", "num", "num", "num"))
       }

@@ -126,6 +126,12 @@ testthat::test_that("Aba 1 e 2: reproduzem Agresti & Finlay Cap. 12, Casella & B
   testthat::expect_equal(r_id$welch_p, ow_id$p.value, tolerance = 1e-12)
   testthat::expect_equal(r_id$kw_h, unname(kw_id$statistic), tolerance = 1e-12)
   testthat::expect_equal(r_id$kw_p, kw_id$p.value, tolerance = 1e-12)
+
+  # Prob. 15.22 (Ex. 15.3): a fórmula da seção 15.5 dá K² = 1,31 (p = 0,520); a resposta da p. 535 (2,01) não se reproduz
+  r_153 <- calcular_anova_um_fator(pr$mb_15_3_regimes$df, alpha = 0.05)
+  testthat::expect_equal(round(r_153$bart_k2, 2), 1.31)
+  testthat::expect_equal(round(r_153$bart_p, 3), 0.520)
+  testthat::expect_equal(r_153$bart_k2, unname(stats::bartlett.test(y ~ grupo, data = pr$mb_15_3_regimes$df)$statistic), tolerance = 1e-12)
 })
 
 testthat::test_that("Aba 3: comparacoes_multiplas_anova e contrastes batem com TukeyHSD, A&F Tab. 12.3, M&B 15.5–15.6 e Teo. 11.2.8", {
@@ -198,12 +204,13 @@ testthat::test_that("Aba 4: calcular_hierarquico_normal reproduz Gelman et al. C
   testthat::expect_equal(round(r8$chi2_homog, 2), 4.71)
   testthat::expect_lt(r8$tau2_anova_bruto, 0)
   testthat::expect_equal(r8$tau_moda, 0)
-  # Escola A: mediana próxima de 10, IC 95% perto de [-2; 31] e P(theta_A > 28 | y) < 10% (4,3%)
+  # Escola A: mediana 10,2 e intervalo [-2,1; 31,6] na grade (Tabela 5.3 traz 10 e [-2; 31] de 200 simulações);
+  # P(theta_A > 28 | y) < 10% (4,4%)
   testthat::expect_equal(round(r8$tabela$mediana_parcial[1], 1), 10.2)
   testthat::expect_equal(round(r8$tabela$parcial_inf[1], 1), -2.1)
   testthat::expect_equal(round(r8$tabela$parcial_sup[1], 1), 31.6)
   testthat::expect_lt(r8$tabela$prob_acima[1], 0.10)
-  testthat::expect_equal(round(r8$tabela$prob_acima[1], 3), 0.043)
+  testthat::expect_equal(round(r8$tabela$prob_acima[1], 3), 0.044)
 
   # Figura 5.6 (p. 122): E(theta_C | tau, y) fica acima de E e F para tau pequeno e abaixo para tau grande
   c_peq <- r8$curvas_tau[r8$curvas_tau$tau == min(r8$curvas_tau$tau), ]
@@ -224,6 +231,32 @@ testthat::test_that("Aba 4: calcular_hierarquico_normal reproduz Gelman et al. C
   )
   testthat::expect_lt(r3_hc$tau_mediana, r3_u$tau_mediana)
   testthat::expect_lt(r3_hc$tau_ic[2], r3_u$tau_ic[2])
+
+  # A grade não trunca a cauda de p(tau | y) na janela do gráfico: com J = 3 e priori uniforme,
+  # cerca de 12% da massa fica acima de tau = 120; quantis conferidos com stats::integrate()
+  lp_tau <- function(t) {
+    w <- 1 / (p3$sigma^2 + t^2)
+    v <- 1 / sum(w)
+    m <- sum(w * p3$y) * v
+    0.5 * log(v) - 0.5 * sum(log(p3$sigma^2 + t^2)) - 0.5 * sum(w * (p3$y - m)^2)
+  }
+  dens_tau <- Vectorize(\(t) exp(lp_tau(t) - lp_tau(0)))
+  z_tau <- stats::integrate(dens_tau, 0, Inf)$value
+  cdf_tau <- \(q) stats::integrate(dens_tau, 0, q)$value / z_tau
+  q975_exato <- stats::uniroot(\(q) cdf_tau(q) - 0.975, c(100, 5000))$root
+  med_exata <- stats::uniroot(\(q) cdf_tau(q) - 0.5, c(1, 100))$root
+  testthat::expect_gt(1 - cdf_tau(p3$tau_max), 0.10)
+  testthat::expect_gt(r3_u$tau_ic[2], 500)
+  testthat::expect_equal(r3_u$tau_ic[2], q975_exato, tolerance = 0.01)
+  testthat::expect_equal(r3_u$tau_mediana, med_exata, tolerance = 0.005)
+  testthat::expect_gt(r3_u$tau_ic[2], r3_u$tau_vis)
+  r3_largo <- calcular_hierarquico_normal(
+    y = p3$y, sigma = p3$sigma, nomes = p3$nomes, nomes_curtos = p3$nomes_curtos,
+    modo_tau = "bayes", priori = "uniforme", escala_hc = 25, tau_max = 2000
+  )
+  testthat::expect_equal(r3_largo$tau_ic[2], r3_u$tau_ic[2], tolerance = 0.005)
+  testthat::expect_equal(r3_largo$tau_mediana, r3_u$tau_mediana, tolerance = 0.005)
+  testthat::expect_true(all(r3_u$grade_tau$tau <= r3_u$tau_vis))
 
   # No modo fixo, tau -> 0 converge para mu_pool e grupos menores têm maior peso B_j
   bh <- withr::with_seed(2026, gerar_base_hierarquica())
@@ -286,6 +319,12 @@ testthat::test_that("mod_pressupostos_anova_server opera sobre Aba 1, cenários 
     testthat::expect_no_error(output$grafico_res)
     testthat::expect_no_error(output$grafico_qq)
     testthat::expect_no_error(output$tabela_testes_pr)
+    sub_razao <- output$vb_razao_dp_sub
+    if (identical(idioma, "en")) {
+      testthat::expect_false(grepl("mín|máx", sub_razao))
+    } else {
+      testthat::expect_true(grepl("mín", sub_razao, fixed = TRUE))
+    }
 
     # Cenário log-normal com e sem log(Y)
     session$setInputs(fonte_pr = "sim_lognormal", usar_log = FALSE)
@@ -319,6 +358,14 @@ testthat::test_that("mod_comparacoes_anova_server renderiza os 4 métodos e cont
     session$flushReact()
     testthat::expect_equal(contraste_res()$f_equiv, an_rv()$f_val, tolerance = 1e-10)
     testthat::expect_no_error(output$grafico_comp)
+
+    # Com I = 2 (fator sexo) há um único par e os quatro intervalos coincidem
+    an_rv(calcular_anova_um_fator(pr$mb_15_1_sexo$df, rotulo_curto = pr$mb_15_1_sexo$curto))
+    session$setInputs(metodo_ic = "todos")
+    session$flushReact()
+    testthat::expect_equal(comp_res()$c_pares, 1L)
+    testthat::expect_equal(comp_res()$mult_tukey, comp_res()$mult_scheffe, tolerance = 1e-10)
+    testthat::expect_no_error(output$grafico_comp)
   })
 })
 
@@ -341,6 +388,12 @@ testthat::test_that("mod_alem_anova_server renderiza oito escolas, 3 visões e p
     session$setInputs(preset_pp = "gelman_3_escolas", priori_tau = "half_cauchy", vis_pp = "post_tau")
     session$flushReact()
     testthat::expect_no_error(output$grafico_pp)
+    # Uniforme com J = 3: limite superior de tau além da janela (subtítulo do gráfico)
+    session$setInputs(priori_tau = "uniforme")
+    session$flushReact()
+    testthat::expect_gt(res_pp()$tau_ic[2], res_pp()$tau_vis)
+    testthat::expect_no_error(output$grafico_pp)
+    testthat::expect_no_error(output$vb_tau_sub)
 
     # Simulação de 5 grupos preserva sorteio ao mover tau_pp no modo fixo!
     session$setInputs(preset_pp = "sim_5_grupos", modo_tau = "fixo", tau_pp = 3, vis_pp = "intervalos")

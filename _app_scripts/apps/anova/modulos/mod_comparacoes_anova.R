@@ -237,7 +237,11 @@ mod_comparacoes_anova_server <- function(id, modo, anova_reativa) {
           ggplot2::scale_colour_manual(values = cores_m) +
           ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
           ggplot2::labs(
-            title = tr("Hierarquia de larguras: t < Tukey HSD ≤ Bonferroni e Scheffé", "Width hierarchy: t < Tukey HSD ≤ Bonferroni and Scheffé"),
+            title = if (cr$c_pares == 1L) {
+              tr("Com I = 2 há um só par: os quatro intervalos coincidem", "With I = 2 there is a single pair: all four intervals coincide")
+            } else {
+              tr("Hierarquia de larguras: t < Tukey HSD < Bonferroni e Scheffé", "Width hierarchy: t < Tukey HSD < Bonferroni and Scheffé")
+            },
             x = tr("Diferença entre médias de grupo", "Difference between group means"),
             y = NULL,
             colour = NULL,
