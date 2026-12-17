@@ -224,6 +224,9 @@ mod_inferencia_pred_server <- function(id, modo, reg_reativa) {
       if (is.finite(pr$beta0_h0)) {
         shiny::updateNumericInput(session, "beta0_inf", value = pr$beta0_h0)
       }
+      if (!is.null(pr$m_bonf)) {
+        shiny::updateSliderInput(session, "m_bonf", value = pr$m_bonf)
+      }
       if (identical(input$fonte_inf, "cb_11_3_bandas")) {
         shiny::updateRadioButtons(session, "vis_inf", selected = "scheffe_bonf")
       }

@@ -592,7 +592,7 @@ mod_residuos_server <- function(id, modo, reg_reativa) {
       df_r <- data.frame(
         Metodo = c(
           tr("MQO (mínimos quadrados, ruptura 0%)", "OLS (least squares, 0% breakdown)"),
-          tr("M-estimador de Huber (k = 1,5·σ̂, ARE 98%)", "Huber M-estimator (k = 1.5·σ̂, 98% ARE)"),
+          tr("M-estimador de Huber (k = 1,5·σ̂, eficiência ≈ 0,96)", "Huber M-estimator (k = 1.5·σ̂, efficiency ≈ 0.96)"),
           tr("LAD / mediana L₁ (ruptura 50%, ARE 64%)", "LAD / L₁ median (50% breakdown, 64% ARE)"),
           tr("Resistente de 3 grupos (medianas M&B)", "3-group median resistant line (M&B)")
         ),

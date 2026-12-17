@@ -217,12 +217,12 @@ presets_mqo <- function() {
         paste(
           "Seção 11.3.1 (Fig. 11.3.1 e Fig. 12.2.2): x̄ = 1,95, ȳ = 3,18, Sₓₓ = 22,82, Sᵧᵧ = 43,62 e Sₓᵧ = 15,48.",
           "Minimizar resíduos verticais (Y em X) dá ŷ = 1,86 + 0,68·x; minimizar distâncias horizontais (X em Y) dá",
-          "ŷ = −2,31 + 2,82·x. O produto das inclinações é b·b' = r² = 0,2407 ≤ 1 (desigualdade de Cauchy-Schwarz)."
+          "ŷ = −2,31 + 2,82·x. O produto das inclinações é b·b' = r² = 0,2408 ≤ 1 (desigualdade de Cauchy-Schwarz)."
         ),
         paste(
           "Section 11.3.1 (Fig. 11.3.1 and Fig. 12.2.2): x̄ = 1.95, ȳ = 3.18, Sₓₓ = 22.82, Sᵧᵧ = 43.62 and Sₓᵧ = 15.48.",
           "Minimizing vertical residuals (Y on X) yields ŷ = 1.86 + 0.68·x; minimizing horizontal distances (X on Y)",
-          "yields ŷ = −2.31 + 2.82·x. The slope product is b·b' = r² = 0.2407 ≤ 1 (Cauchy-Schwarz inequality)."
+          "yields ŷ = −2.31 + 2.82·x. The slope product is b·b' = r² = 0.2408 ≤ 1 (Cauchy-Schwarz inequality)."
         )
       )
     ),
@@ -242,12 +242,12 @@ presets_mqo <- function() {
         paste(
           "Tabela 14.6 (p. 464, Relatório de Desenvolvimento Humano da ONU): PIB em dezenas de milhares de dólares.",
           "A reta ŷ = 3,042 − 0,415·x tem r = −0,564 e R² = 31,8%, mas extrapola fecundidade negativa acima de",
-          "US$ 73,3 mil e ignora a curvatura convexa examinada na Aba 3."
+          "US$ 73,2 mil e ignora a curvatura convexa examinada na Aba 3."
         ),
         paste(
           "Table 14.6 (p. 464, UN Human Development Report): GDP measured in tens of thousands of US dollars.",
           "The line ŷ = 3.042 − 0.415·x yields r = −0.564 and R² = 31.8%, yet extrapolates negative fertility above",
-          "US$ 73.3 thousand and misses the convex curvature examined in Tab 3."
+          "US$ 73.2 thousand and misses the convex curvature examined in Tab 3."
         )
       )
     ),
@@ -291,13 +291,13 @@ presets_mqo <- function() {
       nota = tr(
         paste(
           "Seção 16.6.1 (p. 474): comparação de método laboratorial rápido (X) com análise exata (Y).",
-          "Com intercepto, ŷ = 7,199 + 0,930·x (IC 95% do intercepto [−5,48; 19,88] inclui zero). Pela origem",
+          "Com intercepto, os dados dão ŷ = 3,558 + 0,949·x (IC 95% do intercepto [−7,55; 14,67] inclui zero). Pela origem",
           "(selecione na comparação), β̃ = Σxᵢyᵢ / Σxᵢ² = 396.933 / 411.436 = 0,9648; nos dados e somas impressos,",
           "Σ(yᵢ − β̃xᵢ)² / 8 = 10,8467 (Sₑ = 3,2934, t = 187,90), de modo que o Sₑ² = 5,9136 impresso na p. 474 não se reproduz."
         ),
         paste(
           "Section 16.6.1 (p. 474): comparing a rapid blood assay (X) against an exact chemical analysis (Y).",
-          "With an intercept, ŷ = 7.199 + 0.930·x (95% intercept CI [−5.48, 19.88] includes zero). Through the origin",
+          "With an intercept, the data give ŷ = 3.558 + 0.949·x (95% intercept CI [−7.55, 14.67] includes zero). Through the origin",
           "(select under comparison), β̃ = Σxᵢyᵢ / Σxᵢ² = 396,933 / 411,436 = 0.9648; from the printed data and sums,",
           "Σ(yᵢ − β̃xᵢ)² / 8 = 10.8467 (Sₑ = 3.2934, t = 187.90), so the printed Sₑ² = 5.9136 on p. 474 does not reproduce."
         )
@@ -362,13 +362,13 @@ presets_inferencia <- function() {
         paste(
           "Reaproveita o conjunto selecionado na Aba 1. No padrão inicial (Morettin e Bussab, Exs. 16.4–16.6, pp. 464–467),",
           "confira z = 28 anos: ŷ(28) = 105,70, IC 95% de μ(28) = [102,97; 108,43] (105,7 ± 2,7 no Ex. 16.6; ]102,98; 108,43[",
-          "no Prob. 16.37) e IP 95% = [93,64; 117,76]. Nota sobre o Ex. 16.4 (p. 464): 2,101 × 5,59 / √1.000 = 0,3716 dá",
+          "no Prob. 16.37) e IP 95% = [93,64; 117,76]. Nota sobre o Ex. 16.4 (p. 464): 2,1009 × 5,5927 / √1.000 = 0,3716 dá",
           "IC 95%(β) = [0,53; 1,27], e não o [0,60; 1,20] (margem 0,30) impresso no livro."
         ),
         paste(
           "Reuses the dataset active in Tab 1. Under the initial preset (Morettin & Bussab, Exs. 16.4–16.6, pp. 464–467),",
           "check z = 28 years: ŷ(28) = 105.70, 95% CI for μ(28) = [102.97, 108.43] (105.7 ± 2.7 in Ex. 16.6; ]102.98, 108.43[",
-          "in Prob. 16.37) and 95% PI = [93.64, 117.76]. Note on Ex. 16.4 (p. 464): 2.101 × 5.59 / √1,000 = 0.3716 yields",
+          "in Prob. 16.37) and 95% PI = [93.64, 117.76]. Note on Ex. 16.4 (p. 464): 2.1009 × 5.5927 / √1,000 = 0.3716 yields",
           "95% CI(β) = [0.53, 1.27], rather than the [0.60, 1.20] (margin 0.30) printed in the book."
         )
       )
@@ -391,12 +391,12 @@ presets_inferencia <- function() {
       nota = tr(
         paste(
           "Página 488 (resposta na p. 535): um aparelho bem calibrado exige α = 0 e β = 1. A tabela de ANOVA só testa",
-          "H₀: β = 0 (F = 682,36), mas o teste t geral H₀: β = 1 dá t = (1,228 − 1) / 0,0470 = 4,84 (> 2,101; o livro",
+          "H₀: β = 0 (F = 681,55), mas o teste t geral H₀: β = 1 dá t = (1,228 − 1) / 0,0470 = 4,84 (> 2,101; o livro",
           "imprime 4,85 com arredondamento intermediário), revelando viés multiplicativo do instrumento."
         ),
         paste(
           "Page 488 (answer on p. 535): a properly calibrated instrument requires α = 0 and β = 1. The ANOVA F table only",
-          "tests H₀: β = 0 (F = 682.36), whereas the general t test H₀: β = 1 gives t = (1.228 − 1) / 0.0470 = 4.84 (> 2.101;",
+          "tests H₀: β = 0 (F = 681.55), whereas the general t test H₀: β = 1 gives t = (1.228 − 1) / 0.0470 = 4.84 (> 2.101;",
           "the book prints 4.85 from intermediate rounding), detecting multiplicative calibration bias."
         )
       )
@@ -411,6 +411,7 @@ presets_inferencia <- function() {
       usa_aba1 = FALSE,
       alpha = 0.10,
       beta0_h0 = 0,
+      m_bonf = 2L,
       z_padrao = 3.5,
       digitos = 2L,
       eixo_x = "X",
@@ -419,13 +420,15 @@ presets_inferencia <- function() {
       nota = tr(
         paste(
           "Seção 11.3.6 (Teo. 11.3.6 e Fig. 11.3.3): dados da Tabela 11.3.1 com α = 0,10 (confiança de 90%).",
-          "A banda simultânea de Scheffé usa M_α = √(2·F₂,₂₂;₀,₁₀) = 2,263 para cobrir a reta inteira. Com m ≥ 3 pontos,",
-          "o multiplicador de Bonferroni t₂₂;α/(2m) = 2,270 já supera M_α: a banda global fica mais estreita que Bonferroni."
+          "A banda de Scheffé usa M_α = √(2·F₂,₂₂;₀,₁₀) = 2,263 para cobrir a reta inteira. Na figura, Bonferroni cobre m = 2",
+          "pontos (x = 1 e x = 3), com t₂₂;α/4 = 2,074 < M_α. Suba m para 3: t₂₂;α/6 = 2,270 já supera M_α, e a banda da reta",
+          "inteira fica mais estreita que Bonferroni, o caso que o livro descreve sem ocorrer na figura."
         ),
         paste(
           "Section 11.3.6 (Thm. 11.3.6 and Fig. 11.3.3): Table 11.3.1 data at α = 0.10 (90% confidence).",
-          "Scheffé's simultaneous band uses M_α = √(2·F₂,₂₂;₀.₁₀) = 2.263 to cover the entire line. Once m ≥ 3 points,",
-          "Bonferroni's multiplier t₂₂;α/(2m) = 2.270 already exceeds M_α: the whole-line band becomes narrower than Bonferroni."
+          "Scheffé's band uses M_α = √(2·F₂,₂₂;₀.₁₀) = 2.263 to cover the entire line. In the figure, Bonferroni covers m = 2",
+          "points (x = 1 and x = 3), with t₂₂;α/4 = 2.074 < M_α. Raise m to 3: t₂₂;α/6 = 2.270 already exceeds M_α, and the",
+          "whole-line band becomes narrower than Bonferroni, the case the book describes without it occurring in the figure."
         )
       )
     ),
@@ -645,13 +648,13 @@ presets_residuos <- function() {
       nota = tr(
         paste(
           "Dados originais sem o erro de digitação: MQO (18,67 − 0,89·x), LAD (18,59 − 0,89·x) e M-estimador de Huber",
-          "com k = 1,5·σ̂ (18,50 − 0,89·x) praticamente coincidem, confirmando que Huber retém 98% de eficiência assintótica",
-          "sob erros normais contra apenas 64% (2/π) do LAD (Ex. 12.4.5)."
+          "com k = 1,5·σ̂ (18,50 − 0,89·x) praticamente coincidem. Na simulação do Ex. 12.4.5 (n = 5, erros normais), o",
+          "M-estimador teve eficiência de 0,98 em relação ao MQO; a do LAD é de só 64% (2/π, assintótica)."
         ),
         paste(
           "Original data without the typo: OLS (18.67 − 0.89·x), LAD (18.59 − 0.89·x) and Huber's M-estimator",
-          "with k = 1.5·σ̂ (18.50 − 0.89·x) virtually coincide, illustrating that Huber retains 98% asymptotic efficiency",
-          "under normal errors versus only 64% (2/π) for LAD (Ex. 12.4.5)."
+          "with k = 1.5·σ̂ (18.50 − 0.89·x) virtually coincide. In the Ex. 12.4.5 simulation (n = 5, normal errors), the",
+          "M-estimator had efficiency 0.98 relative to OLS, whereas LAD's is only 64% (2/π, asymptotic)."
         )
       )
     ),
@@ -1679,9 +1682,9 @@ cuidados_inferencia_reg <- function() {
       "intermediária."
     ),
     "Significância estatística vs. magnitude prática" = paste(
-      "Em amostras grandes, inclinações economicamente triviais produzem estatísticas t altas (Agresti e Finlay, Ex. 9.11;",
-      "Wooldridge, seção 4.2): avalie sempre o intervalo de confiança multiplicado por uma variação substantiva Δx",
-      "(por exemplo, +10 ou +100 unidades de X)."
+      "Em amostras grandes, inclinações sem importância prática produzem estatísticas t altas (Wooldridge, seção 4.2).",
+      "Avalie o intervalo de confiança para uma variação substantiva Δx, multiplicando os extremos por Δx, como Agresti e",
+      "Finlay fazem no Ex. 9.11 com +100 pés quadrados."
     )
   )
   list_en <- list(
@@ -1696,8 +1699,9 @@ cuidados_inferencia_reg <- function() {
       "in between."
     ),
     "Statistical vs. practical significance" = paste(
-      "In large samples, substantively tiny slopes yield large t statistics (Agresti & Finlay, Ex. 9.11; Wooldridge,",
-      "section 4.2): always evaluate the confidence interval scaled by a meaningful change Δx (such as +10 or +100 units of X)."
+      "In large samples, substantively tiny slopes yield large t statistics (Wooldridge, section 4.2). Evaluate the",
+      "confidence interval for a meaningful change Δx by multiplying its endpoints by Δx, as Agresti and Finlay do in",
+      "Ex. 9.11 with +100 square feet."
     )
   )
   tr(list_pt, list_en)
@@ -1737,7 +1741,8 @@ texto_residuos_reg <- function() {
         "Como o MQO tem ponto de ruptura de 0%, Morettin e Bussab (seção 16.7) propõem a reta resistente de três grupos",
         "de medianas (Hoaglin, Mosteller e Tukey, 1983), enquanto Casella e Berger (2002, seção 12.4) contrastam o desvio",
         "absoluto mínimo (LAD, ruptura de 50%, mas ARE de 64% na normal) com o M-estimador de Huber (Huber, 1964, eq. 12.4.6,",
-        "k = 1,5·σ̂), que preserva 98% de eficiência sob normalidade sem colapsar diante de erros grosseiros."
+        "k = 1,5·σ̂), que não colapsa diante de erros grosseiros e quase não perde eficiência sob normalidade (0,98 na",
+        "simulação do Ex. 12.4.5; cerca de 0,96 assintoticamente com k = 1,5)."
       ),
       paste(
         "Facing monotonic curvature or right skewness, Wooldridge (2013, section 2.4, Table 2.3) and Morettin and Bussab",
@@ -1747,8 +1752,9 @@ texto_residuos_reg <- function() {
         "(|r̂ᵢ| > 3) with high leverage (hᵢᵢ > 3p/n = 6/n), summarized by Cook's distance (Cook, 1977). Because OLS has a",
         "0% breakdown point, Morettin and Bussab (section 16.7) introduce the three-group median resistant line (Hoaglin,",
         "Mosteller & Tukey, 1983), while Casella and Berger (2002, section 12.4) contrast least absolute deviations (LAD,",
-        "50% breakdown but 64% normal ARE) with Huber's M-estimator (Huber, 1964, eq. 12.4.6, k = 1.5·σ̂), which retains",
-        "98% normal efficiency without collapsing under gross outliers."
+        "50% breakdown but 64% normal ARE) with Huber's M-estimator (Huber, 1964, eq. 12.4.6, k = 1.5·σ̂), which does not",
+        "collapse under gross outliers and loses little efficiency under normality (0.98 in the Ex. 12.4.5 simulation;",
+        "about 0.96 asymptotically with k = 1.5)."
       )
     )),
     shiny::p(class = "mb-0", tr(
@@ -1862,16 +1868,20 @@ texto_alem_reg <- function() {
     )),
     shiny::p(class = "mb-0", tr(
       paste(
-        "Experimente: escolha \"CEF côncava\" para observar Breusch-Pagan (Breusch e Pagan, 1979; Koenker, 1981) e o teste",
-        "especial de White (eq. 8.20) acusarem a não linearidade; depois passe para \"Cobertura Monte Carlo\" em",
-        "\"X assimétrico\" com n = 25 para ver a subcobertura de HC₀/HC₁ frente a HC₂, HC₃ e máx(HC₂, MQO). Por último,",
-        "abra \"OVB e erro de medida\" e inverta o sinal de γ para reproduzir o paradoxo de Simpson (Agresti e Finlay, Ex. 11.1)."
+        "Experimente: escolha \"CEF côncava\" e baixe a escala do erro para 1, para que Breusch-Pagan (Breusch e Pagan, 1979;",
+        "Koenker, 1981) e, sobretudo, o teste especial de White (eq. 8.20) acusem a curvatura; com escala 5 o ruído a",
+        "esconde. Depois passe para \"Cobertura Monte Carlo\" em \"X assimétrico\" com n = 25: HC₀ e HC₁ ficam bem abaixo",
+        "de 95%, HC₂ melhora só em parte, e HC₃ e máx(HC₂, MQO) chegam perto da meta. Por último, abra \"OVB e erro de",
+        "medida\": nos valores iniciais (ρ = 1,5, γ = −2,5, δ_AX = 0,8), a regressão curta converge para −0,5 e troca de sinal,",
+        "o paradoxo de Simpson (Agresti e Finlay, Ex. 11.1); com γ positivo, o viés infla a inclinação sem invertê-la."
       ),
       paste(
-        "Try this: select \"Concave CEF\" to watch the Breusch-Pagan (Breusch & Pagan, 1979; Koenker, 1981) and special",
-        "White (eq. 8.20) tests flag functional-form curvature; then switch to \"Monte Carlo coverage\" under \"Skewed X\"",
-        "at n = 25 to compare HC₀/HC₁ undercoverage against HC₂, HC₃ and max(HC₂, OLS). Finally, open \"OVB and measurement",
-        "error\" and flip the sign of γ to reproduce Simpson's paradox (Agresti & Finlay, Ex. 11.1)."
+        "Try this: select \"Concave CEF\" and lower the error spread scale to 1, so that Breusch-Pagan (Breusch & Pagan, 1979;",
+        "Koenker, 1981) and, above all, the special White test (eq. 8.20) flag the curvature; at scale 5 the noise hides it.",
+        "Then switch to \"Monte Carlo coverage\" under \"Skewed X\" at n = 25: HC₀ and HC₁ fall well below 95%, HC₂ helps",
+        "only partly, and HC₃ and max(HC₂, OLS) come close to the target. Finally, open \"OVB and measurement error\": at the",
+        "initial values (ρ = 1.5, γ = −2.5, δ_AX = 0.8) the short regression converges to −0.5 and flips sign, which is",
+        "Simpson's paradox (Agresti & Finlay, Ex. 11.1); with a positive γ the bias inflates the slope without reversing it."
       )
     ))
   )

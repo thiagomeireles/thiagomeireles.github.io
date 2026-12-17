@@ -56,6 +56,7 @@ testthat::test_that("Abas 1 e 2: calcular_mqo_completo e faixas reproduzem Moret
   testthat::expect_equal(round(r_mb$ic_alpha, 2), c(69.05, 91.95))
   # Ex. 16.4 (p. 464): cálculo exato 0,90 +/- 2,1009 * 5,5927 / sqrt(1000) = [0,53; 1,27]
   testthat::expect_equal(round(r_mb$ic_beta, 2), c(0.53, 1.27))
+  testthat::expect_equal(round(r_mb$t_crit * r_mb$ep_beta, 4), 0.3716)
 
   # Ex. 16.7 Tabela 16.4 (p. 468): 8.ª linha (25 anos, Y = 101) tem sinal negativo
   testthat::expect_equal(round(r_mb$df$residuo[8L], 1), -2.0)
@@ -83,6 +84,9 @@ testthat::test_that("Abas 1 e 2: calcular_mqo_completo e faixas reproduzem Moret
   testthat::expect_equal(sum(pr1$mb_16_9_sangue$df$x^2), 411436)
   testthat::expect_equal(round(r_169$beta_orig, 4), 0.9648)
   testthat::expect_equal(round(r_169$se_orig^2, 4), 10.8467)
+  # Ajuste com intercepto citado na nota do preset (calculado dos dados, não do livro)
+  testthat::expect_equal(round(c(r_169$alpha_hat, r_169$beta_hat), 3), c(3.558, 0.949))
+  testthat::expect_equal(round(r_169$ic_alpha, 2), c(-7.55, 14.67))
 
   # Prob. 16.23 (p. 487, ervilhas de Galton, n = 7)
   r_gal <- calcular_mqo_completo(pr1$mb_p23_galton$df)
@@ -97,6 +101,7 @@ testthat::test_that("Abas 1 e 2: calcular_mqo_completo e faixas reproduzem Moret
   testthat::expect_equal(round(r_p25$beta_hat, 3), 1.228)
   testthat::expect_equal(round(r_p25$t_beta_h0, 2), 4.84)
   testthat::expect_true(r_p25$rejeita_h0)
+  testthat::expect_equal(round(r_p25$f_val, 2), 681.55)
 })
 
 testthat::test_that("Abas 1, 2 e 3: reproduzem Casella e Berger Caps. 11 e 12 e Agresti e Finlay Cap. 14", {
@@ -119,6 +124,13 @@ testthat::test_that("Abas 1, 2 e 3: reproduzem Casella e Berger Caps. 11 e 12 e 
   testthat::expect_equal(round(r_tb$alpha_inv_y, 2), -2.31)
   testthat::expect_equal(round(r_tb$beta_inv_y, 2), 2.82)
   testthat::expect_equal(r_tb$beta_hat * r_tb$b_xy, r_tb$r2, tolerance = 1e-12)
+  testthat::expect_equal(round(r_tb$r2, 4), 0.2408)
+
+  # Fig. 11.3.3: o livro usa Bonferroni em m = 2 pontos, ainda mais estreito que Scheffé
+  testthat::expect_identical(presets_inferencia()$cb_11_3_bandas$m_bonf, 2L)
+  fx_tb2 <- calcular_faixas_inferencia(r_tb, z_pred = 3.5, alpha = 0.10, m_bonf = 2L)
+  testthat::expect_equal(round(fx_tb2$t_bonf, 3), 2.074)
+  testthat::expect_lt(fx_tb2$t_bonf, fx_tb2$m_scheffe)
 
   fx_tb <- calcular_faixas_inferencia(r_tb, z_pred = 3.5, alpha = 0.10, m_bonf = 3L)
   testthat::expect_equal(round(fx_tb$m_scheffe, 3), 2.263)
@@ -133,6 +145,8 @@ testthat::test_that("Abas 1, 2 e 3: reproduzem Casella e Berger Caps. 11 e 12 e 
   testthat::expect_equal(round(r_af$beta_hat, 3), -0.415)
   testthat::expect_equal(round(r_af$r_corr, 3), -0.564)
   testthat::expect_equal(round(r_af$r2, 3), 0.318)
+  # A reta prevê fecundidade negativa acima de US$ 73,2 mil
+  testthat::expect_equal(round(-r_af$alpha_hat / r_af$beta_hat, 3), 7.324)
 
   ff_ll <- aplicar_forma_funcional(pr1$af_14_6_fecund$df, "log_log")
   testthat::expect_true(ff_ll$valido)
@@ -189,6 +203,20 @@ testthat::test_that("Aba 4: cobertura Monte Carlo HC0–HC3, identidade exata de
     cob_max_alv <- mc_alv$tabela$cobertura[mc_alv$tabela$codigo == "max_ap"]
     testthat::expect_gt(cob_hc3, cob_hc0)
     testthat::expect_gte(cob_max_alv, cob_hc0)
+    # "Experimente": com n = 25, HC2 também subcobre; HC3 e a regra máx chegam perto de 95%
+    cob_hc2_alv <- mc_alv$tabela$cobertura[mc_alv$tabela$codigo == "hc2"]
+    testthat::expect_lt(cob_hc2_alv, 0.92)
+    testthat::expect_gt(cob_hc3, cob_hc2_alv)
+    testthat::expect_gt(cob_max_alv, 0.92)
+
+    # "Experimente": na CEF côncava, White acusa a curvatura com escala 1, mas não com a escala padrão 5
+    rej_white <- function(escala) {
+      mean(purrr::map_lgl(seq_len(60L), \(s) {
+        withr::with_seed(s, montar_amostra_alem(gerar_base_alem(), "cef_concava", 45L, escala)$reg$p_lm_wh < 0.05)
+      }))
+    }
+    testthat::expect_gt(rej_white(1), 0.75)
+    testthat::expect_lt(rej_white(5), 0.30)
 
     base_a <- gerar_base_alem(240L)
     # OVB com reversão de sinal (paradoxo de Simpson: rho = 1,5 > 0, mas plim curto = -0,5 < 0)
@@ -196,6 +224,9 @@ testthat::test_that("Aba 4: cobertura Monte Carlo HC0–HC3, identidade exata de
     testthat::expect_equal(ovb$identidade_ovb, 0, tolerance = 1e-12)
     testthat::expect_equal(ovb$alvo_plim_curto, -0.5, tolerance = 1e-12)
     testthat::expect_lt(ovb$beta_curto, 0)
+    # Com gamma positivo não há reversão: o viés só infla a inclinação
+    ovb_pos <- calcular_ovb_eiv(base_a, modo_vies = "ovb", n = 180L, rho_causal = 1.5, gamma_omit = 2.5, delta_ax = 0.8)
+    testthat::expect_equal(ovb_pos$alvo_plim_curto, 3.5, tolerance = 1e-12)
     testthat::expect_gt(ovb$beta_corrigido, 1.0)
 
     # EIV: sem erro de medida (sigma_delta = 0) não há atenuação; com erro, atenua rumo a zero e EMV corrige

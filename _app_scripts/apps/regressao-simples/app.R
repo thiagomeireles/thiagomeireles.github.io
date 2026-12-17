@@ -26,7 +26,7 @@ c(list.files(pasta_comum, pattern = "\\.R$", full.names = TRUE), modulos) |>
 
 ui <- pagina_tema(
   titulo = tr("Regressão linear simples", "Simple linear regression"),
-  versao = tr("0.2 (dezembro de 2026)", "0.2 (December 2026)"),
+  versao = tr("0.3 (dezembro de 2026)", "0.3 (December 2026)"),
   descricao = tr(
     paste(
       "Como ajustar, testar e diagnosticar uma regressão linear simples por mínimos quadrados ordinários (MQO):",
@@ -155,7 +155,7 @@ ui <- pagina_tema(
       "White, H.", "1980b",
       "Using least squares to approximate unknown regression functions",
       "International Economic Review", 21, "149–170", numero = 1,
-      doi = "10.2307/2526224"
+      doi = "10.2307/2526245"
     ),
     referencia_livro("Wooldridge, J. M.", 2013, "Introductory econometrics: A modern approach", "South-Western Cengage Learning", edicao = 5)
   ),

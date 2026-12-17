@@ -464,7 +464,8 @@ mod_alem_reg_server <- function(id, modo) {
             ggplot2::geom_point(colour = p$destaque, size = 3.8) +
             ggplot2::geom_text(
               ggplot2::aes(label = fmt_pct(cob_plot, 1)),
-              hjust = -0.25,
+              hjust = 0,
+              nudge_x = 0.009,
               colour = p$texto,
               size = 3.8,
               fontface = "bold"
