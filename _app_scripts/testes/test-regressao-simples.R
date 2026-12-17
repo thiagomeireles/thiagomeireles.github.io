@@ -253,6 +253,7 @@ testthat::test_that("mod_mqo_server e mod_inferencia_pred_server sincronizam reg
     session$elapse(250)
     testthat::expect_false(is.null(reg_rv()))
     testthat::expect_equal(reg_rv()$beta_hat, 0.90, tolerance = 1e-12)
+    testthat::expect_equal(reg_rv()$z_padrao, 28)
     testthat::expect_gt(comp_ativa()$excesso, 0)
     testthat::expect_no_error(output$vb_eq_mqo)
     testthat::expect_no_error(output$grafico_mqo)
@@ -265,6 +266,8 @@ testthat::test_that("mod_mqo_server e mod_inferencia_pred_server sincronizam reg
 
     session$setInputs(comp_mqo = "origem", preset_mqo = "mb_16_9_sangue")
     session$elapse(250)
+    # O z padrão do preset segue para a Aba 2 (antes só o Ex. 16.1 tinha z próprio)
+    testthat::expect_equal(reg_rv()$z_padrao, 210)
     testthat::expect_no_error(output$grafico_mqo)
     testthat::expect_no_error(output$nota_extra_comp)
 

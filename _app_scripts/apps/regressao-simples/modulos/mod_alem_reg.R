@@ -447,6 +447,7 @@ mod_alem_reg_server <- function(id, modo) {
           df_m$cob_plot <- rev(df_m$cobertura)
           margem_mc <- 1.96 * sqrt(0.95 * 0.05 / mc$k_rep)
           lo_x <- min(0.75, min(df_m$cob_plot) - 0.04)
+          hi_x <- min(1.06, max(1.03, max(df_m$cob_plot) + 0.07))
 
           ggplot2::ggplot(df_m, ggplot2::aes(x = cob_plot, y = rot_plot)) +
             ggplot2::annotate(
@@ -463,15 +464,15 @@ mod_alem_reg_server <- function(id, modo) {
             ) +
             ggplot2::geom_point(colour = p$destaque, size = 3.8) +
             ggplot2::geom_text(
-              ggplot2::aes(label = fmt_pct(cob_plot, 1)),
-              hjust = 0,
-              nudge_x = 0.009,
+              ggplot2::aes(x = hi_x, label = fmt_pct(cob_plot, 1)),
+              hjust = 1,
               colour = p$texto,
               size = 3.8,
               fontface = "bold"
             ) +
             ggplot2::scale_x_continuous(
-              limits = c(lo_x, min(1.015, max(0.995, max(df_m$cob_plot) + 0.035))),
+              limits = c(lo_x, hi_x),
+              breaks = seq(0.5, 1, by = 0.05),
               labels = scales::label_percent(accuracy = 1, decimal.mark = tr(",", "."))
             ) +
             ggplot2::labs(

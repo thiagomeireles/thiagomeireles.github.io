@@ -173,7 +173,7 @@ mod_inferencia_pred_server <- function(id, modo, reg_reativa) {
       if (isTRUE(pr$usa_aba1)) {
         reg1 <- reg_reativa()
         shiny::req(!is.null(reg1))
-        z_sug <- if (abs(reg1$x_bar - 30) < 1e-6 && reg1$n == 20L) 28 else round(mean(reg1$df$x), 2)
+        z_sug <- if (!is.null(reg1$z_padrao)) reg1$z_padrao else round(mean(reg1$df$x), 2)
         list(
           df = reg1$df[, c("x", "y"), drop = FALSE],
           curto = reg1$rotulo_curto,

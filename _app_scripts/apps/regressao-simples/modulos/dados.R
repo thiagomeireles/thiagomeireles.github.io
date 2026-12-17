@@ -1615,7 +1615,7 @@ texto_inferencia_reg <- function() {
         "condicional zero E(e | X) = 0, variância constante Var(e | X) = σₑ² e erros não correlacionados, o Teorema de",
         "Gauss-Markov garante que α̂ e β̂ são os melhores estimadores lineares não viesados (BLUE), com",
         "Var(β̂) = σₑ² / Sₓₓ e Cov(ȳ, β̂) = 0 (Morettin e Bussab, 2010, Proposições 16.1–16.2 e Prob. 16.33; Wooldridge,",
-        "2013, Teoremas 2.1–2.3). Acrescentando normalidade condicional Yᵢ | xᵢ ~ N(α + βxᵢ, σₑ²), (n − 2)Sₑ² / σₑ² segue",
+        "2013, Teo. 2.2 para as variâncias e Teo. 3.4 para Gauss-Markov). Acrescentando normalidade condicional Yᵢ | xᵢ ~ N(α + βxᵢ, σₑ²), (n − 2)Sₑ² / σₑ² segue",
         "χ²(n − 2) independentemente de (α̂, β̂) (Casella e Berger, Teo. 11.3.3), de modo que t = (β̂ − β₀) / [Sₑ / √Sₓₓ]",
         "tem distribuição exata t(n − 2). Para H₀: β = 0, vale F = t² = QMReg / Sₑ² ~ F(1, n − 2) (eq. 16.54) e a",
         "identidade exata com o teste da correlação t = r√(n − 2) / √(1 − r²) (Agresti e Finlay, 2009, seção 9.5, p. 282)."
@@ -1625,7 +1625,7 @@ texto_inferencia_reg <- function() {
         "assumptions about the data-generating process (Casella & Berger, 2002, sections 11.3.1–11.3.4). Under zero",
         "conditional mean E(e | X) = 0, constant variance Var(e | X) = σₑ² and uncorrelated errors, the Gauss-Markov",
         "Theorem establishes that α̂ and β̂ are the Best Linear Unbiased Estimators (BLUE), with Var(β̂) = σₑ² / Sₓₓ and",
-        "Cov(ȳ, β̂) = 0 (Morettin & Bussab, 2010, Propositions 16.1–16.2 and Prob. 16.33; Wooldridge, 2013, Theorems 2.1–2.3).",
+        "Cov(ȳ, β̂) = 0 (Morettin & Bussab, 2010, Propositions 16.1–16.2 and Prob. 16.33; Wooldridge, 2013, Thm. 2.2 for the variances and Thm. 3.4 for Gauss-Markov).",
         "Adding conditional normality Yᵢ | xᵢ ~ N(α + βxᵢ, σₑ²) makes (n − 2)Sₑ² / σₑ² ~ χ²(n − 2) independent of (α̂, β̂)",
         "(Casella & Berger, Thm. 11.3.3), so t = (β̂ − β₀) / [Sₑ / √Sₓₓ] follows t(n − 2) exactly. For H₀: β = 0,",
         "F = t² = MSReg / Sₑ² ~ F(1, n − 2) (eq. 16.54), coinciding identically with the correlation test",

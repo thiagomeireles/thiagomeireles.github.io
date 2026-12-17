@@ -224,7 +224,7 @@ mod_mqo_server <- function(id, modo, reg_reativa) {
         rot_curto <- pr$curto
       }
 
-      calcular_mqo_completo(
+      reg <- calcular_mqo_completo(
         df = df_uso,
         alpha = 0.05,
         beta0_h0 = 0,
@@ -233,6 +233,9 @@ mod_mqo_server <- function(id, modo, reg_reativa) {
         eixo_y = pr$eixo_y,
         digitos = pr$digitos
       )
+      # Ponto z sugerido para a Aba 2 quando ela usa os dados desta aba
+      reg$z_padrao <- pr$z_padrao
+      reg
     })
 
     shiny::observe({
@@ -242,6 +245,14 @@ mod_mqo_server <- function(id, modo, reg_reativa) {
     shiny::observeEvent(input$preset_mqo, {
       reg <- res()
       cfg <- configurar_sliders_manuais(reg, "deslocado")
+      shiny::updateSliderInput(session, "a_man", min = cfg$min_a, max = cfg$max_a, value = cfg$val_a, step = cfg$passo_a)
+      shiny::updateSliderInput(session, "b_man", min = cfg$min_b, max = cfg$max_b, value = cfg$val_b, step = cfg$passo_b)
+    }, ignoreInit = TRUE)
+
+    # Na simulação, a reta ajustada muda com os parâmetros: os sliders da reta manual acompanham
+    shiny::observeEvent(list(base_z(), n_sim_d(), b0_sim_d(), b1_sim_d(), se_sim_d()), {
+      shiny::req(isTRUE(presets_mqo()[[input$preset_mqo]]$simulado))
+      cfg <- configurar_sliders_manuais(res(), "deslocado")
       shiny::updateSliderInput(session, "a_man", min = cfg$min_a, max = cfg$max_a, value = cfg$val_a, step = cfg$passo_a)
       shiny::updateSliderInput(session, "b_man", min = cfg$min_b, max = cfg$max_b, value = cfg$val_b, step = cfg$passo_b)
     }, ignoreInit = TRUE)
