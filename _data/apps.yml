@@ -1,5 +1,5 @@
 # Apps do "Estatística na prática" (um app Shiny por tópico, no Space do Hugging Face)
-# Autor: Thiago Meireles | Atualizado: 2026-12-14
+# Autor: Thiago Meireles | Atualizado: 2026-12-17
 # Lido por _includes/busca-apps.html (busca e tags em /aplicativos/ e /en/apps/), por _layouts/apps-tema.html
 # (cartões dos tópicos com app, que levam à tela cheia), por _layouts/app-tela-cheia.html
 # (páginas apps/<slug>/ e apps/en/<slug_en ou slug>/) e por _app_scripts/hf-space/montar_apps.R,
@@ -184,16 +184,16 @@
   atualizado: "2026-12-14"
 
 - slug: regressao-simples
-  revisao: true
   slug_en: simple-regression
   tema: inferencia
   titulo: Regressão linear simples
   title: Simple linear regression
-  descricao: Mínimos quadrados ordinários (MQO) e R², intervalos de confiança para E(Y | X) versus intervalos de predição, diagnóstico de resíduos (linearidade e heterocedasticidade) e erros-padrão robustos de White (HC1).
-  description: Ordinary least squares (OLS) and R², confidence intervals for E(Y | X) versus prediction intervals, residual diagnostics (non-linearity and heteroscedasticity) and White robust (HC1) standard errors.
-  tags: [regressão linear simples, mínimos quadrados, MQO, R², intervalo de predição, análise de resíduos, heterocedasticidade, White, HC1, CEF]
-  tags_en: [simple linear regression, least squares, OLS, R-squared, prediction interval, residual analysis, heteroscedasticity, White, HC1, CEF]
+  descricao: Mínimos quadrados ordinários (MQO), regressão de Y em X versus X em Y, reta pela origem e R²; testes t (incluindo β = β₀) e F da ANOVA, intervalos de confiança versus predição e bandas simultâneas de Bonferroni e Scheffé; diagnóstico de resíduos, formas funcionais logarítmicas, alavancagem, distância de Cook e estimadores robustos (reta resistente de três grupos, LAD e Huber); aproximação linear MMSE da CEF, erros-padrão robustos (HC₀–HC₃), Breusch-Pagan, White, viés de variável omitida (OVB) e erro de medida em X (EIV).
+  description: Ordinary least squares (OLS), Y-on-X versus X-on-Y regression, regression through the origin and R²; t tests (including β = β₀) and regression ANOVA F, confidence versus prediction intervals and Bonferroni and Scheffé simultaneous bands; residual diagnostics, logarithmic functional forms, leverage, Cook's distance and robust estimators (three-group median line, LAD and Huber); MMSE linear approximation to the CEF, robust standard errors (HC₀–HC₃), Breusch-Pagan, White, omitted variable bias (OVB) and errors-in-variables (EIV).
+  tags: [regressão linear simples, mínimos quadrados, MQO, R², regressão à média, reta pela origem, teste t, ANOVA da regressão, intervalo de predição, Scheffé, Bonferroni, análise de resíduos, elasticidade, alavancagem, distância de Cook, reta resistente, LAD, Huber, CEF, heterocedasticidade, Breusch-Pagan, White, HC0, HC1, HC2, HC3, viés de variável omitida, erro de medida]
+  tags_en: [simple linear regression, least squares, OLS, R-squared, regression to the mean, regression through the origin, t test, regression ANOVA, prediction interval, Scheffé, Bonferroni, residual analysis, elasticity, leverage, "Cook's distance", resistant line, LAD, Huber, CEF, heteroscedasticity, Breusch-Pagan, White, HC0, HC1, HC2, HC3, omitted variable bias, measurement error]
   publicado: "2026-11-27"
+  atualizado: "2026-12-17"
 
 - slug: probabilidade
   tema: variaveis-aleatorias
