@@ -17,7 +17,7 @@ texto_eventos <- function() {
         "Tratar eventos como subconjuntos de \\(\\Omega\\) permite converter frases do cotidiano em operações",
         "exatas: \"não ocorrer \\(A\\)\" é o complementar \\(A^c\\), \"ocorrer \\(A\\) ou \\(B\\) (ou ambos)\" é a",
         "união \\(A \\cup B\\), e \"ocorrerem \\(A\\) e \\(B\\) juntos\" é a interseção \\(A \\cap B\\) (Morettin e",
-        "Bussab, seção 5.1; Casella e Berger, seção 1.1). Dois eventos são mutuamente exclusivos (ou disjuntos)",
+        "Bussab, seção 5.2; Casella e Berger, seção 1.1; Agresti e Finlay, seção 4.1). Dois eventos são mutuamente exclusivos (ou disjuntos)",
         "quando não compartilham nenhum resultado elementar, isto é, \\(A \\cap B = \\varnothing\\). Pelas leis de",
         "De Morgan (Teo. 1.1.4d), negar uma união equivale a exigir os dois complementares simultaneamente,",
         "\\((A \\cup B)^c = A^c \\cap B^c\\), ao passo que negar uma interseção equivale à união dos complementares,",
@@ -45,8 +45,8 @@ texto_eventos <- function() {
       shiny::p(
         "Treating events as subsets of the sample space turns everyday statements into exact set operations:",
         "\"not \\(A\\)\" is the complement \\(A^c\\), \"\\(A\\) or \\(B\\) (or both)\" is the union \\(A \\cup B\\),",
-        "and \"both \\(A\\) and \\(B\\)\" is the intersection \\(A \\cap B\\) (Casella and Berger, section 1.1;",
-        "Agresti and Finlay, section 4.1). Two events are mutually exclusive (disjoint) when they share no",
+        "and \"both \\(A\\) and \\(B\\)\" is the intersection \\(A \\cap B\\) (Morettin and Bussab, section 5.2;",
+        "Casella and Berger, section 1.1; Agresti and Finlay, section 4.1). Two events are mutually exclusive (disjoint) when they share no",
         "elementary outcome, \\(A \\cap B = \\varnothing\\). By De Morgan's laws (Thm. 1.1.4d), negating a union",
         "requires both complements at once, \\((A \\cup B)^c = A^c \\cap B^c\\), whereas negating an intersection",
         "yields the union of the complements, \\((A \\cap B)^c = A^c \\cup B^c\\)."

@@ -116,11 +116,14 @@ experimentos_omega <- list(
   ),
   tres_moedas = list(
     rotulo = tr("3 lançamentos de moeda (8 sequências ordenadas)", "3 coin tosses (8 ordered sequences)"),
-    omega_desc = tr("Ω = {CCC, CCK, CKC, KCC, CKK, KCK, KKC, KKK}", "S = {HHH, HHT, HTH, THH, HTT, THT, TTH, TTT}"),
+    omega_desc = tr("Ω = {CCC, CCR, CRC, RCC, CRR, RCR, RRC, RRR}", "S = {HHH, HHT, HTH, THH, HTT, THT, TTH, TTT}"),
     cardinalidade = "8",
     tipo_espaco = tr("Finito (2³ = 8 sequências)", "Finite (2³ = 8 sequences)"),
     permite_vicio = TRUE,
-    fonte = tr("Casella e Berger, Ex. 1.3.13; Morettin e Bussab, Exemplo 5.4 (mesmas 8 sequências)", "Casella and Berger, Ex. 1.3.13; Morettin and Bussab, Example 5.4 (same 8 sequences)"),
+    fonte = tr(
+      "Casella e Berger, Ex. 1.3.13; Morettin e Bussab, Ex. 9.1 (3 lançamentos, 8 sequências de prob. 1/8) e Ex. 5.4 (mesma estrutura com B/D)",
+      "Casella and Berger, Ex. 1.3.13; Morettin and Bussab, Ex. 9.1 (3 tosses, 8 sequences of prob. 1/8) and Ex. 5.4 (same structure with good/defective items)"
+    ),
     eventos = list(
       duas_caras = list(
         rotulo = tr("Exatamente 2 caras (3 sequências)", "Exactly 2 heads (3 sequences)"),
@@ -143,7 +146,7 @@ experimentos_omega <- list(
       p <- min(max(param, 0), 1)
       q <- 1 - p
       seqs <- tr(
-        c("CCC", "CCK", "CKC", "KCC", "CKK", "KCK", "KKC", "KKK"),
+        c("CCC", "CCR", "CRC", "RCC", "CRR", "RCR", "RRC", "RRR"),
         c("HHH", "HHT", "HTH", "THH", "HTT", "THT", "TTH", "TTT")
       )
       n_caras <- c(3, 2, 2, 2, 1, 1, 1, 0)

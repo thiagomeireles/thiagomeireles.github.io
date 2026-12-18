@@ -18,7 +18,7 @@ texto_experimento <- function() {
         "Em um experimento aleatório — cujo desfecho individual não pode ser previsto com certeza, ainda que o",
         "conjunto de possibilidades seja conhecido —, o espaço amostral \\(\\Omega\\) (denotado por \\(S\\) em",
         "Casella e Berger) reúne todos os resultados elementares possíveis, e qualquer subconjunto \\(A \\subset \\Omega\\)",
-        "define um evento (Morettin e Bussab, seção 5.1). Dessa forma, a escolha de \\(\\Omega\\) depende da pergunta:",
+        "define um evento (Morettin e Bussab, seção 5.1; Casella e Berger, seção 1.1). Dessa forma, a escolha de \\(\\Omega\\) depende da pergunta:",
         "ao lançar dois dados, anotar os \\(36\\) pares ordenados \\((i, j)\\) produz pontos equiprováveis de",
         "probabilidade \\(1/36\\), ao passo que registrar apenas as \\(11\\) somas \\(\\{2, \\dots, 12\\}\\) gera um",
         "espaço perfeitamente válido, porém não equiprovável, uma vez que a soma \\(7\\) reúne seis pares e a soma",
@@ -31,11 +31,11 @@ texto_experimento <- function() {
         "pontos elementares têm a mesma chance, vale \\(P(A) = \\#A / \\#\\Omega\\); (2) na leitura frequentista de",
         "longo prazo (*long-run relative frequency*, Agresti e Finlay, seção 4.1), \\(P(A)\\) representa a proporção",
         "de vezes em que \\(A\\) ocorreria numa sequência muito longa de repetições sob as mesmas condições, o que",
-        "conecta diretamente sorteios amostrais a proporções populacionais; e (3) na leitura subjetiva (Morettin e",
-        "Bussab, seção 5.5; Gelman et al., seção 1.5), quando o fenômeno não admite repetição idêntica — como a estreia",
-        "de uma política pública ou de um novo negócio — ou envolve parâmetros desconhecidos, \\(P(A)\\) quantifica",
-        "conhecimento incompleto sob coerência de apostas: os números precisam obedecer aos axiomas para que nenhuma",
-        "combinação de apostas garanta perda certa."
+        "conecta diretamente sorteios amostrais a proporções populacionais; e (3) na leitura subjetiva, quando o",
+        "fenômeno não admite repetição idêntica — como a estreia de uma política pública ou de um novo negócio — ou",
+        "envolve parâmetros desconhecidos, \\(P(A)\\) quantifica conhecimento incompleto sob coerência (Morettin e",
+        "Bussab, seção 5.5). Na formulação por apostas, os números precisam obedecer aos axiomas para que nenhuma",
+        "combinação de apostas garanta perda certa (Gelman et al., seção 1.5)."
       ),
       shiny::p(
         shiny::strong("Experimente:"),
@@ -50,8 +50,8 @@ texto_experimento <- function() {
         "Before computing any chance, one has to specify every outcome an observation can produce. In a random",
         "experiment — whose individual outcome cannot be predicted with certainty even though the set of",
         "possibilities is known — the sample space \\(S\\) (written \\(\\Omega\\) in Morettin and Bussab) collects",
-        "all elementary outcomes, and any subset \\(A \\subset S\\) defines an event (Casella and Berger, section",
-        "1.1). Put differently, the choice of sample space follows the question: when rolling two fair dice,",
+        "all elementary outcomes, and any subset \\(A \\subset S\\) defines an event (Morettin and Bussab, section",
+        "5.1; Casella and Berger, section 1.1). Put differently, the choice of sample space follows the question: when rolling two fair dice,",
         "recording the \\(36\\) ordered pairs \\((i, j)\\) yields equally likely points of probability \\(1/36\\),",
         "whereas recording only the \\(11\\) sums \\(\\{2, \\dots, 12\\}\\) produces a valid sample space that is",
         "not equally likely, since sum \\(7\\) gathers six pairs and sum \\(2\\) only one."
@@ -63,10 +63,11 @@ texto_experimento <- function() {
         "outcomes share the same weight, \\(P(A) = \\#A / \\#S\\); (2) under the *long-run relative frequency*",
         "view (Agresti and Finlay, section 4.1), \\(P(A)\\) is the proportion of times \\(A\\) would occur in a",
         "very long sequence of independent trials, tying random sampling directly to population proportions; and",
-        "(3) under subjective probability (Morettin and Bussab, section 5.5; Gelman et al., section 1.5), when",
-        "trials cannot be repeated under identical conditions — such as a one-off policy reform or a new venture —",
-        "or when quantifying uncertainty about unknown parameters, \\(P(A)\\) measures incomplete knowledge under",
-        "coherence of bets: probabilities must obey the axioms so no system of bets guarantees a sure loss."
+        "(3) under subjective probability, when trials cannot be repeated under identical conditions — such as a",
+        "one-off policy reform or a new venture — or when quantifying uncertainty about unknown parameters, \\(P(A)\\)",
+        "measures incomplete knowledge under coherence (Morettin and Bussab, section 5.5). In the betting",
+        "formulation, probabilities must obey the axioms so no system of bets guarantees a sure loss (Gelman et",
+        "al., section 1.5)."
       ),
       shiny::p(
         shiny::strong("Try it:"),
