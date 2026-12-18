@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  test-regressao-simples.R (testes do app Regressão linear simples)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-17
+# Atualizado: 2026-12-18
 #
 # Entrada:
 #   - _app_scripts/apps/comum/utilitarios.R
@@ -62,6 +62,13 @@ testthat::test_that("Abas 1 e 2: calcular_mqo_completo e faixas reproduzem Moret
   testthat::expect_equal(round(r_mb$df$residuo[8L], 1), -2.0)
   testthat::expect_equal(round(r_mb$df$z_pad[8L], 2), -0.36)
   testthat::expect_equal(round(r_mb$df$r_stud[8L], 2), -0.37)
+  # Ex. 16.7 (p. 470): Shapiro-Wilk não rejeita a normalidade com n = 20
+  testthat::expect_equal(round(stats::shapiro.test(r_mb$df$residuo)$p.value, 2), 0.22)
+
+  # Ex. 16.11 (pp. 480–481): mesmos grupos do livro (7, 6, 7), mas y_D = 113 (o livro imprime 112 e a0 = 88,3)
+  rr_mb <- reta_resistente_mb(pr1$mb_16_1_reacao$df$x, pr1$mb_16_1_reacao$df$y)
+  testthat::expect_equal(rr_mb$b0, 0.65, tolerance = 1e-12)
+  testthat::expect_equal(rr_mb$a0, 262 / 3, tolerance = 1e-12)
 
   # Ex. 16.6 (p. 466) e Prob. 16.37 (p. 535): estimação e predição em z = 28 anos
   fx_28 <- calcular_faixas_inferencia(r_mb, z_pred = 28, alpha = 0.05)

@@ -504,15 +504,23 @@ presets_residuos <- function() {
       nota = tr(
         paste(
           "Inspeciona os resíduos do conjunto ativo na Aba 1. No Ex. 16.7 de Morettin e Bussab (Tabela 16.4, p. 468),",
-          "os resíduos distribuem-se sem funil nem curvatura, mas o gráfico Q-Q (Fig. 16.9, p. 470) afasta-se levemente da",
-          "normal. Nota tipográfica: na 8.ª linha da Tabela 16.4 (25 anos, ê₈ = −2,0, ẑ₈ = −0,36), r̂₈ = −0,37 sai impresso",
-          "como 0,37 sem o sinal negativo."
+          "os resíduos não violam média zero nem variância comum, mas o livro conclui pelo histograma (Fig. 16.8) e pelo",
+          "gráfico Q-Q (Fig. 16.9, p. 470) que eles não são normais; com n = 20, o teste de Shapiro-Wilk não rejeita a",
+          "normalidade (p = 0,22). Nota tipográfica: na 8.ª linha da Tabela 16.4 (25 anos, ê₈ = −2,0, ẑ₈ = −0,36),",
+          "r̂₈ = −0,37 sai impresso como 0,37 sem o sinal negativo. Na reta resistente do Ex. 16.11 (pp. 480–481), o livro",
+          "imprime ỹ = 88,3 + 0,6·x, mas a mediana de Y no grupo D (108, 112, 112, 113, 117, 118, 127) é 113, e não 112:",
+          "os pontos-resumo (20; 100), (30; 107,5) e (40; 113) dão ỹ = 87,33 + 0,65·x, a reta traçada aqui. Mesmo com",
+          "y_D = 112, a conta daria a₀ = 88,5."
         ),
         paste(
           "Inspects residuals from Tab 1's active dataset. In Morettin & Bussab Ex. 16.7 (Table 16.4, p. 468),",
-          "residuals show neither funneling nor curvature, though the Q-Q plot (Fig. 16.9, p. 470) departs mildly from",
-          "normality. Typographical note: on row 8 of Table 16.4 (age 25, ê₈ = −2.0, ẑ₈ = −0.36), r̂₈ = −0.37 is printed",
-          "as 0.37 without its minus sign."
+          "residuals violate neither zero mean nor common variance, but the book concludes from the histogram (Fig. 16.8)",
+          "and the Q-Q plot (Fig. 16.9, p. 470) that they are not normal; with n = 20, the Shapiro-Wilk test does not reject",
+          "normality (p = 0.22). Typographical note: on row 8 of Table 16.4 (age 25, ê₈ = −2.0, ẑ₈ = −0.36), r̂₈ = −0.37",
+          "is printed as 0.37 without its minus sign. For the resistant line in Ex. 16.11 (pp. 480–481), the book prints",
+          "ỹ = 88.3 + 0.6·x, but the median of Y in group D (108, 112, 112, 113, 117, 118, 127) is 113, not 112: the",
+          "summary points (20, 100), (30, 107.5) and (40, 113) give ỹ = 87.33 + 0.65·x, the line drawn here. Even with",
+          "y_D = 112, the arithmetic would give a₀ = 88.5."
         )
       )
     ),
