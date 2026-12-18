@@ -203,13 +203,13 @@ mod_parcial_fw_server <- function(id, modo) {
 
       df_plot <- rbind(
         data.frame(
-          painel = tr("1. Regressão simples (Y ~ X₁)", "1. Simple regression (Y ~ X₁)"),
+          painel = tr('"1. Regressão simples (Y ~ " * X[1] * ")"', '"1. Simple regression (Y ~ " * X[1] * ")"'),
           x = r$df$x1,
           y = r$df$y,
           stringsAsFactors = FALSE
         ),
         data.frame(
-          painel = tr("2. Parcial Frisch-Waugh (res. Y ~ res. X₁)", "2. Partial Frisch-Waugh (res. Y ~ res. X₁)"),
+          painel = tr('"2. Parcial Frisch-Waugh (res. Y ~ res. " * X[1] * ")"', '"2. Partial Frisch-Waugh (res. Y ~ res. " * X[1] * ")"'),
           x = r$df$r_x1,
           y = r$df$r_y,
           stringsAsFactors = FALSE
@@ -226,11 +226,15 @@ mod_parcial_fw_server <- function(id, modo) {
       ggplot2::ggplot(df_plot, ggplot2::aes(x = x, y = y)) +
         ggplot2::geom_point(colour = pal$destaque, alpha = 0.72, size = 2.1) +
         ggplot2::geom_smooth(method = "lm", formula = y ~ x, se = FALSE, colour = pal$referencia, linewidth = 1.1) +
-        ggplot2::facet_wrap(~ painel, scales = "free") +
+        # Rótulos dos painéis em plotmath: a fonte do Space não tem subscritos Unicode
+        ggplot2::facet_wrap(~ painel, scales = "free", labeller = ggplot2::label_parsed) +
         ggplot2::labs(
-          title = tr("Omissão de X₂ vs. remoção linear de X₂", "Omitting X₂ vs. partialling out X₂"),
+          title = tr(
+            quote(bold("Omissão de " * X[2] * " vs. remoção linear de " * X[2])),
+            quote(bold("Omitting " * X[2] * " vs. partialling out " * X[2]))
+          ),
           subtitle = sub,
-          x = tr("X₁ (esq.) ou resíduo de X₁ (dir.)", "X₁ (left) or X₁ residual (right)"),
+          x = tr(quote(X[1] ~ "(esq.) ou resíduo de" ~ X[1] ~ "(dir.)"), quote(X[1] ~ "(left) or" ~ X[1] ~ "residual (right)")),
           y = tr("Y (esq.) ou resíduo de Y (dir.)", "Y (left) or Y residual (right)"),
           caption = com_cores(tr("Pontos {destaque_f_pl}; reta de MQO {referencia_f}", "{Destaque} points; {referencia} OLS line"), m)
         ) +

@@ -188,9 +188,15 @@ mod_alem_multipla_server <- function(id, modo) {
           ggplot2::geom_hline(yintercept = 0, linetype = "dashed", colour = pal$referencia) +
           ggplot2::geom_point(colour = pal$destaque, alpha = 0.72, size = 2.0) +
           ggplot2::labs(
-            title = tr("Dispersão dos resíduos em função de X₁", "Residuals plotted against X₁"),
-            subtitle = tr("Amplitude em leque invalida o EP clássico, mas HC₀–HC₃ permanecem consistentes", "Fan-shaped spread invalidates classical SEs while HC₀–HC₃ remain consistent"),
-            x = "X₁", y = tr("Resíduo", "Residual"),
+            title = tr(
+              quote(bold("Dispersão dos resíduos em função de " * X[1])),
+              quote(bold("Residuals plotted against " * X[1]))
+            ),
+            subtitle = tr(
+              quote("Amplitude em leque invalida o EP clássico, mas " * HC[0] * "–" * HC[3] * " permanecem consistentes"),
+              quote("Fan-shaped spread invalidates classical SEs while " * HC[0] * "–" * HC[3] * " remain consistent")
+            ),
+            x = quote(X[1]), y = tr("Resíduo", "Residual"),
             caption = com_cores(tr("Pontos {destaque_f_pl}; linha {referencia_f} em zero", "{Destaque} points; {referencia} zero line"), m)
           ) +
           tema_grafico(m)
@@ -230,11 +236,18 @@ mod_alem_multipla_server <- function(id, modo) {
         ggplot2::ggplot(df_l, ggplot2::aes(x = variavel, y = valor, fill = metodo)) +
           ggplot2::geom_col(position = ggplot2::position_dodge(width = 0.75), width = 0.7) +
           ggplot2::scale_fill_manual(values = cores_viridis(4L, m)) +
+          ggplot2::scale_x_discrete(labels = \(v) parse(text = sub("^x(\\d+)$", "x[\\1]", v))) +
           ggplot2::labs(
-            title = tr("Ridge vs. seleção Backward (x₃..x₈ = ruído)", "Ridge vs. Backward selection (x₃..x₈ = noise)"),
+            title = tr(
+              quote(bold("Ridge vs. seleção Backward (" * x[3] * ".." * x[8] * " = ruído)")),
+              quote(bold("Ridge vs. Backward selection (" * x[3] * ".." * x[8] * " = noise)"))
+            ),
             subtitle = sprintf("λ = %s", fmt_num(params_deb()$lambda, 1)),
             x = tr("Regressor", "Regressor"), y = tr("Coeficiente", "Coefficient"),
-            caption = tr("Sinal verdadeiro: x₁ = 0,8 e x₂ = −0,6; x₃..x₈ são ruído puro", "True signal: x₁ = 0.8 and x₂ = −0.6; x₃..x₈ are pure noise")
+            caption = tr(
+              quote("Sinal verdadeiro: " * x[1] * " = 0,8 e " * x[2] * " = −0,6; " * x[3] * ".." * x[8] * " são ruído puro"),
+              quote("True signal: " * x[1] * " = 0.8 and " * x[2] * " = −0.6; " * x[3] * ".." * x[8] * " are pure noise")
+            )
           ) +
           tema_grafico(m) +
           ggplot2::theme(legend.position = "bottom", legend.title = ggplot2::element_blank())

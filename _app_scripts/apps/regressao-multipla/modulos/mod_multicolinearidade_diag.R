@@ -215,21 +215,27 @@ mod_multicolinearidade_diag_server <- function(id, modo) {
 
       if (identical(sub, "vif")) {
         el <- res_elipse()
+        rho_txt <- fmt_num(params_elipse_deb()$rho_12, 2)
+        vif_txt <- fmt_num(attr(el, "vif"), 2)
+        dp_b1 <- fmt_num(stats::sd(el$b1), 3)
+        dp_soma <- fmt_num(stats::sd(el$soma), 3)
+        legenda <- com_cores(tr("Losango {referencia} = verdadeiro (1, 1); tracejado {apoio}: ", "{Referencia} diamond = truth (1, 1); {apoio} dashed: "), m)
         ggplot2::ggplot(el, ggplot2::aes(x = b1, y = b2)) +
           ggplot2::geom_point(colour = pal$destaque, alpha = 0.65, size = 2.0) +
           ggplot2::geom_abline(intercept = 2.0, slope = -1.0, linetype = "dashed", colour = pal$apoio, linewidth = 0.9) +
           ggplot2::annotate("point", x = 1.0, y = 1.0, colour = pal$fundo, size = 8.0, shape = 18) +
           ggplot2::annotate("point", x = 1.0, y = 1.0, colour = pal$referencia, size = 6.0, shape = 18) +
           ggplot2::labs(
-            title = tr("Elipse de (b₁, b₂) sob colinearidade", "Sampling ellipse of (b₁, b₂) under collinearity"),
-            subtitle = sprintf(
-              tr("ρ₁₂ = %s  |  VIF = %s  |  DP(b₁) = %s, DP(b₁ + b₂) = %s",
-                 "ρ₁₂ = %s  |  VIF = %s  |  SD(b₁) = %s, SD(b₁ + b₂) = %s"),
-              fmt_num(params_elipse_deb()$rho_12, 2), fmt_num(attr(el, "vif"), 2),
-              fmt_num(stats::sd(el$b1), 3), fmt_num(stats::sd(el$soma), 3)
+            title = tr(
+              quote(bold("Elipse de (" * b[1] * ", " * b[2] * ") sob colinearidade")),
+              quote(bold("Sampling ellipse of (" * b[1] * ", " * b[2] * ") under collinearity"))
+            ),
+            subtitle = tr(
+              bquote(rho[12] == .(rho_txt) * "  |  VIF = " * .(vif_txt) * "  |  DP(" * b[1] * ") = " * .(dp_b1) * ", DP(" * b[1] + b[2] * ") = " * .(dp_soma)),
+              bquote(rho[12] == .(rho_txt) * "  |  VIF = " * .(vif_txt) * "  |  SD(" * b[1] * ") = " * .(dp_b1) * ", SD(" * b[1] + b[2] * ") = " * .(dp_soma))
             ),
             x = expression(hat(beta)[1]), y = expression(hat(beta)[2]),
-            caption = com_cores(tr("Losango {referencia} = verdadeiro (1, 1); tracejado {apoio}: b₁ + b₂ = 2", "{Referencia} diamond = truth (1, 1); {apoio} dashed: b₁ + b₂ = 2"), m)
+            caption = bquote(.(legenda) * b[1] + b[2] == 2)
           ) +
           tema_grafico(m)
       } else if (identical(sub, "influencia")) {
@@ -246,27 +252,44 @@ mod_multicolinearidade_diag_server <- function(id, modo) {
             title = tr("Alavancagem vs. resíduo estudentizado", "Leverage vs. studentized residual"),
             subtitle = sprintf(tr("Corte 3p/n = %s  |  Máx Cook D = %s", "Cutoff 3p/n = %s  |  Max Cook's D = %s"),
                                fmt_num(r$h_corte, 3), fmt_num(max(d$cook_d), 3)),
-            x = tr("Alavancagem (hᵢᵢ)", "Leverage (hᵢᵢ)"),
-            y = tr("Resíduo estudentizado (rᵢ)", "Studentized residual (rᵢ)"),
+            x = tr(quote("Alavancagem (" * h[ii] * ")"), quote("Leverage (" * h[ii] * ")")),
+            y = tr(quote("Resíduo estudentizado (" * r[i] * ")"), quote("Studentized residual (" * r[i] * ")")),
             caption = com_cores(tr("Tamanho proporcional à distância de Cook; ponto {referencia}: discrepante", "Size proportional to Cook's D; {referencia} point: discrepant"), m)
           ) +
           tema_grafico(m)
       } else {
         rq <- res_quad()
-        rotulos_x2 <- c(baixo = tr("X₂ baixo", "Low X₂"), alto = tr("X₂ alto", "High X₂"))
+        niveis_x2 <- c("baixo", "alto")
+        rotulos_x2 <- tr(expression(X[2] ~ "baixo", X[2] ~ "alto"), expression("Low" ~ X[2], "High" ~ X[2]))
         d <- rq$df
-        d$grupo <- factor(rotulos_x2[d$grupo], levels = rotulos_x2)
+        d$grupo <- factor(d$grupo, levels = niveis_x2)
         cv <- rq$curvas
-        cv$grupo <- factor(rotulos_x2[cv$grupo], levels = rotulos_x2)
+        cv$grupo <- factor(cv$grupo, levels = niveis_x2)
+        vertice_txt <- fmt_num(rq$vertice, 2)
+        resto_legenda <- com_cores(tr(" de cada metade ({destaque} vs. {referencia})", " of each half ({destaque} vs. {referencia})"), m)
         ggplot2::ggplot(d, ggplot2::aes(x = x1, y = y, colour = grupo)) +
           ggplot2::geom_point(alpha = 0.6, size = 2.0) +
           ggplot2::geom_line(data = cv, ggplot2::aes(x = x1, y = y_hat), linewidth = 1.2) +
-          ggplot2::scale_colour_manual(values = stats::setNames(c(pal$destaque, pal$referencia), rotulos_x2)) +
+          ggplot2::scale_colour_manual(
+            values = stats::setNames(c(pal$destaque, pal$referencia), niveis_x2),
+            breaks = niveis_x2, labels = rotulos_x2
+          ) +
           ggplot2::labs(
-            title = tr("Curvatura quadrática e interação por faixa de X₂", "Quadratic curvature and interaction by X₂ level"),
-            subtitle = if (is.finite(rq$vertice)) sprintf(tr("Vértice com X₂ na média = %s (igual com ou sem centragem)", "Vertex with X₂ at its mean = %s (same with or without centering)"), fmt_num(rq$vertice, 2)) else "",
-            x = "X₁", y = "Y",
-            caption = com_cores(tr("Curvas do modelo na média de X₂ de cada metade ({destaque} vs. {referencia})", "Model curves at the mean X₂ of each half ({destaque} vs. {referencia})"), m)
+            title = tr(
+              quote(bold("Curvatura quadrática e interação por faixa de " * X[2])),
+              quote(bold("Quadratic curvature and interaction by " * X[2] * " level"))
+            ),
+            subtitle = if (is.finite(rq$vertice)) {
+              tr(
+                bquote("Vértice com " * X[2] * " na média = " * .(vertice_txt) * " (igual com ou sem centragem)"),
+                bquote("Vertex with " * X[2] * " at its mean = " * .(vertice_txt) * " (same with or without centering)")
+              )
+            } else "",
+            x = quote(X[1]), y = "Y",
+            caption = tr(
+              bquote("Curvas do modelo na média de " * X[2] * .(resto_legenda)),
+              bquote("Model curves at the mean " * X[2] * .(resto_legenda))
+            )
           ) +
           tema_grafico(m) +
           ggplot2::theme(legend.position = "bottom", legend.title = ggplot2::element_blank())
