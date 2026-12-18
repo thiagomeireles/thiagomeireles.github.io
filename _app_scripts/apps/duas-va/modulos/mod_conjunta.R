@@ -87,8 +87,8 @@ mod_conjunta_ui <- function(id) {
               "the marginals do not determine the joint. Move the weight w: the table changes while p_X(x) and p_Y(y) stay the same."
             ),
             tr(
-              "ρ = −1 no Ex. 8.10 não quer dizer que um menino \"causa\" uma menina a menos. Quer dizer que X + Y = 3 em toda família, uma relação linear exata (Teorema 8.4).",
-              "ρ = −1 in Ex. 8.10 does not mean one more boy \"causes\" one fewer girl. It means X + Y = 3 in every family, an exact linear relation (Theorem 8.4)."
+              "ρ = −1 no Ex. 8.10 não quer dizer que um menino \"causa\" uma menina a menos. Quer dizer que X + Y = 3 em toda família, uma relação linear exata (seção 8.4, comentário ao Teorema 8.4).",
+              "ρ = −1 in Ex. 8.10 does not mean one more boy \"causes\" one fewer girl. It means X + Y = 3 in every family, an exact linear relation (section 8.4, remark after Theorem 8.4)."
             )
           ),
           c(
