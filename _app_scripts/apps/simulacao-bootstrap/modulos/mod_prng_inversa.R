@@ -29,7 +29,7 @@ texto_prng_inversa <- function() {
         "Casella e Berger, Teo. 2.1.10). Lido no sentido inverso, o resultado gera qualquer distribuição-alvo a",
         "partir de \\(U \\sim U(0, 1)\\) pela inversa generalizada",
         "\\(X = F_X^{-1}(U) = \\inf\\{x : F_X(x) \\ge U\\}\\) (Casella e Berger, eqs. 2.1.13 e 5.6.7; Morettin e",
-        "Bussab, eq. 9.2): na exponencial de média \\(\\beta\\), \\(F_X(x) = 1 - e^{-x/\\beta}\\) conduz a",
+        "Bussab, eqs. 9.1 e 9.2): na exponencial de média \\(\\beta\\), \\(F_X(x) = 1 - e^{-x/\\beta}\\) conduz a",
         "\\(X = -\\beta \\ln(1 - U)\\) (Morettin e Bussab, seção 9.3, Ex. 9.10; Casella e Berger, Ex. 5.6.3); já em",
         "variáveis discretas como Poisson e binomial, os patamares de \\(F_X\\) concentram todo \\(U\\) pertencente",
         "a \\((F_X(x_{i-1}), F_X(x_i)]\\) sobre \\(x_i\\), com probabilidade igual ao salto \\(P(X = x_i)\\)",
@@ -59,7 +59,7 @@ texto_prng_inversa <- function() {
         "Casella and Berger, Thm. 2.1.10). Read backwards, the result generates any target distribution from",
         "\\(U \\sim U(0, 1)\\): applying the generalized inverse",
         "\\(X = F_X^{-1}(U) = \\inf\\{x : F_X(x) \\ge U\\}\\) (Casella and Berger, eqs. 2.1.13 and 5.6.7; Morettin",
-        "and Bussab, eq. 9.2) gives \\(X = -\\beta \\ln(1 - U)\\) for an exponential with mean \\(\\beta\\) (Morettin",
+        "and Bussab, eqs. 9.1 and 9.2) gives \\(X = -\\beta \\ln(1 - U)\\) for an exponential with mean \\(\\beta\\) (Morettin",
         "and Bussab, section 9.3, Ex. 9.10; Casella and Berger, Ex. 5.6.3), whereas for discrete models such as the",
         "Poisson and binomial, the flat steps of \\(F_X\\) map every \\(U\\) in \\((F_X(x_{i-1}), F_X(x_i)]\\) onto",
         "\\(x_i\\) with probability equal to the jump \\(P(X = x_i)\\) (Morettin and Bussab, section 9.5, Problems 19 and 20)."
