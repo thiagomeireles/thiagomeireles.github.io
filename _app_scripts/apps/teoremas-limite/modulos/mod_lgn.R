@@ -15,7 +15,8 @@ texto_lgn <- function() {
       shiny::p(
         "Quando um experimento é repetido sob as mesmas condições, de forma independente e com valor esperado finito",
         "\\(\\mu\\), a média acumulada \\(\\bar{X}_n = \\frac{1}{n}\\sum_{i=1}^{n} X_i\\) aproxima-se de \\(\\mu\\) à",
-        "medida que \\(n\\) cresce (Morettin e Bussab, cap. 11, seção 11.2 e Problema 34; Wooldridge, apêndice C.3,",
+        "medida que \\(n\\) cresce (Morettin e Bussab, seção 11.2 e Problemas 11.33 e 11.34, que supõem variância",
+        "finita; Wooldridge, apêndice C.3,",
         "eq. C.8; Casella e Berger, Teos. 5.5.2 e 5.5.9). Casella e Berger enunciam os dois teoremas com variância",
         "finita, mas observam que, para a Lei Forte, basta a média finita (Miscellanea 5.8.4).",
         "É essa propriedade, a consistência, que garante que frequências relativas e médias de uma amostra",
@@ -39,7 +40,8 @@ texto_lgn <- function() {
       shiny::p(
         "When an experiment is repeated independently under identical conditions with finite expected value",
         "\\(\\mu\\), the running mean \\(\\bar{X}_n = \\frac{1}{n}\\sum_{i=1}^{n} X_i\\) settles toward \\(\\mu\\)",
-        "as \\(n\\) grows (Morettin and Bussab, ch. 11, section 11.2 and Problem 34; Wooldridge, appendix C.3,",
+        "as \\(n\\) grows (Morettin and Bussab, section 11.2 and Problems 11.33 and 11.34, which assume finite",
+        "variance; Wooldridge, appendix C.3,",
         "eq. C.8; Casella and Berger, Thms. 5.5.2 and 5.5.9). Casella and Berger state both theorems under finite",
         "variance, but note that a finite mean is enough for the Strong Law (Miscellanea 5.8.4).",
         "This property, consistency, is what ensures that relative frequencies and means from a large random",
