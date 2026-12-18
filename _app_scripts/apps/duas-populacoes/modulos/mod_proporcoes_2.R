@@ -20,9 +20,9 @@ texto_proporcoes_2 <- function() {
         "condicionais \\(p_1\\) e \\(p_2\\) nas linhas de uma tabela de contingência \\(2 \\times 2\\) (Agresti e Finlay,",
         "seção 7.2, pp. 190–191). Ao contrário do caso das médias, o erro padrão muda conforme o objetivo: o intervalo",
         "de confiança de Wald estima as variâncias separadamente, \\(\\text{ep} = \\sqrt{\\hat{p}_1(1 - \\hat{p}_1)/n_1 + \\hat{p}_2(1 - \\hat{p}_2)/n_2}\\)",
-        "(válido com pelo menos 10 sucessos e 10 fracassos em cada grupo), ao passo que o teste de \\(H_0: p_1 = p_2\\)",
+        "(Morettin e Bussab, eq. 13.35, p. 387; válido com pelo menos 10 sucessos e 10 fracassos em cada grupo), ao passo que o teste de \\(H_0: p_1 = p_2\\)",
         "impõe um valor comum estimado por \\(\\hat{p} = (k_1 + k_2)/(n_1 + n_2)\\) e usa \\(\\text{ep}_0 = \\sqrt{\\hat{p}(1 - \\hat{p})(1/n_1 + 1/n_2)}\\)",
-        "em \\(Z = (\\hat{p}_1 - \\hat{p}_2)/\\text{ep}_0\\) (Morettin e Bussab, seção 13.5, eqs. 13.35 e 13.36, pp. 387–388),",
+        "em \\(Z = (\\hat{p}_1 - \\hat{p}_2)/\\text{ep}_0\\) (seção 13.5, eq. 13.36, p. 388),",
         "cujo quadrado coincide com o qui-quadrado de Pearson sem correção de continuidade (Agresti e Finlay, seção 8.3,",
         "p. 231)."
       ),
@@ -61,10 +61,10 @@ texto_proporcoes_2 <- function() {
         "\\(p_1\\) and \\(p_2\\) across the rows of a \\(2 \\times 2\\) contingency table (Agresti and Finlay, section 7.2,",
         "pp. 190–191). Unlike the two-mean case, the standard error changes between estimation and testing: the Wald",
         "confidence interval estimates separate variances, \\(\\text{se} = \\sqrt{\\hat{p}_1(1 - \\hat{p}_1)/n_1 + \\hat{p}_2(1 - \\hat{p}_2)/n_2}\\)",
-        "(valid with at least 10 successes and 10 failures per group), whereas testing \\(H_0: p_1 = p_2\\) pools both",
+        "(Morettin and Bussab, eq. 13.35, p. 387; valid with at least 10 successes and 10 failures per group), whereas testing \\(H_0: p_1 = p_2\\) pools both",
         "samples into \\(\\hat{p} = (k_1 + k_2)/(n_1 + n_2)\\) and uses \\(\\text{se}_0 = \\sqrt{\\hat{p}(1 - \\hat{p})(1/n_1 + 1/n_2)}\\)",
-        "in \\(Z = (\\hat{p}_1 - \\hat{p}_2)/\\text{se}_0\\) (Morettin and Bussab, section 13.5, eqs. 13.35 and 13.36,",
-        "pp. 387–388), whose square matches Pearson's chi-squared statistic without continuity correction (Agresti and",
+        "in \\(Z = (\\hat{p}_1 - \\hat{p}_2)/\\text{se}_0\\) (section 13.5, eq. 13.36,",
+        "p. 388), whose square matches Pearson's chi-squared statistic without continuity correction (Agresti and",
         "Finlay, section 8.3, p. 231)."
       ),
       shiny::p(
