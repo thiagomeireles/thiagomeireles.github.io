@@ -122,8 +122,8 @@ texto_amostra <- function() {
       ),
       shiny::p(
         "The online survey is different. Since people who do not use the internet are never drawn, and that group is",
-        "older and earns less, the statistic now misses, on average, to the same side. That is sampling bias, here",
-        "caused by undercoverage: the group that can be drawn leaves out part of the population (Agresti and Finlay,",
+        "older and earns less, the statistic now misses, on average, to the same side. That is selection bias",
+        "(Morettin and Bussab, section 10.4), here caused by undercoverage: the group that can be drawn leaves out part of the population (Agresti and Finlay,",
         "section 2.3). A larger sample does not remove it: increasing n only makes the error more stable."
       ),
       shiny::p(

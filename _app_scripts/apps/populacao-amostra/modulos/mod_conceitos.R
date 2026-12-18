@@ -311,8 +311,8 @@ nota_notacao <- function() {
       "estatística como função da amostra, que muda de uma amostra para outra; a minúscula (x̄, s²), o valor observado",
       "numa amostra concreta. Agresti e Finlay escrevem ȳ para a média da amostra e π e π̂ para a proporção. A",
       "variância da população divide por N; a da amostra, por n − 1 (a aba \"Estimador e estimativa\" mostra por",
-      "quê). No capítulo 3, de análise descritiva, Morettin e Bussab dividem por n, porque ali não importa se os",
-      "dados são população ou amostra. Para a mediana não há letra grega consagrada: o app usa Md para a população",
+      "quê). No capítulo 3, de análise descritiva, Morettin e Bussab dividem por n e avisam que a variância da",
+      "amostra usará n − 1, justificado no capítulo 11 (p. 40). Para a mediana não há letra grega consagrada: o app usa Md para a população",
       "e md para a amostra, como Morettin e Bussab (seção 10.6 e exemplo 11.7)."
     ),
     paste(
@@ -320,7 +320,8 @@ nota_notacao <- function() {
       "The table follows Agresti and Finlay. Morettin and Bussab write x̄ for the sample mean and p and p̂ for the",
       "proportion, so in their notation it is the hat, not the alphabet, that marks the statistic. The population",
       "variance divides by N; the sample variance, s², divides by n − 1 (the \"Estimator and estimate\" tab shows",
-      "why). There is no standard Greek letter for the median, and Agresti and Finlay use no symbol for it; the app",
+      "why). In chapter 3, on descriptive analysis, Morettin and Bussab divide by n and note that the sample",
+      "variance will use n − 1, justified in chapter 11 (p. 40). There is no standard Greek letter for the median, and Agresti and Finlay use no symbol for it; the app",
       "uses Md for the population and md for the sample, as Morettin and Bussab do (section 10.6 and example 11.7)."
     )
   )
