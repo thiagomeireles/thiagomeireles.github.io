@@ -25,10 +25,10 @@ texto_quali_quali <- function() {
         "Morettin e Bussab medem o quanto a tabela se afasta disso comparando cada frequência observada",
         "\\(n_{ij}\\) com a esperada sob independência, \\(n^*_{ij} = n_{i\\cdot}\\, n_{\\cdot j} / n\\).",
         "O resultado é o qui-quadrado de Pearson, \\(\\chi^2 = \\sum_i \\sum_j (n_{ij} - n^*_{ij})^2 / n^*_{ij}\\),",
-        "que vale 0 quando observado e esperado coincidem e cresce com o afastamento. Como o \\(\\chi^2\\) também",
-        "cresce com \\(n\\), o livro propõe dois coeficientes que não dependem do tamanho da amostra: o de contingência,",
-        "\\(C = \\sqrt{\\chi^2 / (\\chi^2 + n)}\\), e o \\(T = \\sqrt{(\\chi^2 / n) / ((r - 1)(s - 1))}\\), em que",
-        "\\(r\\) e \\(s\\) são os números de linhas e de colunas."
+        "que vale 0 quando observado e esperado coincidem e cresce com o afastamento. A partir dele, o livro",
+        "apresenta o coeficiente de contingência de Pearson,",
+        "\\(C = \\sqrt{\\chi^2 / (\\chi^2 + n)}\\), e o \\(T = \\sqrt{(\\chi^2 / n) / ((r - 1)(s - 1))}\\), que corrige o fato de o",
+        "máximo de \\(C\\) depender de \\(r\\) e \\(s\\), os números de linhas e de colunas."
       ),
       shiny::p(
         shiny::strong("Experimente:"),
@@ -51,10 +51,10 @@ texto_quali_quali <- function() {
         "Bussab measure how far the table is from that by comparing each observed frequency \\(n_{ij}\\) with the",
         "frequency expected under independence, \\(n^*_{ij} = n_{i\\cdot}\\, n_{\\cdot j} / n\\). The result is",
         "Pearson's chi-squared, \\(\\chi^2 = \\sum_i \\sum_j (n_{ij} - n^*_{ij})^2 / n^*_{ij}\\), which is 0 when observed",
-        "and expected match and grows as they move apart. Since \\(\\chi^2\\) also grows with \\(n\\), the book offers",
-        "two coefficients that do not depend on sample size: the contingency coefficient,",
-        "\\(C = \\sqrt{\\chi^2 / (\\chi^2 + n)}\\), and \\(T = \\sqrt{(\\chi^2 / n) / ((r - 1)(s - 1))}\\), where",
-        "\\(r\\) and \\(s\\) are the numbers of rows and columns."
+        "and expected match and grows as they move apart. From it, the book presents Pearson's contingency",
+        "coefficient,",
+        "\\(C = \\sqrt{\\chi^2 / (\\chi^2 + n)}\\), and \\(T = \\sqrt{(\\chi^2 / n) / ((r - 1)(s - 1))}\\), which addresses the fact",
+        "that the maximum of \\(C\\) depends on \\(r\\) and \\(s\\), the numbers of rows and columns."
       ),
       shiny::p(
         shiny::strong("Try it:"),

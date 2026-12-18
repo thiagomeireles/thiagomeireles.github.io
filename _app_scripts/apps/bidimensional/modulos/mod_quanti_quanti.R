@@ -205,7 +205,7 @@ mod_quanti_quanti_server <- function(id, modo = shiny::reactive("light")) {
             "Covariância, divisor n", "Covariância, divisor n − 1", "Correlação (r)", "r²", "Reta: intercepto (a) e inclinação (b)"
           ),
           c(
-            "Sample size (n)", "Means (x̄ and ȳ)", "Standard deviations (s_X and s_Y)",
+            "Sample size (n)", "Means (x̄ and ȳ)", "Standard deviations (sd(X) and sd(Y))",
             "Covariance, divisor n", "Covariance, divisor n − 1", "Correlation (r)", "r²", "Line: intercept (a) and slope (b)"
           )
         ),
