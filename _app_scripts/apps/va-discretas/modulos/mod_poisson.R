@@ -147,8 +147,8 @@ mod_poisson_server <- function(id, modo) {
       r <- res()
       texto <- if (r$regra_ok) {
         tr(
-          "np = %s ≤ 7: dentro da faixa em que Morettin e Bussab consideram a aproximação boa.",
-          "np = %s ≤ 7: inside the range where Morettin and Bussab consider the approximation good."
+          "np = %s ≤ 7, uma das condições de Morettin e Bussab, que também pedem n grande e p pequeno.",
+          "np = %s ≤ 7, one of Morettin and Bussab's conditions; they also require large n and small p."
         )
       } else {
         tr(
