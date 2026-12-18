@@ -124,8 +124,8 @@ cuidados_propriedades <- function() {
         "superestimação, favorecendo divisores maiores (n ou n + 1); sob a perda de Stein, S² é ótimo (Casella e Berger, seção 7.3.1 e Exemplo 7.3.27)."
       ),
       "Notação entre livros" = paste(
-        "Morettin e Bussab (seção 3.2 e cap. 10) reservam σ̂² (divisor n) à descritiva e S² (divisor n − 1) à",
-        "inferência; Agresti e Finlay (seções 3.2 e 5.1) usam divisor n − 1 já na descritiva e escrevem ȳ e s²."
+        "Morettin e Bussab usam var(X) com divisor n na descritiva (seção 3.2, eq. 3.7) e, na inferência, distinguem",
+        "σ̂² (divisor n, eq. 11.6) de S² (divisor n − 1, eq. 11.9, p. 300); Agresti e Finlay (seções 3.2 e 5.1) usam divisor n − 1 já na descritiva e escrevem ȳ e s²."
       )
     ),
     list(
@@ -143,8 +143,8 @@ cuidados_propriedades <- function() {
         "overestimation, favoring larger divisors (n or n + 1); under Stein's loss, S² is optimal (Casella and Berger, section 7.3.1 and Example 7.3.27)."
       ),
       "Notation across textbooks" = paste(
-        "Morettin and Bussab (section 3.2 and ch. 10) use divisor n in descriptive statistics and S² (divisor n − 1)",
-        "in inference; Agresti and Finlay (sections 3.2 and 5.1) use divisor n − 1 throughout and write ȳ and s²."
+        "Morettin and Bussab write var(X) with divisor n in descriptive statistics (section 3.2, eq. 3.7) and, in",
+        "inference, distinguish σ̂² (divisor n, eq. 11.6) from S² (divisor n − 1, eq. 11.9, p. 300); Agresti and Finlay (sections 3.2 and 5.1) use divisor n − 1 throughout and write ȳ and s²."
       )
     )
   )

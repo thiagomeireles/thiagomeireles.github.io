@@ -16,8 +16,10 @@ texto_alem_estimacao <- function() {
   tr(
     shiny::withMathJax(
       shiny::p(
-        "A inferência frequentista e a bayesiana partem da mesma função de verossimilhança, mas tratam o parâmetro",
-        "desconhecido de maneiras opostas (Morettin e Bussab, seções 11.5 e 11.8; Casella e Berger, seções 7.2.2,",
+        "A inferência frequentista e a bayesiana partem da mesma função de verossimilhança, mas diferem na forma de",
+        "expressar a incerteza sobre o parâmetro desconhecido: a frequentista recorre à distribuição amostral do",
+        "estimador, e a bayesiana a uma distribuição a priori atualizada pelos dados (Morettin e Bussab, seções 11.5",
+        "e 11.8, p. 318, lembram que em ambas o parâmetro é fixo; Casella e Berger, seções 7.2.2,",
         "7.2.3 e 9.2.4). Em \\(n\\) ensaios de Bernoulli com \\(y\\) sucessos, o estimador de máxima verossimilhança",
         "(MLE) maximiza \\(L(p \\mid y) \\propto p^y(1 - p)^{n-y}\\) em \\(\\hat{p} = y/n\\) sobre \\([0, 1]\\)",
         "(Casella e Berger, Definição 7.2.4 e Exemplo 7.2.7), gozando de invariância funcional \\(\\widehat{\\tau(p)} = \\tau(\\hat{p})\\)",
@@ -57,8 +59,10 @@ texto_alem_estimacao <- function() {
     ),
     shiny::withMathJax(
       shiny::p(
-        "Frequentist and Bayesian inference start from the same likelihood function yet treat the unknown parameter",
-        "in opposite ways (Morettin and Bussab, sections 11.5 and 11.8; Casella and Berger, sections 7.2.2, 7.2.3",
+        "Frequentist and Bayesian inference start from the same likelihood function but differ in how they express",
+        "uncertainty about the unknown parameter: frequentists use the estimator's sampling distribution, Bayesians",
+        "a prior distribution updated by the data (Morettin and Bussab, sections 11.5 and 11.8, p. 318, stress that",
+        "the parameter is fixed in both; Casella and Berger, sections 7.2.2, 7.2.3",
         "and 9.2.4). Across \\(n\\) Bernoulli trials with \\(y\\) successes, the maximum likelihood estimator (MLE)",
         "maximizes \\(L(p \\mid y) \\propto p^y(1 - p)^{n-y}\\) at \\(\\hat{p} = y/n\\) over \\([0, 1]\\) (Casella",
         "and Berger, Definition 7.2.4 and Example 7.2.7), enjoying functional invariance \\(\\widehat{\\tau(p)} = \\tau(\\hat{p})\\)",
