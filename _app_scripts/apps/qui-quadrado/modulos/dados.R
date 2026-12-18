@@ -377,11 +377,11 @@ presets_contingencia <- function() {
       nota = tr(
         paste(
           "Tabelas 4.8 e 14.11 (pp. 76–79 e 410): sem arredondar Eᵢⱼ, χ² = 173,38 (gl = 6, C = 0,317, T = 0,136 e",
-          "V = 0,236). Na Tabela 4.9 (p. 76) o livro usa Eᵢⱼ inteiros obtidos de percentuais marginais arredondados (Paraná–Produtor = 124, por exemplo) e chega a χ² = 171,76 (p. 77), com C = 0,32 e T = 0,14 (p. 79)."
+          "V = 0,236). Na Tabela 4.9 (p. 76) o livro arredonda cada Eᵢⱼ ao inteiro e, em Paraná–Produtor, imprime 124 em vez de 125 (124,79); com esses valores chega a χ² = 171,76 (p. 77), com C = 0,32 e T = 0,14 (p. 79)."
         ),
         paste(
           "Tables 4.8 and 14.11 (pp. 76–79 and 410): without rounding Eᵢⱼ, χ² = 173.38 (df = 6, C = 0.317, T = 0.136",
-          "and V = 0.236). In Table 4.9 (p. 76) the book uses integer Eᵢⱼ built from rounded marginal percentages (e.g., Paraná–Producer = 124), getting χ² = 171.76 (p. 77), with C = 0.32 and T = 0.14 (p. 79)."
+          "and V = 0.236). In Table 4.9 (p. 76) the book rounds each Eᵢⱼ to an integer and prints 124 instead of 125 (124.79) for Paraná–Producer; with these values it gets χ² = 171.76 (p. 77), with C = 0.32 and T = 0.14 (p. 79)."
         )
       )
     ),
