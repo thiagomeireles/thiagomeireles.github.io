@@ -151,6 +151,10 @@ mod_alem_bayes_ui <- function(id) {
         stats::setNames(
           list(
             tr(
+              "Morettin e Bussab (seção 5.3, eq. 5.11) chamam de 'mutuamente independentes' os eventos que satisfazem só as três relações dois a dois e reservam 'independentes' para quando vale também P(A ∩ B ∩ C) = P(A)P(B)P(C). Aqui seguimos Casella e Berger, para quem 'mútua' é a independência completa.",
+              "Morettin and Bussab (section 5.3, eq. 5.11) call events that satisfy only the three pairwise relations 'mutually independent' and keep 'independent' for when P(A ∩ B ∩ C) = P(A)P(B)P(C) also holds. Here we follow Casella and Berger, where 'mutual' means full independence."
+            ),
+            tr(
               "nos Três Prisioneiros, o erro de A é tratar W como Bᶜ. Com Bᶜ, a conta daria P(A | Bᶜ) = 1/2; com W, dá 1/3. A conta depende de como o guarda escolhe o nome que diz.",
               "in the Three Prisoners, A's mistake is to treat W as Bᶜ. With Bᶜ, the computation would give P(A | Bᶜ) = 1/2; with W, it gives 1/3. The answer depends on how the warden picks which name to say."
             ),
@@ -164,6 +168,7 @@ mod_alem_bayes_ui <- function(id) {
             )
           ),
           c(
+            tr("Terminologia de independência", "Independence terminology"),
             tr("O evento observado", "The observed event"),
             tr("Independência condicional", "Conditional independence"),
             tr("Priori do 'radom'", "Prior in 'radom'")
