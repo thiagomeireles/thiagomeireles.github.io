@@ -281,8 +281,9 @@ mod_tipos_ui <- function(id) {
             paste(
               "† Não é indicado, mas aparece com frequência, sobretudo em escalas de 1 a 5. Agresti e Finlay aceitam",
               "atribuir escores às categorias (1, 2, 3…) e calcular média e desvio padrão; Morettin e Bussab reservam",
-              "a média às variáveis quantitativas, com uma exceção: na variável dicotômica codificada como 0 e 1, a média",
-              "é a proporção de sucessos. Ainda que a prática tenha respaldo em Agresti e Finlay, ela",
+              "a média às variáveis quantitativas (cap. 3, p. 37), mas admitem atribuir valores numéricos às categorias",
+              "quando o resultado tem interpretação (seção 2.1, p. 10), o que é especialmente útil na variável dicotômica:",
+              "codificada como 0 e 1, a média é a proporção de sucessos. Ainda que a prática tenha respaldo em Agresti e Finlay, ela",
               "pressupõe que as distâncias entre categorias vizinhas são iguais, ou seja, que ir de \"Insatisfeito\" a",
               "\"Neutro\" equivale a ir de \"Satisfeito\" a \"Muito satisfeito\". É um pressuposto forte, que a escala",
               "ordinal não garante e que raramente pode ser verificado, e o resultado muda quando os escores mudam",
@@ -292,8 +293,9 @@ mod_tipos_ui <- function(id) {
             paste(
               "† Not recommended, but common, especially for 1-to-5 scales. Agresti and Finlay accept assigning scores",
               "to the categories (1, 2, 3…) and computing the mean and standard deviation; Morettin and Bussab keep",
-              "the mean for quantitative variables, with one exception: for a binary variable coded 0 and 1, the mean",
-              "is the proportion of successes. Even though the practice has support in Agresti and Finlay, it",
+              "the mean for quantitative variables (ch. 3, p. 37), but they allow numeric values to be assigned to the",
+              "categories when the result can be interpreted (section 2.1, p. 10), which is especially useful for a binary",
+              "variable: coded 0 and 1, its mean is the proportion of successes. Even though the practice has support in Agresti and Finlay, it",
               "assumes that the distances between neighboring categories are equal, that is, that going from",
               "\"Dissatisfied\" to \"Neutral\" is the same as going from \"Satisfied\" to \"Very satisfied\". That is a",
               "strong assumption, which an ordinal scale does not guarantee and which can rarely be checked, and the",
