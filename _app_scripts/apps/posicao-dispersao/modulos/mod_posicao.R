@@ -31,14 +31,15 @@ texto_posicao <- function() {
         "finitas, no entanto, livros e programas interpolam as posições intermediárias de maneiras ligeiramente",
         "distintas. Morettin e Bussab (Problema 3.17) associam \\(x_{(i)}\\) à ordem \\(p_i = (i - 0{,}5)/n\\) e",
         "interpolam linearmente entre vizinhos (`quantile(..., type = 5)` no R); Agresti e Finlay definem \\(Q_1\\) e",
-        "\\(Q_3\\) como as medianas das metades inferior e superior; e o padrão do R (`type = 7`) usa",
+        "\\(Q_3\\) como as medianas das metades inferior e superior, que é também o primeiro cálculo de Morettin e",
+        "Bussab no Exemplo 3.5 (\\(q_1 = 4\\), \\(q_3 = 11{,}5\\)), depois refinado pelo Problema 3.17; e o padrão do R (`type = 7`) usa",
         "\\(p_i = (i - 1)/(n - 1)\\). Com \\(n\\) grande as três definições convergem, mas em amostras pequenas",
         "convém declarar qual foi adotada."
       ),
       shiny::p(
         shiny::strong("Experimente:"),
         "selecione a amostra pequena do Exemplo 3.5 (\\(n = 9\\)) e veja \\(q(0{,}25)\\) passar de 4,50 em Morettin e",
-        "Bussab para 4,00 pelas metades estritas e 5,00 nas dobradiças de Tukey (`fivenum`) e no `type = 7`. Depois,",
+        "Bussab (Problema 3.17) para 4,00 pelas metades estritas (o primeiro cálculo do Exemplo 3.5) e 5,00 nas dobradiças de Tukey (`fivenum`) e no `type = 7`. Depois,",
         "nos salários ou na renda, inclua um valor extremo e compare o salto da média com a estabilidade da mediana."
       )
     ),
@@ -62,13 +63,14 @@ texto_posicao <- function() {
         "however, textbooks and software interpolate between ranks in slightly different ways. Morettin and Bussab",
         "(Problem 3.17) attach \\(y_{(i)}\\) to order \\(p_i = (i - 0.5)/n\\) and interpolate linearly",
         "(`quantile(..., type = 5)` in R); Agresti and Finlay define \\(Q_1\\) and \\(Q_3\\) as the medians of the",
-        "lower and upper halves; and R's default (`type = 7`) uses \\(p_i = (i - 1)/(n - 1)\\). For large \\(n\\) all",
+        "lower and upper halves, which is also Morettin and Bussab's first pass in Example 3.5 (\\(Q_1 = 4\\),",
+        "\\(Q_3 = 11.5\\)), later refined by Problem 3.17; and R's default (`type = 7`) uses \\(p_i = (i - 1)/(n - 1)\\). For large \\(n\\) all",
         "three agree closely, whereas in small samples it is worth stating which definition was used."
       ),
       shiny::p(
         shiny::strong("Try it:"),
         "pick the small sample from Example 3.5 (\\(n = 9\\)) and watch \\(Q_1\\) change from 4.50 under Morettin and",
-        "Bussab to 4.00 under strict halves and 5.00 under Tukey's hinges (`fivenum`) and `type = 7`. Then switch to",
+        "Bussab (Problem 3.17) to 4.00 under strict halves (the first pass in Example 3.5) and 5.00 under Tukey's hinges (`fivenum`) and `type = 7`. Then switch to",
         "salaries or income, add an extreme value and compare the jump in the mean with the stability of the median."
       )
     )

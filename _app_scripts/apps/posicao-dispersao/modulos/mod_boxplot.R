@@ -21,10 +21,10 @@ texto_boxplot <- function() {
         "25% mais altos, a caixa permanece estável mesmo na presença de valores extremos."
       ),
       shiny::p(
-        "Para decidir até onde vão as hastes (bigodes), calculam-se os limites internos — ou cercas —",
-        "\\(LI = q_1 - 1{,}5\\,d_q\\) e \\(LS = q_3 + 1{,}5\\,d_q\\). Na distribuição normal padrão, esse intervalo",
-        "vai de \\(-2{,}698\\) a \\(+2{,}698\\) e concentra 99,3% da probabilidade, razão da constante 1,5 proposta por",
-        "Tukey (Morettin e Bussab, seção 3.4). Atenção a um detalhe frequente: cada haste termina na observação mais",
+        "Para decidir até onde vão as hastes (bigodes), calculam-se o limite inferior \\(LI = q_1 - 1{,}5\\,d_q\\) e o",
+        "limite superior \\(LS = q_3 + 1{,}5\\,d_q\\) (as cercas internas de Tukey). Na distribuição normal padrão, esse",
+        "intervalo vai de \\(-2{,}698\\) a \\(+2{,}698\\) e concentra 99,3% da probabilidade, que é a justificativa de",
+        "Morettin e Bussab (seção 3.4, p. 50) para a constante 1,5 de Tukey. Atenção a um detalhe frequente: cada haste termina na observação mais",
         "extrema que ainda está dentro das cercas, e não no próprio valor de \\(LI\\) ou \\(LS\\). Os valores além das",
         "cercas são marcados individualmente — chamados de \"pontos exteriores\" por Morettin e Bussab e de \"valores",
         "atípicos potenciais\" (*potential outliers*) por Agresti e Finlay."
@@ -53,9 +53,10 @@ texto_boxplot <- function() {
         "stable even when extreme values are present."
       ),
       shiny::p(
-        "To set the whiskers, inner fences are placed at \\(Q_1 - 1.5\\,\\text{IQR}\\) and \\(Q_3 + 1.5\\,\\text{IQR}\\).",
-        "Under a standard normal distribution, that interval runs from \\(-2.698\\) to \\(+2.698\\) and holds 99.3% of",
-        "the probability, which motivates Tukey's 1.5 constant (Morettin and Bussab, section 3.4). A common pitfall",
+        "To set the whiskers, the lower limit \\(LI = Q_1 - 1.5\\,\\text{IQR}\\) and the upper limit",
+        "\\(LS = Q_3 + 1.5\\,\\text{IQR}\\) are computed (Tukey's inner fences). Under a standard normal distribution,",
+        "that interval runs from \\(-2.698\\) to \\(+2.698\\) and holds 99.3% of the probability, which is Morettin and",
+        "Bussab's justification (section 3.4, p. 50) for Tukey's 1.5 constant. A common pitfall",
         "is worth noting: each whisker stops at the most extreme observed value still inside the fences, not at the",
         "fence itself. Observations beyond the fences are plotted individually — called \"potential outliers\" by",
         "Agresti and Finlay and \"outside points\" (*pontos exteriores*) by Morettin and Bussab."

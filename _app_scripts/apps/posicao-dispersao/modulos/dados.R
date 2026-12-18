@@ -82,7 +82,7 @@ var_div <- function(x, divisor = "n1") {
 
 dp_div <- function(x, divisor = "n1") sqrt(var_div(x, divisor))
 
-# Desvio médio absoluto em relação à média (Morettin e Bussab, eq. 3.4) e DAM em relação à mediana
+# Desvio médio absoluto em relação à média (Morettin e Bussab, eq. 3.6) e DAM em relação à mediana
 dm_media <- function(x) mean(abs(x - mean(x)))
 dam_mediana <- function(x) stats::median(abs(x - stats::median(x)))
 
