@@ -1091,9 +1091,11 @@ texto_decomposicao_anova <- function() {
       paste(
         "Em vez de comparar dois grupos por vez, a análise de variância de um fator avalia simultaneamente",
         "H₀: μ₁ = … = μ_I contra a alternativa de que ao menos um par de médias populacionais difere.",
-        "Morettin e Bussab (2010, seções 15.2.4 e 15.3, pp. 432–438) e Casella e Berger (2002, seção 11.2.6,",
-        "Teo. 11.2.11) partem da identidade algébrica yᵢⱼ − ȳ = (ȳᵢ − ȳ) + (yᵢⱼ − ȳᵢ), cujo produto cruzado se",
-        "anula ao somar os quadrados: SQTotal = SQEntre + SQDentro. De forma mais específica, Agresti e Finlay",
+        "Morettin e Bussab (2010, seção 15.2.4, eqs. 15.29–15.30, p. 432) definem SQEntre = SQTotal − SQDentro",
+        "como a redução da soma de quadrados dos resíduos ao passar do modelo yᵢⱼ = μ + eᵢⱼ para yᵢⱼ = μᵢ + eᵢⱼ;",
+        "Casella e Berger (2002, seção 11.2.6, Teo. 11.2.11) chegam ao mesmo resultado pela identidade algébrica",
+        "yᵢⱼ − ȳ = (ȳᵢ − ȳ) + (yᵢⱼ − ȳᵢ), cujo produto cruzado se anula ao somar os quadrados:",
+        "SQTotal = SQEntre + SQDentro. De forma mais específica, Agresti e Finlay",
         "(2009, seção 12.1, pp. 371–375) mostram que os dois quadrados médios estimam a mesma variância comum σₑ²",
         "por caminhos independentes (Teorema de Cochran, 1934; Casella e Berger, Miscellanea 11.5.1): QMDentro =",
         "Sₑ² = SQDentro/(N − I) é não viesado com H₀ verdadeira ou falsa, ao passo que QMEntre = SQEntre/(I − 1)",
@@ -1103,9 +1105,11 @@ texto_decomposicao_anova <- function() {
       paste(
         "Rather than comparing two groups at a time, one-way analysis of variance simultaneously tests",
         "H₀: μ₁ = … = μ_I against the alternative that at least two population means differ.",
-        "Morettin and Bussab (2010, sections 15.2.4 and 15.3, pp. 432–438) and Casella and Berger (2002, section 11.2.6,",
-        "Thm. 11.2.11) start from the algebraic identity yᵢⱼ − ȳ = (ȳᵢ − ȳ) + (yᵢⱼ − ȳᵢ), whose cross-product vanishes",
-        "upon squaring and summing: SSTotal = SSBetween + SSWithin. More specifically, Agresti and Finlay",
+        "Morettin and Bussab (2010, section 15.2.4, eqs. 15.29–15.30, p. 432) define SSBetween = SSTotal − SSWithin",
+        "as the reduction in residual sum of squares when moving from the model yᵢⱼ = μ + eᵢⱼ to yᵢⱼ = μᵢ + eᵢⱼ;",
+        "Casella and Berger (2002, section 11.2.6, Thm. 11.2.11) reach the same result through the algebraic identity",
+        "yᵢⱼ − ȳ = (ȳᵢ − ȳ) + (yᵢⱼ − ȳᵢ), whose cross-product vanishes upon squaring and summing:",
+        "SSTotal = SSBetween + SSWithin. More specifically, Agresti and Finlay",
         "(2009, section 12.1, pp. 371–375) show that the two mean squares estimate the same common variance σₑ²",
         "through independent routes (Cochran's Theorem, 1934; Casella and Berger, Miscellanea 11.5.1): MSWithin =",
         "Sₑ² = SSWithin/(N − I) is unbiased whether H₀ holds or not, whereas MSBetween = SSBetween/(I − 1)",
@@ -1139,13 +1143,13 @@ texto_decomposicao_anova <- function() {
           "selecione o Ex. 15.1 (fator idade) e alterne a visualização para \"ICs das médias μᵢ vs. predição\"",
           "para conferir que em 40 anos o intervalo de confiança da média [110,77; 123,73] é muito mais estreito que o",
           "intervalo de predição individual [102,77; 131,73] (Problema 15.25, pp. 448 e 535), uma vez que a nova observação",
-          "incorpora o fator √(1 + 1/nᵢ). Em seguida, passe para o Ex. 15.1 (fator sexo) para verificar F = 1,97 = 1,40²."
+          "incorpora o fator √(1 + 1/nᵢ). Em seguida, passe para o Ex. 15.1 (fator sexo) para verificar F = 1,966 = 1,402² (impressos 1,97 e 1,40)."
         ),
         paste(
           "select Ex. 15.1 (age factor) and switch the plot to \"Mean CIs μᵢ vs. prediction\"",
           "to verify that at age 40 the confidence interval for the mean [110.77, 123.73] is much narrower than the",
           "individual prediction interval [102.77, 131.73] (Problem 15.25, pp. 448 and 535), since a new observation",
-          "adds the √(1 + 1/nᵢ) term. Then switch to Ex. 15.1 (sex factor) to verify F = 1.97 = 1.40²."
+          "adds the √(1 + 1/nᵢ) term. Then switch to Ex. 15.1 (sex factor) to verify F = 1.966 = 1.402² (printed 1.97 and 1.40)."
         )
       )
     )
@@ -1281,12 +1285,14 @@ cuidados_pressupostos_anova <- function() {
       paste(
         "Box (1953) demonstrou que o teste de Bartlett depende fortemente da curtose normal: sob caudas pesadas,",
         "ele rejeita H₀: σ₁² = … = σ_I² com alta frequência mesmo quando as variâncias populacionais são iguais,",
-        "motivo pelo qual Morettin e Bussab (seção 15.5) combinam o teste com a inspeção gráfica dos resíduos."
+        "por isso convém acompanhar o teste da inspeção gráfica dos resíduos, que Morettin e Bussab (seção 15.5,",
+        "p. 442) apresentam como alternativa ao teste."
       ),
       paste(
         "Box (1953) showed that Bartlett's test relies heavily on normal kurtosis: under heavy tails,",
         "it rejects H₀: σ₁² = … = σ_I² at high rates even when population variances are equal,",
-        "which is why Morettin and Bussab (section 15.5) pair the test with graphical residual inspection."
+        "so the test is best paired with graphical residual inspection, which Morettin and Bussab (section 15.5,",
+        "p. 442) offer as an alternative to the test."
       )
     ),
     b = tr(
@@ -1301,12 +1307,14 @@ cuidados_pressupostos_anova <- function() {
     ),
     c = tr(
       paste(
-        "No Ex. 15.7 (p. 442), Morettin e Bussab obtêm M/C = 0,36/1,13 = 0,32 a partir das variâncias arredondadas",
-        "a duas casas; com precisão dupla completa, K² = 0,299 (valor-p = 0,9899), levando à mesma decisão."
+        "No Ex. 15.7 (p. 442), Morettin e Bussab imprimem M = 0,36 e M/C = 0,32; refeita a conta com as variâncias",
+        "impressas no próprio exemplo, obtém-se M = 0,339 e M/C = 0,299 (com precisão dupla, K² = 0,299;",
+        "valor-p = 0,9899). A decisão é a mesma."
       ),
       paste(
-        "In Ex. 15.7 (p. 442), Morettin and Bussab obtain M/C = 0.36/1.13 = 0.32 from variances rounded",
-        "to two decimal places; in full double precision, K² = 0.299 (p-value = 0.9899), reaching the same conclusion."
+        "In Ex. 15.7 (p. 442), Morettin and Bussab print M = 0.36 and M/C = 0.32; redoing the computation with the",
+        "variances printed in the example gives M = 0.339 and M/C = 0.299 (in full double precision, K² = 0.299;",
+        "p-value = 0.9899). The decision is the same."
       )
     ),
     d = tr(
