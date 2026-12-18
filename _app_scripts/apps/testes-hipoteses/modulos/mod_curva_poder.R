@@ -16,7 +16,7 @@ texto_curva_poder <- function() {
     shiny::withMathJax(
       shiny::p(
         "Em vez de olhar um único ponto alternativo, a função poder — denotada \\(\\pi(\\mu) = 1 - \\beta(\\mu)\\) em",
-        "Morettin e Bussab (seção 12.7, pp. 345–347) e como \\(\\pi(\\theta)\\) em Wooldridge (apêndice C.6, p. 779), e",
+        "Morettin e Bussab (seções 12.2 e 12.7, pp. 335 e 344–347) e como \\(\\pi(\\theta)\\) em Wooldridge (apêndice C.6, p. 779), e",
         "\\(\\beta(\\theta)\\) em",
         "Casella e Berger (seção 8.3.1, Definição 8.3.1) — entrega a probabilidade \\(P_\\mu(\\text{rejeitar } H_0)\\) ao",
         "longo de todo o eixo paramétrico. Um teste ideal valeria \\(0\\) em \\(\\Theta_0\\) e \\(1\\) fora dele;",
@@ -63,7 +63,7 @@ texto_curva_poder <- function() {
     shiny::withMathJax(
       shiny::p(
         "Rather than inspecting a single alternative value, the power function — written \\(\\pi(\\mu) = 1 - \\beta(\\mu)\\)",
-        "in Morettin and Bussab (section 12.7, pp. 345–347) and as \\(\\pi(\\theta)\\) in Wooldridge (appendix C.6, p. 779),",
+        "in Morettin and Bussab (sections 12.2 and 12.7, pp. 335 and 344–347) and as \\(\\pi(\\theta)\\) in Wooldridge (appendix C.6, p. 779),",
         "and \\(\\beta(\\theta)\\)",
         "in Casella and Berger (section 8.3.1, Definition 8.3.1) — traces \\(P_\\mu(\\text{reject } H_0)\\) across the entire",
         "parameter axis. An ideal test would equal \\(0\\) on \\(\\Theta_0\\) and \\(1\\) outside it; in finite samples,",
@@ -112,7 +112,9 @@ cuidados_curva_poder <- function() {
   tr(
     list(
       "Diferença de símbolos entre os livros" = paste(
-        "Morettin e Bussab (seção 12.7) usam β(μ) para o erro tipo II e π(μ) para o poder; Wooldridge (apêndice C.6,",
+        "Morettin e Bussab (seções 12.2, p. 335, e 12.7) chamam β(μ) = P(aceitar H₀ | μ) de função característica de",
+        "operação (função CO), igual à probabilidade de erro tipo II quando μ está em H₁, e π(μ) = 1 − β(μ) de função",
+        "poder; Wooldridge (apêndice C.6,",
         "p. 779) escreve o poder como π(θ) = 1 − P(tipo II | θ), sem símbolo próprio para o erro tipo II; Casella e Berger (Definição 8.3.1) chamam a própria função poder de β(θ); e Agresti e Finlay reservam π para",
         "a proporção populacional."
       ),
@@ -133,7 +135,9 @@ cuidados_curva_poder <- function() {
     ),
     list(
       "Notation clash across textbooks" = paste(
-        "Morettin and Bussab (section 12.7) write β(μ) for type II error and π(μ) for power; Wooldridge (appendix C.6,",
+        "Morettin and Bussab (sections 12.2, p. 335, and 12.7) call β(μ) = P(accept H₀ | μ) the operating characteristic",
+        "(OC) function, which equals the type II error probability when μ lies in H₁, and π(μ) = 1 − β(μ) the power",
+        "function; Wooldridge (appendix C.6,",
         "p. 779) writes power as π(θ) = 1 − P(Type II | θ), with no dedicated symbol for type II error; Casella and Berger (Definition 8.3.1) denote the power function itself by β(θ); and Agresti and Finlay",
         "reserve π for a population proportion."
       ),

@@ -46,7 +46,7 @@ texto_passos_valor_p <- function() {
         "contra \\(H_1: \\theta \\neq \\theta_0\\) equivale a \\(\\theta_0\\) cair fora do intervalo correspondente",
         "(Agresti e Finlay, seção 6.4, pp. 161–162; Wooldridge, seção 4.3, p. 139, e apêndice C.6). Num teste",
         "unilateral, o dual deixa de ser o intervalo bilateral e passa a ser um limite de confiança unilateral (linha",
-        "5b da tabela); por isso, o IC bilateral aparece ali só como referência. Na proporção, a",
+        "6b da tabela); por isso, o IC bilateral aparece ali só como referência. Na proporção, a",
         "inversão do teste \\(Z\\) com \\(\\text{ep}_0\\) (teste escore) produz o intervalo de escore, conhecido como de",
         "Wilson (Casella e Berger, Exemplos 10.4.2 e 10.4.6),",
         "enquanto o intervalo de Wald substitui \\(p_0\\) por \\(\\hat{p}\\) no erro padrão. Além disso, o intervalo de",
@@ -96,7 +96,7 @@ texto_passos_valor_p <- function() {
         "test produces a \\(1 - \\alpha\\) confidence set: rejecting \\(H_0: \\theta = \\theta_0\\) against",
         "\\(H_1: \\theta \\neq \\theta_0\\) is equivalent to \\(\\theta_0\\) falling outside the corresponding interval",
         "(Agresti and Finlay, section 6.4, pp. 161–162; Wooldridge, section 4.3, p. 139, and appendix C.6). For a",
-        "one-sided test, the dual is no longer the two-sided interval but a one-sided confidence bound (row 5b of the",
+        "one-sided test, the dual is no longer the two-sided interval but a one-sided confidence bound (row 6b of the",
         "table); the two-sided CI is therefore shown there for reference only. For a",
         "proportion, inverting the \\(Z\\) test built on \\(\\text{se}_0\\) (the score test) yields the score interval,",
         "known as Wilson's (Casella and Berger, Examples 10.4.2 and 10.4.6), whereas the Wald interval replaces \\(p_0\\) with \\(\\hat{p}\\) in the standard error. Pairing tests",
@@ -630,6 +630,10 @@ mod_passos_valor_p_server <- function(id, modo = shiny::reactive("light")) {
       unilateral <- !identical(r$alt, "bilateral")
       conf_txt <- fmt_pct(1 - r$alpha, 0)
 
+      # Passo 5 de Morettin e Bussab (seção 12.4): a decisão, com a mesma regra da caixa de decisão
+      item_decisao <- tr("5. Decisão", "5. Decision")
+      val_decisao <- if (r$rejeita) tr("Rejeitar H₀", "Reject H₀") else tr("Não rejeitar H₀", "Do not reject H₀")
+
       if (identical(r$tipo, "prop")) {
         itens <- c(
           itens,
@@ -638,23 +642,25 @@ mod_passos_valor_p_server <- function(id, modo = shiny::reactive("light")) {
           } else {
             tr("4c. Valor-p binomial exato (2 × menor cauda)", "4c. Exact binomial p-value (2 × smaller tail)")
           },
+          item_decisao,
           if (unilateral) {
-            sprintf(tr("5. IC %s bilateral escore (Wilson) / Wald, só referência", "5. Two-sided %s score (Wilson) / Wald CI, reference only"), conf_txt)
+            sprintf(tr("6. IC %s bilateral escore (Wilson) / Wald, só referência", "6. Two-sided %s score (Wilson) / Wald CI, reference only"), conf_txt)
           } else {
-            sprintf(tr("5. IC %s escore (Wilson) / Wald", "5. %s score (Wilson) / Wald CI"), conf_txt)
+            sprintf(tr("6. IC %s escore (Wilson) / Wald", "6. %s score (Wilson) / Wald CI"), conf_txt)
           }
         )
         vals <- c(
           vals,
           fmt_valor_p(r$valor_p_binom, 4),
+          val_decisao,
           paste0(fmt_ic(r$ic_bilateral[1], r$ic_bilateral[2], 3), " | ", fmt_ic(r$ic_wald[1], r$ic_wald[2], 3))
         )
       } else if (unilateral) {
-        itens <- c(itens, sprintf(tr("5. IC %s bilateral, só referência", "5. Two-sided %s CI, reference only"), conf_txt))
-        vals <- c(vals, fmt_ic(r$ic_bilateral[1], r$ic_bilateral[2], dig_par))
+        itens <- c(itens, item_decisao, sprintf(tr("6. IC %s bilateral, só referência", "6. Two-sided %s CI, reference only"), conf_txt))
+        vals <- c(vals, val_decisao, fmt_ic(r$ic_bilateral[1], r$ic_bilateral[2], dig_par))
       } else {
-        itens <- c(itens, sprintf(tr("5. IC %s bilateral correspondente", "5. Matching two-sided %s CI"), conf_txt))
-        vals <- c(vals, fmt_ic(r$ic_bilateral[1], r$ic_bilateral[2], dig_par))
+        itens <- c(itens, item_decisao, sprintf(tr("6. IC %s bilateral correspondente", "6. Matching two-sided %s CI"), conf_txt))
+        vals <- c(vals, val_decisao, fmt_ic(r$ic_bilateral[1], r$ic_bilateral[2], dig_par))
       }
 
       # No teste unilateral, o dual é um limite de confiança unilateral (Casella & Berger, Teorema 9.2.2)
@@ -666,9 +672,9 @@ mod_passos_valor_p_server <- function(id, modo = shiny::reactive("light")) {
           sprintf("%s ≤ %s", par_simb, fmt_num(lim[2], dig_par + 1))
         }
         rot_lim <- if (identical(r$tipo, "prop")) {
-          sprintf(tr("5b. Limite unilateral %s (Wilson), dual do teste Z", "5b. One-sided %s bound (Wilson), dual of the Z test"), conf_txt)
+          sprintf(tr("6b. Limite unilateral %s (Wilson), dual do teste Z", "6b. One-sided %s bound (Wilson), dual of the Z test"), conf_txt)
         } else {
-          sprintf(tr("5b. Limite unilateral %s, dual do teste", "5b. One-sided %s bound, dual of the test"), conf_txt)
+          sprintf(tr("6b. Limite unilateral %s, dual do teste", "6b. One-sided %s bound, dual of the test"), conf_txt)
         }
         itens <- c(itens, rot_lim)
         vals <- c(vals, lim_txt)

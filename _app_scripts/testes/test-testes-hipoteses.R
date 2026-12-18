@@ -240,7 +240,8 @@ testthat::test_that("mod_passos_valor_p_server funciona nas 4 famílias, presets
     session$setInputs(alpha_t = 0.01)
     testthat::expect_identical(output$vb_dec, tr("Não rejeitar H₀", "Do not reject H₀"))
     testthat::expect_match(output$decisao_teste$html, tr("binomial exato", "exact binomial"), fixed = TRUE)
-    testthat::expect_match(output$tabela_teste$html, "5b.", fixed = TRUE)
+    testthat::expect_match(output$tabela_teste$html, "6b.", fixed = TRUE)
+    testthat::expect_match(output$tabela_teste$html, tr("5. Decisão", "5. Decision"), fixed = TRUE)
 
     # Alternar para qui-quadrado de variância
     session$setInputs(tipo_t = "var_qui2", alt = "bilateral", alpha_t = 0.05)
