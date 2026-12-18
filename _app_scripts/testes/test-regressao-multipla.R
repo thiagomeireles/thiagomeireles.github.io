@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  test-regressao-multipla.R (testes do app Regressão linear múltipla)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-18
+# Atualizado: 2026-12-18 (v0.3)
 #
 # Entrada:
 #   - _app_scripts/apps/comum/utilitarios.R
@@ -47,6 +47,27 @@ testthat::test_that("Aba 2: Teste F em SSR e R² coincidem e reparametrização 
   testthat::expect_equal(r_eq$t_theta^2, r_eq$f_ssr, tolerance = 1e-11)
 })
 
+testthat::test_that("Aba 2: padrão da UI mostra t individuais não significativos e F conjunto significativo", {
+  df <- simular_inferencia_k(n = 50L, beta1 = 0.6, beta2 = 0.4, rho_12 = 0.96, base_z = gerar_base_padrao(300L, 5L, 2027L))
+  r <- calcular_teste_f_restricao(df, excluidas = c("x1", "x2"))
+  testthat::expect_true(all(r$coefs$p_val[2:3] > 0.10))
+  testthat::expect_true(r$p_val < 1e-4)
+  testthat::expect_equal(r$alpha, 0.05)
+
+  # "Depois baixe ρ₁₂ para 0,50": os dois t passam a rejeitar
+  df_50 <- simular_inferencia_k(n = 50L, beta1 = 0.6, beta2 = 0.4, rho_12 = 0.50, base_z = gerar_base_padrao(300L, 5L, 2027L))
+  r_50 <- calcular_teste_f_restricao(df_50, excluidas = c("x1", "x2"))
+  testthat::expect_true(all(r_50$coefs$p_val[2:3] < 0.05))
+
+  # "cerca de três de cada quatro" amostras novas repetem o padrão
+  freq <- mean(purrr::map_lgl(2028:2227, \(sd) {
+    d <- simular_inferencia_k(n = 50L, beta1 = 0.6, beta2 = 0.4, rho_12 = 0.96, base_z = gerar_base_padrao(300L, 5L, sd))
+    rr <- calcular_teste_f_restricao(d, excluidas = c("x1", "x2"))
+    all(rr$coefs$p_val[2:3] > 0.05) && rr$p_val < 0.01
+  }))
+  testthat::expect_true(freq > 0.65 && freq < 0.85)
+})
+
 testthat::test_that("Aba 3: VIF, influência e centragem em quadrática/interação", {
   df_base <- simular_vif_diag(n = 60L, rho_12 = 0.90, incluir_inf = FALSE)
   r_base <- calcular_vif_e_diag(df_base)
@@ -62,6 +83,17 @@ testthat::test_that("Aba 3: VIF, influência e centragem em quadrática/interaç
   testthat::expect_equal(q_raw$r2, q_cen$r2, tolerance = 1e-12)
   testthat::expect_equal(q_raw$tabela$estimativa[5L], q_cen$tabela$estimativa[5L], tolerance = 1e-12)
   testthat::expect_true(q_cen$tabela$vif[2L] < q_raw$tabela$vif[2L])
+
+  # Vértice em X̄₂, na escala de X₁: não muda com a centragem
+  testthat::expect_equal(q_raw$vertice, q_cen$vertice, tolerance = 1e-10)
+  testthat::expect_equal(round(q_raw$vertice, 2), 1.94)
+  testthat::expect_equal(q_raw$curvas$y_hat, q_cen$curvas$y_hat, tolerance = 1e-10)
+
+  # Elipse: VIF do próprio desenho; a soma b₁ + b₂ é bem mais precisa que b₁
+  el <- simular_elipse_vif(n = 60L, rho_12 = 0.88)
+  testthat::expect_equal(round(attr(el, "vif"), 2), 4.95)
+  testthat::expect_true(stats::sd(el$soma) < 0.5 * stats::sd(el$b1))
+  testthat::expect_true(stats::cor(el$b1, el$b2) < -0.8)
 })
 
 testthat::test_that("Aba 4: Chow, HC0-HC3, mau controle/colisor e Ridge", {
@@ -80,6 +112,8 @@ testthat::test_that("Aba 4: Chow, HC0-HC3, mau controle/colisor e Ridge", {
 
   d_col <- simular_mau_controle(tipo = "colisor")
   testthat::expect_true(abs(d_col$com_ctrl - 1.0) > abs(d_col$sem_ctrl - 1.0))
+  testthat::expect_equal(c(d_bom$sigla, d_mau$sigla, d_col$sigla), c("C", "M", "K"))
+  testthat::expect_equal(rc$f_chow, stats::anova(rc$mod_pool, rc$mod_full)$F[2L], tolerance = 1e-10)
 
   rr0 <- simular_selecao_ridge(lambda = 0)
   rr10 <- simular_selecao_ridge(lambda = 15)
@@ -107,11 +141,14 @@ testthat::test_that("Módulos Shiny rodam sem erro via testServer (claro e escur
   })
 
   shiny::testServer(mod_inferencia_conjunta_server, args = list(modo = modo_rv), {
-    session$setInputs(n = 80L, rho_12 = 0.90, beta1 = 0.8, beta2 = 0.7, beta3 = 0.0, tipo_teste = "conjunta_12", alpha = "0.05")
+    session$setInputs(n = 50L, rho_12 = 0.96, beta1 = 0.6, beta2 = 0.4, beta3 = 0.0, tipo_teste = "conjunta_12", alpha = "0.05")
     session$flushReact()
     session$elapse(300)
     session$flushReact()
     testthat::expect_true(nzchar(output$vb_f))
+    testthat::expect_true(!is.null(output$grafico_f))
+    rotulos_f <- ggplot2::last_plot()$labels
+    testthat::expect_true(grepl("F", rotulos_f$subtitle))
 
     session$setInputs(tipo_teste = "igualdade_12", alpha = "0.01")
     session$flushReact()
@@ -125,19 +162,31 @@ testthat::test_that("Módulos Shiny rodam sem erro via testServer (claro e escur
     session$flushReact()
     session$elapse(300)
     session$flushReact()
-    testthat::expect_true(nzchar(output$vb_vif))
+    testthat::expect_true(grepl(" / ", output$vb_vif))
 
     session$setInputs(submodo = "influencia", incluir_inf = TRUE, x_inf = 4.5, y_inf = -4.0)
     session$flushReact()
     session$elapse(300)
     session$flushReact()
     testthat::expect_true(!is.null(output$grafico_diag))
+    testthat::expect_true(grepl("DFBETAS", as.character(output$tabela_diag$html)))
+    testthat::expect_true(grepl("60 *", as.character(output$tabela_diag$html), fixed = TRUE))
+
+    session$setInputs(submodo = "nao_linear", centrar = FALSE)
+    session$flushReact()
+    session$elapse(300)
+    session$flushReact()
+    testthat::expect_equal(output$vb_vif, paste(fmt_num(6.210414, 2), "/", fmt_num(4.015295, 2)))
+    testthat::expect_equal(output$vb_diag, "—")
 
     session$setInputs(submodo = "nao_linear", centrar = TRUE)
     session$flushReact()
     session$elapse(300)
     session$flushReact()
     testthat::expect_true(grepl("u1", as.character(output$tabela_diag$html)))
+    testthat::expect_equal(output$vb_vif, paste(fmt_num(1.077134, 2), "/", fmt_num(1.050753, 2)))
+    testthat::expect_true(!is.null(output$grafico_diag))
+    testthat::expect_true(grepl(fmt_num(1.942741, 2), ggplot2::last_plot()$labels$subtitle, fixed = TRUE))
   })
 
   shiny::testServer(mod_alem_multipla_server, args = list(modo = modo_rv), {
@@ -146,6 +195,21 @@ testthat::test_that("Módulos Shiny rodam sem erro via testServer (claro e escur
     session$elapse(300)
     session$flushReact()
     testthat::expect_true(!is.null(output$grafico_alem))
+    sub_chow <- ggplot2::last_plot()$labels$subtitle
+    testthat::expect_true(grepl("(2, 116)", sub_chow, fixed = TRUE))
+    if (identical(idioma_teste, "en")) testthat::expect_false(grepl("de Chow|valor-p", sub_chow))
+
+    session$setInputs(topico = "dag")
+    session$flushReact()
+    session$elapse(300)
+    session$flushReact()
+    testthat::expect_true(grepl("D + K", as.character(output$tabela_alem$html), fixed = TRUE))
+
+    session$setInputs(topico = "ridge")
+    session$flushReact()
+    session$elapse(300)
+    session$flushReact()
+    testthat::expect_true(grepl(tr("removida", "dropped"), as.character(output$tabela_alem$html), fixed = TRUE))
 
     purrr::walk(c("hc", "dag", "ridge"), \(tp) {
       session$setInputs(topico = tp)
@@ -166,5 +230,7 @@ if (identical(idioma_teste, "en")) {
       mod_alem_multipla_ui("d")
     ))
     testthat::expect_false(grepl("[áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ]", html_ui))
+    # Vírgula decimal também denuncia texto em português (ex.: rótulos de α)
+    testthat::expect_false(grepl("0,0", html_ui, fixed = TRUE))
   })
 }

@@ -18,19 +18,19 @@ mod_inferencia_conjunta_ui <- function(id) {
       width = 310,
       shiny::sliderInput(
         ns("n"), tr("Tamanho da amostra (n)", "Sample size (n)"),
-        min = 30L, max = 300L, value = 80L, step = 10L
+        min = 30L, max = 300L, value = 50L, step = 10L
       ),
       shiny::sliderInput(
         ns("rho_12"), tr("Correlação entre X₁ e X₂ (ρ₁₂)", "Correlation between X₁ and X₂ (ρ₁₂)"),
-        min = 0.0, max = 0.96, value = 0.90, step = 0.02
+        min = 0.0, max = 0.96, value = 0.96, step = 0.02
       ),
       shiny::sliderInput(
         ns("beta1"), tr("β₁ verdadeiro", "True β₁"),
-        min = -1.5, max = 2.0, value = 0.8, step = 0.1
+        min = -1.5, max = 2.0, value = 0.6, step = 0.1
       ),
       shiny::sliderInput(
         ns("beta2"), tr("β₂ verdadeiro", "True β₂"),
-        min = -1.5, max = 2.0, value = 0.7, step = 0.1
+        min = -1.5, max = 2.0, value = 0.4, step = 0.1
       ),
       shiny::sliderInput(
         ns("beta3"), tr("β₃ verdadeiro (X₃)", "True β₃ (X₃)"),
@@ -43,7 +43,7 @@ mod_inferencia_conjunta_ui <- function(id) {
           c("conjunta_12", "conjunta_34", "igualdade_12"),
           c(
             tr("Exclusão conjunta: β₁ = β₂ = 0", "Joint exclusion: β₁ = β₂ = 0"),
-            tr("Exclusão de ruído: β₃ = β₄ = 0", "Noise exclusion: β₃ = β₄ = 0"),
+            tr("Exclusão de X₃ e X₄: β₃ = β₄ = 0", "Exclusion of X₃ and X₄: β₃ = β₄ = 0"),
             tr("Igualdade linear: β₁ = β₂", "Linear equality: β₁ = β₂")
           )
         ),
@@ -51,7 +51,10 @@ mod_inferencia_conjunta_ui <- function(id) {
       ),
       shiny::selectInput(
         ns("alpha"), tr("Nível de significância (α)", "Significance level (α)"),
-        choices = c("0,01 (1%)" = "0.01", "0,05 (5%)" = "0.05", "0,10 (10%)" = "0.10"),
+        choices = stats::setNames(
+          c("0.01", "0.05", "0.10"),
+          c(tr("0,01 (1%)", "0.01 (1%)"), tr("0,05 (5%)", "0.05 (5%)"), tr("0,10 (10%)", "0.10 (10%)"))
+        ),
         selected = "0.05"
       ),
       shiny::actionButton(ns("sortear"), tr("Nova amostra", "New sample"), class = "btn-outline-primary w-100")
@@ -93,16 +96,16 @@ mod_inferencia_conjunta_ui <- function(id) {
         bslib::card_header(rotulo_entenda()),
         bslib::card_body(
           shiny::p(tr(
-            "Sob as suposições do Modelo Linear Clássico (MLR.1–MLR.6), cada coeficiente individual segue distribuição t com n − k − 1 graus de liberdade, enquanto q restrições lineares conjuntas seguem F(q, n − k − 1) (Wooldridge, cap. 4; Agresti e Finlay, seções 11.4 e 11.6).",
-            "Under the Classical Linear Model assumptions (MLR.1–MLR.6), each individual coefficient follows a t distribution with n − k − 1 degrees of freedom, while q joint linear restrictions follow F(q, n − k − 1) (Wooldridge, ch. 4; Agresti & Finlay, secs. 11.4 and 11.6)."
+            "Sob as suposições do Modelo Linear Clássico (MLR.1–MLR.6), a razão (β̂ⱼ − βⱼ) / ep(β̂ⱼ) segue distribuição t com n − k − 1 graus de liberdade, e a estatística F de q restrições lineares segue F(q, n − k − 1) sob H₀ (Wooldridge, seções 4.2 e 4.5; Agresti e Finlay, seções 11.4 e 11.6). Aqui k = 4 regressores. A igualdade β₁ = β₂ vira um teste t de θ = β₁ − β₂ ao reescrever o modelo com X₁ + X₂ como regressor (Wooldridge, seção 4.4); com q = 1, F = t².",
+            "Under the Classical Linear Model assumptions (MLR.1–MLR.6), the ratio (β̂ⱼ − βⱼ) / se(β̂ⱼ) follows a t distribution with n − k − 1 degrees of freedom, and the F statistic for q linear restrictions follows F(q, n − k − 1) under H₀ (Wooldridge, secs. 4.2 and 4.5; Agresti & Finlay, secs. 11.4 and 11.6). Here k = 4 regressors. The equality β₁ = β₂ becomes a t test of θ = β₁ − β₂ once the model is rewritten with X₁ + X₂ as a regressor (Wooldridge, sec. 4.4); with q = 1, F = t²."
           )),
           shiny::p(tr(
-            "Quando X₁ e X₂ são muito correlacionados (ρ₁₂ = 0,90), os testes t individuais podem falhar em rejeitar β₁ = 0 e β₂ = 0 isoladamente mesmo quando o teste F conjunto rejeita β₁ = β₂ = 0 com folga.",
-            "When X₁ and X₂ are strongly correlated (ρ₁₂ = 0.90), individual t tests may fail to reject β₁ = 0 and β₂ = 0 separately even while the joint F test strongly rejects β₁ = β₂ = 0."
+            "Quando X₁ e X₂ são muito correlacionados, os testes t podem não rejeitar β₁ = 0 nem β₂ = 0, cada um isolado, enquanto o F conjunto rejeita β₁ = β₂ = 0 com folga: os dados dizem que o par importa, mas não conseguem separar a contribuição de cada um. Agresti e Finlay (seção 14.3) listam esse padrão como sinal de multicolinearidade.",
+            "When X₁ and X₂ are highly correlated, the t tests may fail to reject β₁ = 0 or β₂ = 0, each on its own, while the joint F test rejects β₁ = β₂ = 0 comfortably: the data say the pair matters but cannot split the contribution of each. Agresti and Finlay (sec. 14.3) list this pattern as a sign of multicollinearity."
           )),
           shiny::p(shiny::strong(tr("Experimente: ", "Try it: ")), tr(
-            "com ρ₁₂ = 0,90 e β₁ = 0,8, β₂ = 0,7, observe os valores-p dos testes t individuais na tabela e compare com o teste F conjunto β₁ = β₂ = 0.",
-            "with ρ₁₂ = 0.90 and β₁ = 0.8, β₂ = 0.7, inspect the individual t-test p-values in the table and compare them with the joint F test β₁ = β₂ = 0."
+            "na amostra inicial (n = 50, ρ₁₂ = 0,96, β₁ = 0,6, β₂ = 0,4), os valores-p dos testes t de X₁ e X₂ ficam acima de 0,10, e o F conjunto fica abaixo de 0,0001. Sorteie novas amostras: o padrão se repete em cerca de três de cada quatro. Depois baixe ρ₁₂ para 0,50 e veja os testes t passarem a rejeitar.",
+            "in the initial sample (n = 50, ρ₁₂ = 0.96, β₁ = 0.6, β₂ = 0.4), the t-test p-values for X₁ and X₂ stay above 0.10, while the joint F test is below 0.0001. Draw new samples: the pattern repeats in about three out of four. Then lower ρ₁₂ to 0.50 and watch the t tests start rejecting."
           ))
         )
       ),
@@ -115,8 +118,8 @@ mod_inferencia_conjunta_ui <- function(id) {
               "The SSR and R² forms of the F test require the exact same n observations in both restricted and unrestricted models (watch out for missing values, Wooldridge, Ex. 4.9)."
             ),
             tr(
-              "R² nunca cai ao incluir variáveis irrelevantes (como X₄ aqui); o R² ajustado penaliza os graus de liberdade, mas só aumenta se |t| > 1.",
-              "R² never drops when adding irrelevant variables (like X₄ here); adjusted R² penalizes degrees of freedom, increasing only if |t| > 1."
+              "R² nunca cai ao incluir variáveis irrelevantes (como X₄ aqui). O R² ajustado penaliza os graus de liberdade: ao incluir uma variável, ele só aumenta se |t| > 1; ao incluir um grupo, só se F > 1 (Wooldridge, seção 6.3).",
+              "R² never drops when adding irrelevant variables (like X₄ here). Adjusted R² penalizes degrees of freedom: adding one variable raises it only if |t| > 1, and adding a group only if F > 1 (Wooldridge, sec. 6.3)."
             )
           ),
           c(tr("Mesma amostra", "Same sample"), tr("R² vs. R² ajustado", "R² vs. adjusted R²"))
@@ -176,7 +179,11 @@ mod_inferencia_conjunta_server <- function(id, modo) {
       m <- modo()
       pal <- paleta_modo(m)
 
-      x_max <- max(r$f_crit * 1.6, r$f_ssr * 1.15, 5)
+      # A janela segue a distribuição F (até o quantil 99,9%), não o F observado:
+      # com F = 90 a curva ficaria espremida no canto esquerdo.
+      x_max <- max(stats::qf(0.999, r$q, r$df_ur), r$f_crit * 1.5, 5)
+      fora <- r$f_ssr > x_max
+      if (!fora) x_max <- max(x_max, r$f_ssr * 1.15)
       grade <- sort(unique(c(seq(0.01, x_max, length.out = 300L), r$f_crit)))
       dens <- stats::df(grade, df1 = r$q, df2 = r$df_ur)
       df_curva <- data.frame(x = grade, y = dens, stringsAsFactors = FALSE)
@@ -188,11 +195,26 @@ mod_inferencia_conjunta_server <- function(id, modo) {
         tr("Não rejeita H₀ ao nível α", "Fails to reject H₀ at level α")
       }
 
+      linha_obs <- if (fora) {
+        list(
+          ggplot2::annotate(
+            "segment", x = x_max * 0.80, xend = x_max * 0.985, y = max(dens) * 0.5, yend = max(dens) * 0.5,
+            colour = pal$linha, linewidth = 1.1, arrow = grid::arrow(length = grid::unit(0.25, "cm"))
+          ),
+          ggplot2::annotate(
+            "text", x = x_max * 0.985, y = max(dens) * 0.6, hjust = 1, colour = pal$linha, size = 4.2,
+            label = sprintf(tr("F observado = %s, fora da escala", "Observed F = %s, off the scale"), fmt_num(r$f_ssr, 2))
+          )
+        )
+      } else {
+        ggplot2::geom_vline(xintercept = r$f_ssr, colour = pal$linha, linewidth = 1.1)
+      }
+
       ggplot2::ggplot(df_curva, ggplot2::aes(x = x, y = y)) +
         ggplot2::geom_area(data = df_rej, fill = pal$referencia, alpha = 0.28) +
         ggplot2::geom_line(colour = pal$destaque, linewidth = 1.1) +
         ggplot2::geom_vline(xintercept = r$f_crit, linetype = "dashed", colour = pal$referencia, linewidth = 0.9) +
-        ggplot2::geom_vline(xintercept = r$f_ssr, colour = pal$linha, linewidth = 1.1) +
+        linha_obs +
         ggplot2::labs(
           title = sprintf("F(%d, %d) — %s", r$q, r$df_ur, decisao),
           subtitle = sprintf(
@@ -214,7 +236,7 @@ mod_inferencia_conjunta_server <- function(id, modo) {
       r <- res()
       c_df <- r$coefs
       c_df$termo[c_df$termo == "(Intercept)"] <- tr("(Intercepto)", "(Intercept)")
-      nivel_ic <- round(100 * (1 - as.numeric(input$alpha)))
+      nivel_ic <- round(100 * (1 - r$alpha))
       df_out <- data.frame(
         Termo = c_df$termo,
         Est = fmt_num(c_df$estimativa, 3),
@@ -225,7 +247,7 @@ mod_inferencia_conjunta_server <- function(id, modo) {
         stringsAsFactors = FALSE
       )
       if (isTRUE(r$testar_igualdade)) {
-        t_crit <- stats::qt(1 - as.numeric(input$alpha) / 2, df = r$df_ur)
+        t_crit <- stats::qt(1 - r$alpha / 2, df = r$df_ur)
         linha_rest <- data.frame(
           Termo = tr("Restrição θ = β₁ − β₂", "Restriction θ = β₁ − β₂"),
           Est = fmt_num(r$theta_hat, 3),

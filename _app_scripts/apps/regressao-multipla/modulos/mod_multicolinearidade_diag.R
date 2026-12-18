@@ -97,12 +97,12 @@ mod_multicolinearidade_diag_ui <- function(id) {
         bslib::card_header(rotulo_entenda()),
         bslib::card_body(
           shiny::p(tr(
-            "O Fator de Inflação da Variância VIFⱼ = 1 / (1 − Rⱼ²) mede quanto a variância de β̂ⱼ cresce pela correlação linear entre os regressores (Wooldridge, eq. 3.51; Agresti e Finlay, seção 14.3). Alta colinearidade alonga a elipse de confiança de (β̂₁, β̂₂), mas não gera viés.",
-            "The Variance Inflation Factor VIFⱼ = 1 / (1 − Rⱼ²) measures how much the variance of β̂ⱼ inflates due to linear correlation among regressors (Wooldridge, eq. 3.51; Agresti & Finlay, sec. 14.3). High collinearity stretches the confidence ellipse of (β̂₁, β̂₂), without causing bias."
+            "O Fator de Inflação da Variância VIFⱼ = 1 / (1 − Rⱼ²) mede quanto a variância de β̂ⱼ cresce pela correlação linear entre os regressores (Wooldridge, eq. 3.51 e p. 98; Agresti e Finlay, seção 14.3). Colinearidade alta alonga a nuvem de (β̂₁, β̂₂) ao longo de uma diagonal, mas não gera viés. Com correlação positiva entre X₁ e X₂, as estimativas andam em sentidos opostos e a soma β̂₁ + β̂₂ continua precisa (McElreath, seção 6.1.1).",
+            "The Variance Inflation Factor VIFⱼ = 1 / (1 − Rⱼ²) measures how much the variance of β̂ⱼ inflates due to linear correlation among regressors (Wooldridge, eq. 3.51 and p. 98; Agresti & Finlay, sec. 14.3). High collinearity stretches the cloud of (β̂₁, β̂₂) along a diagonal without causing bias. With positively correlated X₁ and X₂, the estimates move in opposite directions and the sum β̂₁ + β̂₂ stays precise (McElreath, sec. 6.1.1)."
           )),
           shiny::p(tr(
-            "Na análise de influência, pontos com alta alavancagem (hᵢᵢ > 3p/n) e resíduo estudentizado grande (|rᵢ| > 3) distorcem os coeficientes estimados (distância de Cook e DFBETAS, Agresti e Finlay, seção 14.2). Em modelos quadráticos ou com interação, centrar Xᵢ − X̄ᵢ reduz o VIF artificial sem alterar a curvatura ou β̂₃.",
-            "In influence diagnostics, points with high leverage (hᵢᵢ > 3p/n) and large studentized residuals (|rᵢ| > 3) distort estimated slopes (Cook's distance and DFBETAS, Agresti & Finlay, sec. 14.2). In quadratic or interaction models, mean-centering Xᵢ − X̄ᵢ reduces artificial VIF without changing curvature or β̂₃."
+            "Na análise de influência, um ponto pesa nas estimativas quando combina alavancagem alta (hᵢᵢ > 3p/n, com p parâmetros contando o intercepto) com resíduo estudentizado grande (|rᵢ| acima de cerca de 3); só um dos dois não basta. A distância de Cook resume o efeito em todos os valores ajustados e o DFBETAS padronizado acima de 1 aponta influência num coeficiente (Agresti e Finlay, seção 14.2). Em modelos quadráticos ou com interação, centrar Xᵢ − X̄ᵢ reduz o VIF artificial sem alterar a curvatura, a interação, o ajuste nem o vértice (Agresti e Finlay, seções 11.5 e 14.3).",
+            "In influence diagnostics, a point weighs on the estimates when it combines high leverage (hᵢᵢ > 3p/n, with p parameters including the intercept) with a large studentized residual (|rᵢ| above about 3); either one alone is not enough. Cook's distance summarizes the effect on all fitted values, and a standardized DFBETAS above 1 flags influence on one coefficient (Agresti & Finlay, sec. 14.2). In quadratic or interaction models, mean-centering Xᵢ − X̄ᵢ reduces artificial VIF without changing the curvature, the interaction, the fit or the vertex (Agresti & Finlay, secs. 11.5 and 14.3)."
           ))
         )
       ),
@@ -111,12 +111,12 @@ mod_multicolinearidade_diag_ui <- function(id) {
         stats::setNames(
           list(
             tr(
-              "Remover um controle importante apenas por VIF > 10 pode introduzir viés de variável omitida; se o foco é outro regressor, VIF alto entre controles não prejudica β̂₁ (Wooldridge, seção 3.4).",
-              "Dropping an important control solely because VIF > 10 can introduce omitted variable bias; if another regressor is the focus, high VIF among controls does not harm β̂₁ (Wooldridge, sec. 3.4)."
+              "O corte 10 é convenção, não teste (Wooldridge, p. 98). Remover um controle importante só por VIF alto pode introduzir viés de variável omitida; se o interesse está em X₁, o VIF dos controles pode ser ignorado (Wooldridge, seção 3.4; Agresti e Finlay, seção 14.3).",
+              "The cutoff of 10 is a convention, not a test (Wooldridge, p. 98). Dropping an important control only because of a high VIF can introduce omitted variable bias; if X₁ is the focus, the controls' VIFs can be ignored (Wooldridge, sec. 3.4; Agresti & Finlay, sec. 14.3)."
             ),
             tr(
-              "Amostra pequena (SSTⱼ pequeno) infla o erro-padrão exatamente como Rⱼ² alto (Wooldridge, seção 3.4).",
-              "Small sample size (small SSTⱼ) inflates standard errors in the exact same way as high Rⱼ² (Wooldridge, sec. 3.4)."
+              "Pela eq. 3.51, Var(β̂ⱼ) = σ² / [SSTⱼ(1 − Rⱼ²)]: amostra pequena (SSTⱼ pequeno) infla a variância do mesmo modo que Rⱼ² alto (Wooldridge, seção 3.4).",
+              "By eq. 3.51, Var(β̂ⱼ) = σ² / [SSTⱼ(1 − Rⱼ²)]: a small sample (small SSTⱼ) inflates the variance just as a high Rⱼ² does (Wooldridge, sec. 3.4)."
             )
           ),
           c("VIF > 10", tr("Micronumerosidade", "Micronumerosity"))
@@ -180,11 +180,14 @@ mod_multicolinearidade_diag_server <- function(id, modo) {
     output$vb_vif <- shiny::renderText({
       if (identical(input$submodo, "nao_linear")) {
         tab <- res_quad()$tabela
-        sprintf("%s / %s", fmt_num(tab$vif[2L], 2), fmt_num(tab$vif[3L], 2))
+        vif_x1 <- tab$vif[tab$termo %in% c("x1", "u1")]
+        vif_x2 <- tab$vif[tab$termo %in% c("x2", "u2")]
       } else {
         v <- res_vif_diag()$vifs
-        fmt_num(v$vif[1L], 2)
+        vif_x1 <- v$vif[v$variavel == "x1"]
+        vif_x2 <- v$vif[v$variavel == "x2"]
       }
+      sprintf("%s / %s", fmt_num(vif_x1, 2), fmt_num(vif_x2, 2))
     })
 
     output$vb_r2 <- shiny::renderText({
@@ -192,6 +195,7 @@ mod_multicolinearidade_diag_server <- function(id, modo) {
     })
 
     output$vb_diag <- shiny::renderText({
+      if (identical(input$submodo, "nao_linear")) return("—")
       r <- res_vif_diag()
       sprintf("%s / %s", fmt_num(r$h_corte, 3), fmt_num(max(r$diag$cook_d), 3))
     })
@@ -200,7 +204,7 @@ mod_multicolinearidade_diag_server <- function(id, modo) {
       switch(input$submodo,
         vif = tr("Distribuição amostral conjunta de (β̂₁, β̂₂) em 200 réplicas", "Joint sampling distribution of (β̂₁, β̂₂) across 200 replications"),
         influencia = tr("Alavancagem (hᵢᵢ) vs. resíduo estudentizado e distância de Cook", "Leverage (hᵢᵢ) vs. studentized residual and Cook's distance"),
-        nao_linear = tr("Superfície quadrática e interação (X₁ vs. Y ajustado)", "Quadratic and interaction fit (X₁ vs. fitted Y)")
+        nao_linear = tr("Curvas ajustadas pelo modelo quadrático com interação", "Fitted curves from the quadratic model with interaction")
       )
     })
 
@@ -213,14 +217,16 @@ mod_multicolinearidade_diag_server <- function(id, modo) {
         el <- res_elipse()
         ggplot2::ggplot(el, ggplot2::aes(x = b1, y = b2)) +
           ggplot2::geom_point(colour = pal$destaque, alpha = 0.65, size = 2.0) +
-          ggplot2::annotate("point", x = 1.0, y = 1.0, colour = pal$referencia, size = 4.0, shape = 18) +
           ggplot2::geom_abline(intercept = 2.0, slope = -1.0, linetype = "dashed", colour = pal$apoio, linewidth = 0.9) +
+          ggplot2::annotate("point", x = 1.0, y = 1.0, colour = pal$fundo, size = 8.0, shape = 18) +
+          ggplot2::annotate("point", x = 1.0, y = 1.0, colour = pal$referencia, size = 6.0, shape = 18) +
           ggplot2::labs(
             title = tr("Elipse de (b₁, b₂) sob colinearidade", "Sampling ellipse of (b₁, b₂) under collinearity"),
             subtitle = sprintf(
-              tr("ρ₁₂ = %s  |  VIF = %s  |  β₁ + β₂ = 2 permanece bem estimado",
-                 "ρ₁₂ = %s  |  VIF = %s  |  β₁ + β₂ = 2 remains tightly estimated"),
-              fmt_num(input$rho_12, 2), fmt_num(res_vif_diag()$vifs$vif[1L], 2)
+              tr("ρ₁₂ = %s  |  VIF = %s  |  DP(b₁) = %s, DP(b₁ + b₂) = %s",
+                 "ρ₁₂ = %s  |  VIF = %s  |  SD(b₁) = %s, SD(b₁ + b₂) = %s"),
+              fmt_num(params_elipse_deb()$rho_12, 2), fmt_num(attr(el, "vif"), 2),
+              fmt_num(stats::sd(el$b1), 3), fmt_num(stats::sd(el$soma), 3)
             ),
             x = expression(hat(beta)[1]), y = expression(hat(beta)[2]),
             caption = com_cores(tr("Losango {referencia} = verdadeiro (1, 1); tracejado {apoio}: b₁ + b₂ = 2", "{Referencia} diamond = truth (1, 1); {apoio} dashed: b₁ + b₂ = 2"), m)
@@ -247,17 +253,20 @@ mod_multicolinearidade_diag_server <- function(id, modo) {
           tema_grafico(m)
       } else {
         rq <- res_quad()
+        rotulos_x2 <- c(baixo = tr("X₂ baixo", "Low X₂"), alto = tr("X₂ alto", "High X₂"))
         d <- rq$df
-        d$grupo_x2 <- ifelse(d$x2 >= stats::median(d$x2), tr("X₂ alto", "High X₂"), tr("X₂ baixo", "Low X₂"))
-        ggplot2::ggplot(d, ggplot2::aes(x = x1, y = y, colour = grupo_x2)) +
-          ggplot2::geom_point(alpha = 0.72, size = 2.0) +
-          ggplot2::geom_smooth(method = "lm", formula = y ~ stats::poly(x, 2, raw = TRUE), se = FALSE, linewidth = 1.1) +
-          ggplot2::scale_colour_manual(values = c(pal$destaque, pal$referencia)) +
+        d$grupo <- factor(rotulos_x2[d$grupo], levels = rotulos_x2)
+        cv <- rq$curvas
+        cv$grupo <- factor(rotulos_x2[cv$grupo], levels = rotulos_x2)
+        ggplot2::ggplot(d, ggplot2::aes(x = x1, y = y, colour = grupo)) +
+          ggplot2::geom_point(alpha = 0.6, size = 2.0) +
+          ggplot2::geom_line(data = cv, ggplot2::aes(x = x1, y = y_hat), linewidth = 1.2) +
+          ggplot2::scale_colour_manual(values = stats::setNames(c(pal$destaque, pal$referencia), rotulos_x2)) +
           ggplot2::labs(
             title = tr("Curvatura quadrática e interação por faixa de X₂", "Quadratic curvature and interaction by X₂ level"),
-            subtitle = if (is.finite(rq$vertice)) sprintf(tr("Vértice estimado = %s", "Estimated vertex = %s"), fmt_num(rq$vertice, 2)) else "",
+            subtitle = if (is.finite(rq$vertice)) sprintf(tr("Vértice com X₂ na média = %s (igual com ou sem centragem)", "Vertex with X₂ at its mean = %s (same with or without centering)"), fmt_num(rq$vertice, 2)) else "",
             x = "X₁", y = "Y",
-            caption = com_cores(tr("Cores por mediana de X₂ ({destaque} vs. {referencia}); centragem não muda o ajuste", "Colors by median of X₂ ({destaque} vs. {referencia}); centering preserves fit"), m)
+            caption = com_cores(tr("Curvas do modelo na média de X₂ de cada metade ({destaque} vs. {referencia})", "Model curves at the mean X₂ of each half ({destaque} vs. {referencia})"), m)
           ) +
           tema_grafico(m) +
           ggplot2::theme(legend.position = "bottom", legend.title = ggplot2::element_blank())
@@ -280,6 +289,23 @@ mod_multicolinearidade_diag_server <- function(id, modo) {
           stringsAsFactors = FALSE
         )
         names(df_out) <- c(tr("Termo", "Term"), tr("Estimativa", "Estimate"), tr("EP", "SE"), tr("Valor-p", "p-value"), "VIF")
+        tabela_html(df_out, c("", "num", "num", "num", "num"))
+      } else if (identical(input$submodo, "influencia")) {
+        r <- res_vif_diag()
+        d <- r$diag[order(-r$diag$cook_d), , drop = FALSE][seq_len(min(5L, nrow(r$diag))), , drop = FALSE]
+        df_out <- data.frame(
+          Obs = ifelse(d$influente, paste0(d$id, " *"), as.character(d$id)),
+          h = fmt_num(d$h_ii, 3),
+          r = fmt_num(d$r_stud, 2),
+          Cook = fmt_num(d$cook_d, 3),
+          DFB = fmt_num(d$dfb_max, 2),
+          stringsAsFactors = FALSE
+        )
+        names(df_out) <- c(
+          tr("Obs. (* = discrepante)", "Obs. (* = discrepant)"), "hᵢᵢ",
+          tr("rᵢ estudentizado", "Studentized rᵢ"), "Cook D",
+          tr("Máx |DFBETAS|", "Max |DFBETAS|")
+        )
         tabela_html(df_out, c("", "num", "num", "num", "num"))
       } else {
         v <- res_vif_diag()$vifs

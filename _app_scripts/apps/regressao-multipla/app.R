@@ -23,7 +23,7 @@ c(list.files(pasta_comum, pattern = "\\.R$", full.names = TRUE), modulos) |>
 
 ui <- pagina_tema(
   titulo = tr("Regressão linear múltipla", "Multiple linear regression"),
-  versao = tr("0.2 (dezembro de 2026)", "0.2 (December 2026)"),
+  versao = tr("0.3 (dezembro de 2026)", "0.3 (December 2026)"),
   descricao = tr(
     paste(
       "Como especificar, estimar e diagnosticar modelos de regressão linear múltipla por mínimos quadrados ordinários (MQO):",
@@ -35,8 +35,8 @@ ui <- pagina_tema(
       "erros-padrão robustos HC₀–HC₃, bons controles versus maus controles e colisores, e seleção automática versus",
       "regularização Ridge. O conteúdo segue Agresti e Finlay (Statistical Methods for the Social Sciences, caps. 10, 11,",
       "13 e 14) e Wooldridge (Introductory Econometrics, caps. 3, 4, 6, 7, 8 e 9), com Angrist e Pischke (Mostly Harmless",
-      "Econometrics, caps. 3 e 8), McElreath (Statistical Rethinking, caps. 5 e 6), Frisch e Waugh (1933), Chow (1960), Cook",
-      "(1977), White (1980) e MacKinnon e White (1985)."
+      "Econometrics, caps. 3 e 8), McElreath (Statistical Rethinking, caps. 5 e 6), Frisch e Waugh (1933), Lovell (1963),",
+      "Chow (1960), Cook (1977), White (1980) e MacKinnon e White (1985)."
     ),
     paste(
       "How to specify, estimate and diagnose multiple linear regression models by ordinary least squares (OLS): ceteris",
@@ -48,8 +48,8 @@ ui <- pagina_tema(
       "HC₀–HC₃ robust standard errors, good controls versus bad controls and colliders, and stepwise selection versus Ridge",
       "shrinkage. Content follows Agresti and Finlay (Statistical Methods for the Social Sciences, chs. 10, 11, 13 and 14)",
       "and Wooldridge (Introductory Econometrics, chs. 3, 4, 6, 7, 8 and 9), with Angrist and Pischke (Mostly Harmless",
-      "Econometrics, chs. 3 and 8), McElreath (Statistical Rethinking, chs. 5 and 6), Frisch and Waugh (1933), Chow (1960), Cook",
-      "(1977), White (1980) and MacKinnon and White (1985)."
+      "Econometrics, chs. 3 and 8), McElreath (Statistical Rethinking, chs. 5 and 6), Frisch and Waugh (1933), Lovell (1963),",
+      "Chow (1960), Cook (1977), White (1980) and MacKinnon and White (1985)."
     )
   ),
   referencias = list(
@@ -72,6 +72,12 @@ ui <- pagina_tema(
       "Partial time regressions as compared with individual trends",
       "Econometrica", 1, "387–401", numero = 4,
       doi = "10.2307/1907330"
+    ),
+    referencia_artigo(
+      "Lovell, M. C.", 1963,
+      "Seasonal adjustment of economic time series and multiple regression analysis",
+      "Journal of the American Statistical Association", 58, "993–1010", numero = 304,
+      doi = "10.1080/01621459.1963.10480682"
     ),
     referencia_artigo(
       "MacKinnon, J. G., & White, H.", 1985,

@@ -53,9 +53,7 @@ gerar_base_padrao <- function(n_max = 300L, ncol_z = 5L, semente = 2026L) {
   })
 }
 
-# -----------------------------------------------------------------------------
 # Aba 1: Efeitos parciais, Frisch-Waugh-Lovell e OVB
-# -----------------------------------------------------------------------------
 
 presets_fwl <- function() {
   list(
@@ -71,8 +69,8 @@ presets_fwl <- function() {
       rotulo = tr("Associação espúria (causa comum)", "Spurious association (common cause)"),
       rho = 0.78, beta1 = 0.0, beta2 = 1.8, sigma = 1.0,
       nota = tr(
-        "Inspirado em McElreath (cap. 5): β₁ verdadeiro é zero, mas ρ(X₁, X₂) = 0,78 cria inclinação bivariada forte que some ao controlar X₂.",
-        "Inspired by McElreath (ch. 5): true β₁ is zero, yet ρ(X₁, X₂) = 0.78 creates a strong bivariate slope that vanishes once X₂ is controlled."
+        "Inspirado em McElreath (seção 5.1): β₁ verdadeiro é zero, mas ρ(X₁, X₂) = 0,78 cria inclinação bivariada forte que some ao controlar X₂.",
+        "Inspired by McElreath (sec. 5.1): true β₁ is zero, yet ρ(X₁, X₂) = 0.78 creates a strong bivariate slope that vanishes once X₂ is controlled."
       )
     ),
     mascarada = list(
@@ -162,12 +160,10 @@ calcular_fwl_ovb <- function(df) {
   )
 }
 
-# -----------------------------------------------------------------------------
 # Aba 2: Inferência, R² ajustado e Teste F de restrições múltiplas
-# -----------------------------------------------------------------------------
 
-simular_inferencia_k <- function(n = 80L, beta1 = 0.8, beta2 = 0.7, beta3 = 0.0, beta4 = 0.0,
-                                 rho_12 = 0.88, sigma = 1.2,
+simular_inferencia_k <- function(n = 50L, beta1 = 0.6, beta2 = 0.4, beta3 = 0.0, beta4 = 0.0,
+                                 rho_12 = 0.96, sigma = 1.2,
                                  base_z = gerar_base_padrao(300L, 5L, 2027L)) {
   n <- max(25L, min(as.integer(n), nrow(base_z)))
   z1 <- base_z[seq_len(n), 1L]
@@ -260,19 +256,16 @@ calcular_teste_f_restricao <- function(df, excluidas = c("x3", "x4"), testar_igu
     f_crit = f_crit,
     p_val = p_val,
     rejeita = f_ssr > f_crit,
+    alpha = alpha,
     testar_igualdade = testar_igualdade,
     theta_hat = theta_hat,
     ep_theta = ep_theta,
     t_theta = t_theta,
-    coefs = coefs_df,
-    aic_ur = stats::AIC(mod_ur),
-    aic_r = stats::AIC(mod_r)
+    coefs = coefs_df
   )
 }
 
-# -----------------------------------------------------------------------------
 # Aba 3: Multicolinearidade (VIF), diagnóstico de influência e não linearidade
-# -----------------------------------------------------------------------------
 
 simular_vif_diag <- function(n = 60L, rho_12 = 0.85, sigma = 1.0,
                              x_inf = 3.5, y_inf = 0.0, incluir_inf = FALSE,
@@ -361,12 +354,15 @@ simular_elipse_vif <- function(n = 60L, rho_12 = 0.85, sigma = 1.0, n_rep = 200L
     E <- matrix(stats::rnorm(n * n_rep, sd = sigma), nrow = n, ncol = n_rep)
     Y <- 1.5 + 1.0 * x1 + 1.0 * x2 + E
     B <- P %*% Y
-    data.frame(
+    out <- data.frame(
       b1 = B[2L, ],
       b2 = B[3L, ],
       soma = B[2L, ] + B[3L, ],
       stringsAsFactors = FALSE
     )
+    # VIF do mesmo desenho X usado nas réplicas (com dois regressores, R²ⱼ = r²)
+    attr(out, "vif") <- 1 / (1 - stats::cor(x1, x2)^2)
+    out
   })
 }
 
@@ -397,10 +393,36 @@ ajustar_quad_interacao <- function(n = 100L, b1 = 2.0, b2 = -0.7, b3 = 0.6, cent
   })
 
   tab <- as.data.frame(summary(mod)$coefficients)
-  vertice <- if (abs(b2) > 1e-6) -stats::coef(mod)[[2L]] / (2 * stats::coef(mod)[[3L]]) else NA_real_
+
+  # Vértice da parábola em X₁ com X₂ fixo na média, sempre na escala de X₁:
+  # sem centragem, a inclinação linear em X̄₂ é b_x1 + b_x1:x2·X̄₂; com centragem,
+  # u₂ = 0 em X̄₂ e basta somar X̄₁ de volta. Os dois caminhos dão o mesmo número.
+  co <- stats::coef(mod)
+  if (isTRUE(centrar)) {
+    a1 <- co[["u1"]]
+    a2 <- co[["I(u1^2)"]]
+    desloc <- mean(df$x1)
+  } else {
+    a1 <- co[["x1"]] + co[["x1:x2"]] * mean(df$x2)
+    a2 <- co[["I(x1^2)"]]
+    desloc <- 0
+  }
+  vertice <- if (abs(b2) > 1e-6) desloc - a1 / (2 * a2) else NA_real_
+
+  # Curvas ajustadas pelo modelo em X₂ = média de cada metade (abaixo/acima da mediana)
+  alto <- df$x2 >= stats::median(df$x2)
+  niveis_x2 <- c(baixo = mean(df$x2[!alto]), alto = mean(df$x2[alto]))
+  grade_x1 <- seq(min(df$x1), max(df$x1), length.out = 80L)
+  curvas <- purrr::imap(niveis_x2, \(v, nome) {
+    nd <- data.frame(x1 = grade_x1, x2 = v)
+    nd$u1 <- nd$x1 - mean(df$x1)
+    nd$u2 <- nd$x2 - mean(df$x2)
+    data.frame(grupo = nome, x1 = grade_x1, y_hat = unname(stats::predict(mod, newdata = nd)), stringsAsFactors = FALSE)
+  }) |> purrr::list_rbind()
 
   list(
-    df = cbind(df, y_hat = stats::fitted(mod)),
+    df = cbind(df, y_hat = stats::fitted(mod), grupo = ifelse(alto, "alto", "baixo")),
+    curvas = curvas,
     tabela = data.frame(
       termo = rownames(tab),
       estimativa = tab$Estimate,
@@ -415,9 +437,7 @@ ajustar_quad_interacao <- function(n = 100L, b1 = 2.0, b2 = -0.7, b3 = 0.6, cent
   )
 }
 
-# -----------------------------------------------------------------------------
 # Aba 4: Para ir além (Dummies & Chow, HC0-HC3, Mau controle/Colisor, Seleção vs Ridge)
-# -----------------------------------------------------------------------------
 
 calcular_hc_multipla <- function(mod) {
   X <- stats::model.matrix(mod)
@@ -509,18 +529,21 @@ simular_mau_controle <- function(n = 250L, tipo = c("bom", "mau_pos_trat", "coli
       c_var <- stats::rnorm(n)
       d <- 0.8 * c_var + stats::rnorm(n, sd = 0.7)
       y <- 1.0 * d + 1.4 * c_var + stats::rnorm(n, sd = 0.8)
-      nome_ctrl <- tr("Confundidor pré-tratamento C", "Pre-treatment confounder C")
+      nome_ctrl <- tr("Confundidor pré-tratamento C (C → D, C → Y)", "Pre-treatment confounder C (C → D, C → Y)")
+      sigla <- "C"
     } else if (tipo == "mau_pos_trat") {
       u <- stats::rnorm(n)
       d <- stats::rnorm(n)
       c_var <- 1.1 * d + 1.2 * u + stats::rnorm(n, sd = 0.5)
       y <- 1.0 * d + 1.5 * u + stats::rnorm(n, sd = 0.7)
-      nome_ctrl <- tr("Mediador/pós-tratamento M (mau controle)", "Post-treatment mediator M (bad control)")
+      nome_ctrl <- tr("Pós-tratamento M (D → M ← U → Y, U não observado)", "Post-treatment M (D → M ← U → Y, U unobserved)")
+      sigla <- "M"
     } else {
       d <- stats::rnorm(n)
       y <- 1.0 * d + stats::rnorm(n, sd = 0.8)
       c_var <- 1.0 * d + 1.2 * y + stats::rnorm(n, sd = 0.5)
       nome_ctrl <- tr("Colisor K (D → K ← Y)", "Collider K (D → K ← Y)")
+      sigla <- "K"
     }
 
     df <- data.frame(d = d, y = y, c_var = c_var, stringsAsFactors = FALSE)
@@ -530,6 +553,7 @@ simular_mau_controle <- function(n = 250L, tipo = c("bom", "mau_pos_trat", "coli
     list(
       tipo = tipo,
       nome_ctrl = nome_ctrl,
+      sigla = sigla,
       beta_verdadeiro = 1.0,
       sem_ctrl = unname(stats::coef(m_sem)[["d"]]),
       ep_sem = unname(summary(m_sem)$coefficients["d", "Std. Error"]),
@@ -567,10 +591,10 @@ simular_selecao_ridge <- function(n = 50L, p = 8L, lambda = 8.0, semente = 2034L
     beta_ridge <- as.numeric(solve(crossprod(Xc) + diag(lambda, p), crossprod(Xc, yc)))
 
     b_back <- stats::coef(mod_back)[-1L]
-    b_back_vec <- setNames(rep(0, p), colnames(X))
+    b_back_vec <- stats::setNames(rep(0, p), colnames(X))
     b_back_vec[names(b_back)] <- b_back
 
-    p_back_vec <- setNames(rep(NA_real_, p), colnames(X))
+    p_back_vec <- stats::setNames(rep(NA_real_, p), colnames(X))
     tab_back <- summary(mod_back)$coefficients[-1L, , drop = FALSE]
     if (nrow(tab_back) > 0L) p_back_vec[rownames(tab_back)] <- tab_back[, 4L]
 

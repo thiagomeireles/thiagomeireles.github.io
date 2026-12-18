@@ -14,8 +14,8 @@ mod_parcial_fw_ui <- function(id) {
   ns <- shiny::NS(id)
   pr <- presets_fwl()
   opcoes_pr <- c(
-    setNames(names(pr), purrr::map_chr(pr, "rotulo")),
-    setNames("personalizado", tr("Personalizado (use os controles)", "Custom (use sliders)"))
+    stats::setNames(names(pr), purrr::map_chr(pr, "rotulo")),
+    stats::setNames("personalizado", tr("Personalizado (use os controles)", "Custom (use sliders)"))
   )
 
   bslib::layout_sidebar(
@@ -62,7 +62,7 @@ mod_parcial_fw_ui <- function(id) {
         theme = "primary"
       ),
       bslib::value_box(
-        title = tr("Viés OVB (β̂₂·δ̃₁)", "OVB bias (β̂₂·δ̃₁)"),
+        title = tr("OVB na amostra (β̂₂·δ̃₁)", "In-sample OVB (β̂₂·δ̃₁)"),
         value = shiny::textOutput(ns("vb_ovb")),
         theme = "info"
       ),
@@ -89,12 +89,16 @@ mod_parcial_fw_ui <- function(id) {
         bslib::card_header(rotulo_entenda()),
         bslib::card_body(
           shiny::p(tr(
-            "Na regressão múltipla Y = β₀ + β₁X₁ + β₂X₂ + u, o coeficiente β̂₁ mede o efeito parcial (ceteris paribus) de X₁ mantendo X₂ fixo (Agresti e Finlay, seção 11.2; Wooldridge, seção 3.2).",
-            "In the multiple regression Y = β₀ + β₁X₁ + β₂X₂ + u, β̂₁ measures the partial (ceteris paribus) effect of X₁ holding X₂ fixed (Agresti & Finlay, sec. 11.2; Wooldridge, sec. 3.2)."
+            "Na regressão múltipla Y = β₀ + β₁X₁ + β₂X₂ + u, o coeficiente β̂₁ mede o efeito parcial (ceteris paribus) de X₁ mantendo X₂ fixo (Agresti e Finlay, seção 11.1; Wooldridge, seção 3.2).",
+            "In the multiple regression Y = β₀ + β₁X₁ + β₂X₂ + u, β̂₁ measures the partial (ceteris paribus) effect of X₁ holding X₂ fixed (Agresti & Finlay, sec. 11.1; Wooldridge, sec. 3.2)."
           )),
           shiny::p(tr(
-            "Pelo teorema de Frisch-Waugh-Lovell, β̂₁ é idêntico à inclinação da regressão dos resíduos de Y em X₂ contra os resíduos de X₁ em X₂ (Wooldridge, eq. 3.22; Angrist e Pischke, seção 3.1.3). Omitir X₂ gera o viés β̃₁ − β̂₁ = β̂₂·δ̃₁.",
-            "By the Frisch-Waugh-Lovell theorem, β̂₁ equals the slope from regressing residuals of Y on X₂ against residuals of X₁ on X₂ (Wooldridge, eq. 3.22; Angrist & Pischke, sec. 3.1.3). Omitting X₂ produces the bias β̃₁ − β̂₁ = β̂₂·δ̃₁."
+            "Pelo teorema de Frisch-Waugh-Lovell, β̂₁ é igual à inclinação da regressão dos resíduos de Y em X₂ contra os resíduos de X₁ em X₂ (Wooldridge, eq. 3.22; Angrist e Pischke, seção 3.1.2, eq. 3.1.3). O painel da direita é o gráfico de regressão parcial de Agresti e Finlay (seção 11.2).",
+            "By the Frisch-Waugh-Lovell theorem, β̂₁ equals the slope from regressing residuals of Y on X₂ against residuals of X₁ on X₂ (Wooldridge, eq. 3.22; Angrist & Pischke, sec. 3.1.2, eq. 3.1.3). The right panel is Agresti and Finlay's partial regression plot (sec. 11.2)."
+          )),
+          shiny::p(tr(
+            "Na amostra, as duas regressões se ligam pela identidade β̃₁ = β̂₁ + β̂₂·δ̃₁, em que δ̃₁ é a inclinação de X₂ em X₁ (Wooldridge, eq. 3.23). Em esperança, o viés de omitir X₂ é β₂·δ̃₁: some só se β₂ = 0 ou se X₁ e X₂ forem não correlacionados na amostra (Wooldridge, eqs. 3.45–3.46).",
+            "In the sample, the two regressions are tied by the identity β̃₁ = β̂₁ + β̂₂·δ̃₁, where δ̃₁ is the slope of X₂ on X₁ (Wooldridge, eq. 3.23). In expectation, the bias from omitting X₂ is β₂·δ̃₁: it vanishes only if β₂ = 0 or if X₁ and X₂ are uncorrelated in the sample (Wooldridge, eqs. 3.45–3.46)."
           )),
           shiny::p(shiny::strong(tr("Experimente: ", "Try it: ")), tr(
             "alterne entre os cenários de associação espúria, relação mascarada e paradoxo de Simpson para ver quando a regressão simples engana sobre o sinal ou a magnitude de β₁.",
@@ -214,14 +218,14 @@ mod_parcial_fw_server <- function(id, modo) {
       df_plot$painel <- factor(df_plot$painel, levels = unique(df_plot$painel))
 
       sub <- sprintf(
-        tr("Simples = %s  |  Parcial (FWL) = %s  |  Viés OVB = %s",
-           "Simple = %s  |  Partial (FWL) = %s  |  OVB bias = %s"),
+        tr("Simples = %s  |  Parcial (FWL) = %s  |  OVB na amostra = %s",
+           "Simple = %s  |  Partial (FWL) = %s  |  In-sample OVB = %s"),
         fmt_num(r$beta1_til, 3), fmt_num(r$beta1_hat, 3), fmt_num(r$vies_ovb, 3)
       )
 
       ggplot2::ggplot(df_plot, ggplot2::aes(x = x, y = y)) +
         ggplot2::geom_point(colour = pal$destaque, alpha = 0.72, size = 2.1) +
-        ggplot2::geom_smooth(method = "lm", se = FALSE, colour = pal$referencia, linewidth = 1.1) +
+        ggplot2::geom_smooth(method = "lm", formula = y ~ x, se = FALSE, colour = pal$referencia, linewidth = 1.1) +
         ggplot2::facet_wrap(~ painel, scales = "free") +
         ggplot2::labs(
           title = tr("Omissão de X₂ vs. remoção linear de X₂", "Omitting X₂ vs. partialling out X₂"),
@@ -230,7 +234,9 @@ mod_parcial_fw_server <- function(id, modo) {
           y = tr("Y (esq.) ou resíduo de Y (dir.)", "Y (left) or Y residual (right)"),
           caption = com_cores(tr("Pontos {destaque_f_pl}; reta de MQO {referencia_f}", "{Destaque} points; {referencia} OLS line"), m)
         ) +
-        tema_grafico(m)
+        tema_grafico(m) +
+        # theme_minimal fixa strip.text em cinza-escuro, que some no modo escuro
+        ggplot2::theme(strip.text = ggplot2::element_text(colour = pal$texto, size = 13))
     }, alt = tr(
       "Dois diagramas de dispersão lado a lado comparando a regressão simples de Y em X₁ com o gráfico de regressão parcial de Frisch-Waugh após remover X₂.",
       "Two side-by-side scatterplots comparing the simple regression of Y on X₁ with the Frisch-Waugh partial regression plot after partialling out X₂."

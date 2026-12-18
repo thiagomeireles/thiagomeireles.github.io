@@ -74,12 +74,16 @@ mod_alem_multipla_ui <- function(id) {
         bslib::card_header(rotulo_entenda()),
         bslib::card_body(
           shiny::p(tr(
-            "Variáveis qualitativas entram com g − 1 dummies (evitando a armadilha da dummy) e o teste de Chow verifica se intercepto e inclinações diferem em conjunto entre grupos (Wooldridge, cap. 7; Agresti e Finlay, cap. 13). Sob heterocedasticidade, estimadores HC₀–HC₃ mantêm inferência assintoticamente válida sem exigir WLS (Wooldridge, cap. 8; Angrist e Pischke, cap. 8).",
-            "Qualitative attributes enter via g − 1 dummies (avoiding the dummy variable trap), and the Chow test checks whether intercepts and slopes differ jointly across groups (Wooldridge, ch. 7; Agresti & Finlay, ch. 13). Under heteroskedasticity, HC₀–HC₃ standard errors keep inference valid without requiring WLS (Wooldridge, ch. 8; Angrist & Pischke, ch. 8)."
+            "Variáveis qualitativas entram com g − 1 dummies (evitando a armadilha da dummy), e o teste de Chow verifica se intercepto e inclinação diferem em conjunto entre os grupos: F = {[SSR_P − (SSR₁ + SSR₂)] / (k + 1)} / {(SSR₁ + SSR₂) / [n − 2(k + 1)]}, aqui com k = 1 (Wooldridge, seção 7.4, eq. 7.24; Agresti e Finlay, cap. 13). O teste supõe a mesma variância do erro nos dois grupos. Sob heterocedasticidade, os erros-padrão HC₀–HC₃ mantêm a inferência assintoticamente válida sem exigir WLS; em amostras pequenas, HC₂ e HC₃ corrigem o viés para baixo de HC₀ nos pontos de alavancagem alta (Wooldridge, seção 8.2; Angrist e Pischke, seção 8.1).",
+            "Qualitative attributes enter via g − 1 dummies (avoiding the dummy variable trap), and the Chow test checks whether intercept and slope differ jointly across groups: F = {[SSR_P − (SSR₁ + SSR₂)] / (k + 1)} / {(SSR₁ + SSR₂) / [n − 2(k + 1)]}, here with k = 1 (Wooldridge, sec. 7.4, eq. 7.24; Agresti & Finlay, ch. 13). The test assumes the same error variance in both groups. Under heteroskedasticity, HC₀–HC₃ standard errors keep inference asymptotically valid without requiring WLS; in small samples, HC₂ and HC₃ correct the downward bias of HC₀ at high-leverage points (Wooldridge, sec. 8.2; Angrist & Pischke, sec. 8.1)."
           )),
           shiny::p(tr(
-            "Na escolha de controles, o momento temporal importa: controlar variáveis pós-tratamento ou colisores gera viés mesmo em experimentos aleatorizados (Angrist e Pischke, seção 3.2.3; McElreath, cap. 6). Já na predição com muitos regressores, seleção automática infla falsos positivos e distorce valores-p, enquanto Ridge encolhe coeficientes de ruído.",
-            "When choosing controls, timing matters: conditioning on post-treatment variables or colliders induces bias even in randomized experiments (Angrist & Pischke, sec. 3.2.3; McElreath, ch. 6). In prediction with many regressors, stepwise selection inflates false positives and biases p-values, whereas Ridge shrinks noisy slopes."
+            "Na escolha de controles, o momento importa: bons controles são fixados antes do tratamento; maus controles são eles próprios desfechos do tratamento (Angrist e Pischke, seção 3.2.3). Nos três cenários D é sorteado e o efeito verdadeiro é 1. No pós-tratamento, M depende de D e de um fator não observado U que também afeta Y; controlar M abre o caminho D → M ← U → Y e enviesa a estimativa mesmo com D aleatorizado (Angrist e Pischke, seção 3.2.3; McElreath, seção 6.3.2). No colisor, K é consequência de D e de Y (McElreath, seção 6.3).",
+            "When choosing controls, timing matters: good controls are fixed before treatment; bad controls are themselves outcomes of the treatment (Angrist & Pischke, sec. 3.2.3). In all three scenarios D is randomized and the true effect is 1. In the post-treatment case, M depends on D and on an unobserved factor U that also affects Y; controlling for M opens the path D → M ← U → Y and biases the estimate even with randomized D (Angrist & Pischke, sec. 3.2.3; McElreath, sec. 6.3.2). In the collider case, K is a consequence of both D and Y (McElreath, sec. 6.3)."
+          )),
+          shiny::p(tr(
+            "Com muitos regressores, a eliminação backward decide cada passo pelo maior valor-p de um conjunto de testes; os valores-p do modelo final parecem menores do que são e os intervalos ficam estreitos demais (Agresti e Finlay, seção 14.1). Ridge não descarta variáveis: encolhe todos os coeficientes em direção a zero, trocando um pouco de viés por menos variância.",
+            "With many regressors, backward elimination decides each step by the largest p-value in a set of tests; the final model's p-values look smaller than they are and its intervals are too narrow (Agresti & Finlay, sec. 14.1). Ridge drops no variable: it shrinks all coefficients toward zero, trading a little bias for less variance."
           ))
         )
       ),
@@ -88,18 +92,25 @@ mod_alem_multipla_ui <- function(id) {
         stats::setNames(
           list(
             tr(
-              "Quando Y é binária (0/1), o Modelo de Probabilidade Linear estimado por MQO tem heterocedasticidade inerente e exige erros-padrão robustos (Wooldridge, seção 7.5).",
-              "When Y is binary (0/1), the Linear Probability Model estimated by OLS is inherently heteroskedastic and requires robust standard errors (Wooldridge, sec. 7.5)."
+              "Quando Y é binária (0/1), o Modelo de Probabilidade Linear tem Var(Y | X) = p(X)[1 − p(X)], heterocedástica por construção; MQO segue não viesado, mas os erros-padrão usuais não valem e pedem a versão robusta ou WLS (Wooldridge, seções 7.5 e 8.5).",
+              "When Y is binary (0/1), the Linear Probability Model has Var(Y | X) = p(X)[1 − p(X)], heteroskedastic by construction; OLS stays unbiased, but the usual standard errors are invalid and call for the robust version or WLS (Wooldridge, secs. 7.5 and 8.5)."
             ),
             tr(
-              "Valores-p reportados após backward/stepwise não são válidos para inferência (Agresti e Finlay, seção 14.1).",
-              "P-values reported after backward/stepwise selection are invalid for inference (Agresti & Finlay, sec. 14.1)."
+              "Valores-p reportados após backward/stepwise não têm a distribuição de um teste escolhido antes de olhar os dados; para inferência confiável, use uma amostra nova (Agresti e Finlay, seção 14.1).",
+              "P-values reported after backward/stepwise selection do not have the distribution of a test chosen before seeing the data; for reliable inference, use a fresh sample (Agresti & Finlay, sec. 14.1)."
             )
           ),
           c("LPM", tr("Pós-seleção", "Post-selection"))
         )
       )
     )
+  )
+}
+
+rotulos_modelos_dag <- function(sigla) {
+  c(
+    tr("Sem controle (Y ~ D)", "No control (Y ~ D)"),
+    sprintf(tr("Com controle (Y ~ D + %s)", "With control (Y ~ D + %s)"), sigla)
   )
 }
 
@@ -159,11 +170,11 @@ mod_alem_multipla_server <- function(id, modo) {
         df$grupo <- ifelse(df$d == 1, tr("Grupo D = 1", "Group D = 1"), tr("Grupo D = 0", "Group D = 0"))
         ggplot2::ggplot(df, ggplot2::aes(x = x, y = y, colour = grupo)) +
           ggplot2::geom_point(alpha = 0.72, size = 2.0) +
-          ggplot2::geom_smooth(method = "lm", se = FALSE, linewidth = 1.1) +
+          ggplot2::geom_smooth(method = "lm", formula = y ~ x, se = FALSE, linewidth = 1.1) +
           ggplot2::scale_colour_manual(values = c(pal$destaque, pal$referencia)) +
           ggplot2::labs(
             title = tr("Diferença estrutural entre dois grupos", "Structural difference between two groups"),
-            subtitle = sprintf("F de Chow = %s  (p = %s)", fmt_num(rc$f_chow, 2), fmt_p_app(rc$p_chow)),
+            subtitle = sprintf_p(tr("F de Chow(2, %d) = %s  (valor-p = %s)", "Chow F(2, %d) = %s  (p-value = %s)"), rc$df2, fmt_num(rc$f_chow, 2), fmt_p_app(rc$p_chow)),
             x = "X", y = "Y",
             caption = com_cores(tr("Retas separadas equivalem a Y ~ X + D + X·D ({destaque} vs. {referencia})", "Separate lines equal Y ~ X + D + X·D ({destaque} vs. {referencia})"), m)
           ) +
@@ -185,11 +196,9 @@ mod_alem_multipla_server <- function(id, modo) {
           tema_grafico(m)
       } else if (identical(top, "dag")) {
         rd <- res_dag()
+        rotulos_mod <- rotulos_modelos_dag(rd$sigla)
         df_bar <- data.frame(
-          modelo = factor(
-            c(tr("Sem controle (Y ~ D)", "No control (Y ~ D)"), tr("Com controle (Y ~ D + C)", "With control (Y ~ D + C)")),
-            levels = c(tr("Sem controle (Y ~ D)", "No control (Y ~ D)"), tr("Com controle (Y ~ D + C)", "With control (Y ~ D + C)"))
-          ),
+          modelo = factor(rotulos_mod, levels = rotulos_mod),
           est = c(rd$sem_ctrl, rd$com_ctrl),
           ep = c(rd$ep_sem, rd$ep_com),
           stringsAsFactors = FALSE
@@ -269,7 +278,7 @@ mod_alem_multipla_server <- function(id, modo) {
       } else if (identical(top, "dag")) {
         rd <- res_dag()
         df_out <- data.frame(
-          Modelo = c(tr("Sem controle (Y ~ D)", "No control (Y ~ D)"), tr("Com controle (Y ~ D + C)", "With control (Y ~ D + C)")),
+          Modelo = rotulos_modelos_dag(rd$sigla),
           Est = fmt_num(c(rd$sem_ctrl, rd$com_ctrl), 4),
           EP = fmt_num(c(rd$ep_sem, rd$ep_com), 4),
           Vies = fmt_num(c(rd$sem_ctrl - rd$beta_verdadeiro, rd$com_ctrl - rd$beta_verdadeiro), 4),
@@ -284,11 +293,15 @@ mod_alem_multipla_server <- function(id, modo) {
           Verd = fmt_num(rr$verdadeiro, 2),
           MQO = fmt_num(rr$mqo, 3),
           Back = fmt_num(rr$backward, 3),
+          P_back = ifelse(is.na(rr$p_backward), tr("removida", "dropped"), fmt_p_app(rr$p_backward)),
           Ridge = fmt_num(rr$ridge, 3),
           stringsAsFactors = FALSE
         )
-        names(df_out) <- c(tr("Variável", "Variable"), tr("Verdadeiro", "True"), tr("MQO", "OLS"), "Backward", "Ridge")
-        tabela_html(df_out, c("", "num", "num", "num", "num"))
+        names(df_out) <- c(
+          tr("Variável", "Variable"), tr("Verdadeiro", "True"), tr("MQO", "OLS"), "Backward",
+          tr("Valor-p após seleção", "Post-selection p-value"), "Ridge"
+        )
+        tabela_html(df_out, c("", "num", "num", "num", "num", "num"))
       }
     })
   })
