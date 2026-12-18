@@ -158,6 +158,10 @@
       title: Logistic regression, Poisson and GLMs
       descricao: Modelos para resposta binária (Logit e Probit), razões de chances e contagens.
       description: Models for binary outcomes (Logit and Probit), odds ratios and count data.
+    - titulo: Modelos ordinais, multinomiais, Tobit e seleção
+      title: Ordinal, multinomial, Tobit and selection models
+      descricao: Logit ordenado (chances proporcionais), multinomial, soluções de canto (Tobit), censura e correção de seleção amostral (Heckit).
+      description: Ordered logit (proportional odds), multinomial logit, corner solutions (Tobit), censoring and Heckit sample selection correction.
     - titulo: Séries temporais e autocorrelação
       title: Time series and autocorrelation
       descricao: Tendência, sazonalidade, passeio aleatório, regressão espúria e correlação serial.
