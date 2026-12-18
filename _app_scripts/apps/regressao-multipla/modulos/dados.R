@@ -294,7 +294,7 @@ calcular_vif_e_diag <- function(df) {
   p <- length(stats::coef(mod))
   vars <- c("x1", "x2", "x3")
 
-  vifs <- purrr::map_dfr(vars, \(v) {
+  vifs <- purrr::map(vars, \(v) {
     outros <- setdiff(vars, v)
     f_aux <- stats::as.formula(paste(v, "~", paste(outros, collapse = " + ")))
     r2_j <- summary(stats::lm(f_aux, data = df))$r.squared
@@ -310,7 +310,7 @@ calcular_vif_e_diag <- function(df) {
       vif = vif_j,
       stringsAsFactors = FALSE
     )
-  })
+  }) |> purrr::list_rbind()
 
   h_ii <- stats::hatvalues(mod)
   r_stud <- stats::rstudent(mod)
