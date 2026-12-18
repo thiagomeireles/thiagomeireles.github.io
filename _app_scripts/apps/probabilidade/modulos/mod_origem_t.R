@@ -20,8 +20,8 @@ texto_origem_t <- function() {
         "independentes; (2) \\(\\bar{X} \\sim N(\\mu, \\sigma^2/n)\\), de modo que a média padronizada",
         "\\(Z = \\frac{\\bar{X} - \\mu}{\\sigma/\\sqrt{n}}\\) segue \\(N(0, 1)\\); e (3) a soma de quadrados reescalada",
         "\\(U = \\frac{(n - 1)S^2}{\\sigma^2}\\) segue uma qui-quadrado com \\(\\nu = n - 1\\) graus de liberdade.",
-        "Morettin e Bussab enunciam os mesmos resultados, sem demonstração, no Teorema 12.1, escrito para a amostra",
-        "padronizada, e no Corolário 12.1 (seção 12.9). A independência é a parte delicada, uma vez que só vale na",
+        "Morettin e Bussab enunciam os mesmos resultados no Teorema 12.1, sem demonstração e escrito para uma amostra",
+        "\\(N(0, 1)\\), e deduzem dele o Corolário 12.1 (seção 12.9). A independência é a parte delicada, uma vez que só vale na",
         "normal. Lukacs (1942) mostrou que, numa população não degenerada com variância finita, \\(\\bar{X}\\) e",
         "\\(S^2\\) são independentes se e somente se a população é normal."
       ),
@@ -65,8 +65,8 @@ texto_origem_t <- function() {
         "(2) \\(\\bar{X} \\sim N(\\mu, \\sigma^2/n)\\), so the standardized mean",
         "\\(Z = \\frac{\\bar{X} - \\mu}{\\sigma/\\sqrt{n}}\\) follows \\(N(0, 1)\\); and (3) the rescaled sum of squares",
         "\\(U = \\frac{(n - 1)S^2}{\\sigma^2}\\) follows a chi-squared distribution with \\(\\nu = n - 1\\) degrees of",
-        "freedom. Morettin and Bussab state the same results, without proof, in Theorem 12.1, written for the",
-        "standardized sample, and in Corollary 12.1 (section 12.9). Independence is the delicate part, since it",
+        "freedom. Morettin and Bussab state the same results in Theorem 12.1, without proof and written for an",
+        "\\(N(0, 1)\\) sample, and derive Corollary 12.1 from it (section 12.9). Independence is the delicate part, since it",
         "holds only under the normal. Lukacs (1942) showed that, for a non-degenerate population with finite",
         "variance, \\(\\bar{X}\\) and \\(S^2\\) are independent if and only if the population is normal."
       ),
