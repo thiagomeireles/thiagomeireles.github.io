@@ -34,11 +34,11 @@ mod_tendencia_fdl_ui <- function(id) {
           ns("tipo_tend"),
           tr("Forma da tendência", "Trend shape"),
           choices = stats::setNames(
-            c("linear", "exponencial", "quadratica"),
+            c("linear", "quadratica", "exponencial"),
             c(
-              tr("Linear", "Linear"),
-              tr("Exponencial", "Exponential"),
-              tr("Quadrática", "Quadratic")
+              tr("Linear (t)", "Linear (t)"),
+              tr("Quadrática (t e t²)", "Quadratic (t and t²)"),
+              tr("Exponencial em log(Yₜ)", "Exponential in log(Yₜ)")
             )
           ),
           selected = "linear"
@@ -52,7 +52,7 @@ mod_tendencia_fdl_ui <- function(id) {
           min = 0.0, max = 3.0, value = 1.5, step = 0.25
         ),
         shiny::sliderInput(
-          ns("efeito_x"), tr("Efeito verdadeiro de Xₜ em Yₜ", "True effect of Xₜ on Yₜ"),
+          ns("efeito_x"), tr("Efeito verdadeiro de Xₜ", "True effect of Xₜ"),
           min = -1.5, max = 1.5, value = 0.0, step = 0.1
         )
       ),
@@ -120,18 +120,57 @@ mod_tendencia_fdl_ui <- function(id) {
       bslib::card(
         bslib::card_header(rotulo_entenda()),
         bslib::card_body(
-          shiny::p(tr(
-            "Quando duas séries compartilham uma tendência temporal ou padrão sazonal, uma regressão simples de Yₜ em Xₜ pode produzir coeficientes grandes e R² elevado mesmo sem relação estrutural entre elas (Wooldridge, seção 10.5, Exemplo 10.7). Incluir t e (m − 1) dummies sazonais equivale a remover tendência e sazonalidade de todas as variáveis antes da estimação.",
-            "When two series share a time trend or seasonal pattern, a simple regression of Yₜ on Xₜ can yield large coefficients and high R² even with no structural link between them (Wooldridge, sec. 10.5, Example 10.7). Adding t and (m − 1) seasonal dummies is equivalent to detrending and deseasonalizing every variable before estimation."
-          )),
-          shiny::p(tr(
-            "Em modelos de defasagens distribuídas finitas (FDL), uma mudança permanente de uma unidade em Zₜ gera um impacto imediato δ₀ e um efeito acumulado de longo prazo LRP = δ₀ + δ₁ + … + δ_q (Wooldridge, eqs. 10.6–10.7). Como Zₜ, Zₜ₋₁, … costumam ser altamente colineares, a reparametrização em diferenças (zₜ₋ⱼ − zₜ) entrega diretamente o erro-padrão da LRP.",
-            "In finite distributed lag (FDL) models, a permanent one-unit change in Zₜ generates an immediate impact δ₀ and a long-run propensity LRP = δ₀ + δ₁ + … + δ_q (Wooldridge, eqs. 10.6–10.7). Because Zₜ, Zₜ₋₁, … are often highly collinear, reparameterizing into differences (zₜ₋ⱼ − zₜ) directly yields the standard error of the LRP."
-          )),
-          shiny::p(shiny::strong(tr("Experimente: ", "Try it: ")), tr(
-            "mantenha o efeito verdadeiro de Xₜ em zero com tendência forte e compare o R² bruto da regressão ingênua com o R² após controlar t e os trimestres; depois mude para FDL e eleve ρ_z para ver como a multicolinearidade amplia os erros-padrão individuais sem impedir o cálculo da LRP.",
-            "keep the true effect of Xₜ at zero under a strong trend and compare the raw R² of the naive regression with the detrended R² after controlling for t and quarters; then switch to FDL and raise ρ_z to see how multicollinearity inflates individual standard errors without preventing estimation of the LRP."
-          ))
+          shiny::p(
+            if (identical(idioma, "en")) {
+              shiny::tagList(
+                "Economic and social series observed over time often share deterministic trends or seasonal cycles. ",
+                "Wooldridge (2013, sec. 10.5, Examples 10.7 and 10.8) shows that regressing Yₜ on Xₜ without temporal controls produces ",
+                "spurious slopes and inflated R² even when the structural effect is zero. By Frisch and Waugh (1933) and Lovell (1963), ",
+                "including the proper trend specification—linear t (eq. 10.24), quadratic t + t² (eq. 10.29), or log(Yₜ) under constant ",
+                "proportional growth (eq. 10.26; Morettin & Bussab, 2010, sec. 16.6.2)—alongside (m − 1) seasonal ",
+                shiny::em("dummies"), " (eq. 10.41) is algebraically identical to ", shiny::em("detrending"),
+                " and deseasonalizing every series first, although association after temporal filtering still requires ",
+                shiny::em("ceteris paribus"), " exogeneity to support a causal reading."
+              )
+            } else {
+              shiny::tagList(
+                "Séries econômicas e sociais acompanhadas ao longo do tempo costumam compartilhar tendências determinísticas ou ciclos sazonais. ",
+                "Wooldridge (2013, seção 10.5, Exemplos 10.7 e 10.8) mostra que regredir Yₜ em Xₜ sem controles temporais gera inclinações ",
+                "espúrias e R² artificialmente alto mesmo quando o efeito estrutural é nulo. Pelos resultados de Frisch e Waugh (1933) e ",
+                "Lovell (1963), incluir a forma funcional adequada da tendência — linear em t (eq. 10.24), quadrática em t e t² (eq. 10.29) ou ",
+                "linear em log(Yₜ) sob taxa de crescimento constante (eq. 10.26; Morettin e Bussab, 2010, seção 16.6.2) — junto de (m − 1) ",
+                shiny::em("dummies"), " sazonais (eq. 10.41) equivale algebricamente a aplicar ", shiny::em("detrending"),
+                " e dessazonalização prévios em todas as séries, ainda que a associação residual exija exogeneidade ",
+                shiny::em("ceteris paribus"), " para sustentar leitura causal."
+              )
+            }
+          ),
+          shiny::p(
+            if (identical(idioma, "en")) {
+              shiny::tagList(
+                "When Zₜ affects Yₜ over several periods, the finite distributed lag model FDL(q) separates the immediate ",
+                "impact propensity δ₀ from the long-run propensity LRP = δ₀ + δ₁ + … + δ_q after a permanent one-unit shift (Wooldridge, 2013, ",
+                "eqs. 10.6–10.7). Since consecutive lags Zₜ, Zₜ₋₁, … are typically collinear, the model is reparameterized in differences ",
+                "(Zₜ₋ⱼ − Zₜ) so that OLS delivers the standard error of the LRP directly (Example 10.4), without truncating inference to ",
+                "imprecise individual lags."
+              )
+            } else {
+              shiny::tagList(
+                "Quando Zₜ afeta Yₜ ao longo de vários períodos, o modelo de defasagens distribuídas finitas FDL(q) separa a propensão de ",
+                "impacto imediato δ₀ da propensão de longo prazo LRP = δ₀ + δ₁ + … + δ_q após uma mudança permanente de uma unidade ",
+                "(Wooldridge, 2013, eqs. 10.6–10.7). Uma vez que Zₜ, Zₜ₋₁, … costumam exibir forte colinearidade, optou-se pela ",
+                "reparametrização em diferenças (Zₜ₋ⱼ − Zₜ) para obter diretamente o erro-padrão de LRP via MQO (Exemplo 10.4), ",
+                "evitando depender da precisão individual de cada defasagem."
+              )
+            }
+          ),
+          shiny::p(
+            shiny::strong(tr("Experimente: ", "Try it: ")),
+            tr(
+              "com efeito verdadeiro em 0,0, alterne a forma da tendência para \"Quadrática (t e t²)\" e note como controlar apenas t linear (Especificação 2) ainda deixa viés em β̂ₓ, enquanto a Especificação 3 recupera zero e derruba o R² líquido; em seguida, mude para FDL e suba ρ_z até 0,90 para ver os intervalos individuais alargarem enquanto a LRP permanece precisa.",
+              "with the true effect at 0.0, switch trend shape to \"Quadratic (t and t²)\" and see how controlling only linear t (Specification 2) still leaves bias in β̂ₓ, whereas Specification 3 recovers zero and collapses detrended R²; next, switch to FDL and raise ρ_z to 0.90 to see individual intervals widen while the LRP remains well estimated."
+            )
+          )
         )
       ),
       cartao_cuidados(
@@ -139,17 +178,22 @@ mod_tendencia_fdl_ui <- function(id) {
         stats::setNames(
           list(
             tr(
-              "R² bruto superestima o ajuste quando Yₜ tem tendência; avalie o R² sobre Ÿₜ após detrending, mas mantenha o R² original nos testes F (Wooldridge, eqs. 10.39–10.40).",
-              "Raw R² overstates fit when Yₜ trends; evaluate R² on detrended Ÿₜ, while keeping the original R² for F tests (Wooldridge, eqs. 10.39–10.40)."
+              "Como SST/(n − 1) cresce com a tendência de Yₜ, avalie a qualidade do ajuste pelo R² líquido calculado sobre Ÿₜ filtrado, mas mantenha sempre os R² originais na fórmula de testes F conjuntos (Wooldridge, 2013, eqs. 10.39–10.40).",
+              "Because SST/(n − 1) inflates when Yₜ trends, judge goodness of fit via the detrended R² computed on filtered Ÿₜ, while keeping the original R² values in joint F-test formulas (Wooldridge, 2013, eqs. 10.39–10.40)."
             ),
             tr(
-              "O não-viesamento em amostras finitas (Teorema 10.1) exige exogeneidade estrita TS.3: uₜ não pode se correlacionar com Xₛ passado, presente nem futuro (sem retroalimentação).",
-              "Finite-sample unbiasedness (Theorem 10.1) requires strict exogeneity TS.3: uₜ must be uncorrelated with past, current, and future Xₛ (no feedback)."
+              "O não-viesamento em amostras finitas (Teorema 10.1) exige exogeneidade estrita TS.3 (eq. 10.9): uₜ não pode se correlacionar com Xₛ passado, presente nem futuro, o que exclui retroalimentação de choques atuais sobre escolhas futuras de X.",
+              "Finite-sample unbiasedness (Theorem 10.1) requires strict exogeneity TS.3 (eq. 10.9): uₜ must be uncorrelated with past, current, and future Xₛ, ruling out feedback from current shocks to future X."
+            ),
+            tr(
+              "Se o efeito dinâmico não se esgota em poucas defasagens q, modelos FDL longos consomem graus de liberdade; nesses casos, Wooldridge (2013, seção 18.1) recorre a defasagens infinitas geométricas (Koyck, eq. 18.7) ou racionais (RDL, eq. 18.16).",
+              "When dynamic effects do not die out within a small lag order q, long FDL specifications exhaust degrees of freedom; Wooldridge (2013, sec. 18.1) then turns to geometric/Koyck (eq. 18.7) or rational distributed lags (RDL, eq. 18.16)."
             )
           ),
           c(
-            tr("R² em tendência", "R² with trends"),
-            tr("Exogeneidade estrita", "Strict exogeneity")
+            tr("R² sob tendência", "R² under trends"),
+            tr("Exogeneidade estrita", "Strict exogeneity"),
+            tr("Horizonte de defasagens", "Lag truncation")
           )
         )
       )
@@ -165,10 +209,10 @@ mod_tendencia_fdl_server <- function(id, modo) {
     })
 
     base_z <- shiny::reactive({
-      gerar_base_ts(200L, 2L, semente_atual())
+      gerar_base_ts(220L, 2L, semente_atual())
     })
 
-    n_deb <- shiny::debounce(shiny::reactive(input$n), 200)
+    n_deb <- shiny::debounce(shiny::reactive(input$n), 180)
 
     res_tend <- shiny::reactive({
       shiny::req(input$submodo == "tendencia", n_deb(), input$tipo_tend,
@@ -181,7 +225,7 @@ mod_tendencia_fdl_server <- function(id, modo) {
         efeito_x = input$efeito_x,
         base_z = base_z()
       )
-      list(df = df, aj = ajustar_tendencia_sazonal(df))
+      list(df = df, aj = ajustar_tendencia_sazonal(df, input$tipo_tend))
     })
 
     res_fdl <- shiny::reactive({
@@ -199,19 +243,19 @@ mod_tendencia_fdl_server <- function(id, modo) {
 
     output$tit_vb1 <- shiny::renderText({
       if (input$submodo == "tendencia") tr("β̂ₓ ingênuo (sem t)", "Naive β̂ₓ (no t)")
-      else tr("Impacto (δ̂₀)", "Impact (δ̂₀)")
+      else tr("Impacto δ̂₀ (EP)", "Impact δ̂₀ (SE)")
     })
     output$tit_vb2 <- shiny::renderText({
-      if (input$submodo == "tendencia") tr("β̂ₓ controlado (t + saz.)", "Controlled β̂ₓ (t + seas.)")
-      else tr("Longo prazo (LRP)", "Long-run (LRP)")
+      if (input$submodo == "tendencia") tr("β̂ₓ completo (tend. + saz.)", "Full β̂ₓ (trend + seas.)")
+      else tr("Longo prazo LRP (EP)", "Long-run LRP (SE)")
     })
     output$tit_vb3 <- shiny::renderText({
-      if (input$submodo == "tendencia") tr("R² ingênuo vs. líquido", "Naive vs. detrended R²")
+      if (input$submodo == "tendencia") tr("R² bruto vs. líquido", "Raw vs. detrended R²")
       else tr("LRP verdadeira", "True LRP")
     })
     output$tit_vb4 <- shiny::renderText({
       if (input$submodo == "tendencia") tr("Teste F sazonal (p)", "Seasonal F test (p)")
-      else tr("R² do FDL", "FDL R²")
+      else tr("Teste F das defasagens (p)", "Joint lag F test (p)")
     })
 
     output$vb1 <- shiny::renderText({
@@ -233,7 +277,7 @@ mod_tendencia_fdl_server <- function(id, modo) {
     output$vb3 <- shiny::renderText({
       if (input$submodo == "tendencia") {
         aj <- res_tend()$aj
-        paste0(fmt_num(aj$ingenuo$r2, 3), " / ", fmt_num(aj$r2_detrend, 3))
+        paste0(fmt_num(aj$completo$r2, 3), " / ", fmt_num(aj$r2_detrend, 3))
       } else {
         fmt_num(res_fdl()$lrp_verd, 3)
       }
@@ -242,23 +286,27 @@ mod_tendencia_fdl_server <- function(id, modo) {
       if (input$submodo == "tendencia") {
         fmt_p_app(res_tend()$aj$p_saz)
       } else {
-        fmt_num(res_fdl()$r2, 3)
+        fmt_p_app(res_fdl()$p_conj)
       }
     })
 
     output$tit_grafico <- shiny::renderText({
       if (input$submodo == "tendencia") {
-        tr("Séries observadas Yₜ e Xₜ ao longo do tempo", "Observed series Yₜ and Xₜ over time")
+        if (identical(input$tipo_tend, "exponencial")) {
+          tr("Séries observadas Yₜ (crescimento exponencial) e Xₜ ao longo do tempo", "Observed series Yₜ (exponential growth) and Xₜ over time")
+        } else {
+          tr("Séries observadas Yₜ e Xₜ ao longo do tempo", "Observed series Yₜ and Xₜ over time")
+        }
       } else {
-        tr("Distribuição de defasagens estimada (δ̂ⱼ) vs. verdadeira (δⱼ)", "Estimated lag distribution (δ̂ⱼ) vs. true (δⱼ)")
+        tr("Distribuição de defasagens estimada (δ̂ⱼ com IC 95%) vs. verdadeira (δⱼ)", "Estimated lag distribution (δ̂ⱼ with 95% CI) vs. true (δⱼ)")
       }
     })
 
     output$tit_tabela <- shiny::renderText({
       if (input$submodo == "tendencia") {
-        tr("Comparação entre regressão ingênua, com tendência e com dummies sazonais", "Comparison across naive, trend-adjusted, and seasonal dummy regressions")
+        tr("Comparação entre regressão ingênua, com tendência linear e com tendência + sazonalidade", "Comparison across naive, linear-trend, and full trend + seasonal regressions")
       } else {
-        tr("Coeficientes defasados e efeito cumulativo até o horizonte j", "Lagged coefficients and cumulative effect up to horizon j")
+        tr("Multiplicadores defasados e efeito cumulativo até o horizonte j", "Lagged multipliers and cumulative effect up to horizon j")
       }
     })
 
@@ -279,6 +327,7 @@ mod_tendencia_fdl_server <- function(id, modo) {
         ggplot2::ggplot(df_plot, ggplot2::aes(x = t, y = valor, colour = serie)) +
           ggplot2::geom_line(linewidth = 0.85) +
           ggplot2::scale_colour_manual(values = c(pal$destaque, pal$referencia)) +
+          ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
           ggplot2::labs(
             x = tr("Tempo (t)", "Time (t)"),
             y = tr("Valor observado", "Observed value"),
@@ -287,30 +336,38 @@ mod_tendencia_fdl_server <- function(id, modo) {
           tema_grafico(modo()) +
           ggplot2::theme(legend.position = "top")
       } else {
-        df_def <- res_fdl()$tabela_defasagens
-        df_def$ic_inf <- df_def$delta_est - 1.96 * df_def$ep_est
-        df_def$ic_sup <- df_def$delta_est + 1.96 * df_def$ep_est
+        r <- res_fdl()
+        df_def <- r$tabela_defasagens
+        sub_txt <- com_cores(
+          tr(
+            "Barras {destaque_f_pl}: efeito estimado (hastes = IC 95% t) | Pontos {referencia_pl}: valor verdadeiro",
+            "{Destaque} bars: estimated effect (whiskers = 95% t CI) | {Referencia} dots: true value"
+          ),
+          modo()
+        )
         ggplot2::ggplot(df_def, ggplot2::aes(x = lag)) +
           ggplot2::geom_hline(yintercept = 0, linetype = "dashed", colour = pal$neutro) +
-          ggplot2::geom_col(ggplot2::aes(y = delta_est), fill = pal$destaque, alpha = 0.78, width = 0.55) +
+          ggplot2::geom_col(ggplot2::aes(y = delta_est), fill = pal$destaque, alpha = 0.80, width = 0.52) +
           ggplot2::geom_errorbar(
             ggplot2::aes(ymin = ic_inf, ymax = ic_sup),
-            width = 0.2, colour = pal$texto, linewidth = 0.6
+            width = 0.18, colour = pal$texto, linewidth = 0.65
           ) +
-          ggplot2::geom_point(ggplot2::aes(y = delta_verd), colour = pal$referencia, size = 3) +
-          ggplot2::geom_line(ggplot2::aes(y = delta_verd), colour = pal$referencia, linetype = "dotted", linewidth = 0.8) +
+          ggplot2::geom_line(ggplot2::aes(y = delta_verd), colour = pal$referencia, linetype = "dotted", linewidth = 0.85) +
+          ggplot2::geom_point(ggplot2::aes(y = delta_verd), colour = pal$referencia, size = 3.2) +
           ggplot2::scale_x_continuous(breaks = df_def$lag) +
+          ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
           ggplot2::labs(
-            x = tr("Defasagem j", "Lag j"),
-            y = tr("Efeito estimado (barra, IC 95%) vs. verdadeiro (ponto)", "Estimated effect (bar, 95% CI) vs. true (dot)")
+            subtitle = sub_txt,
+            x = tr("Defasagem (j)", "Lag (j)"),
+            y = tr("Multiplicador defasado", "Lag multiplier")
           ) +
           tema_grafico(modo())
       }
-    }, alt = shiny::reactive({
+    }, bg = "transparent", alt = shiny::reactive({
       if (input$submodo == "tendencia") {
         tr("Gráfico de linhas das séries temporais Yₜ e Xₜ ao longo do tempo.", "Line chart of time series Yₜ and Xₜ over time.")
       } else {
-        tr("Gráfico de barras dos coeficientes defasados estimados com intervalos de 95% e pontos dos valores verdadeiros.", "Bar chart of estimated lag coefficients with 95% intervals and dots for true values.")
+        tr("Gráfico de barras dos coeficientes defasados estimados com intervalos t de 95% e pontos dos valores verdadeiros.", "Bar chart of estimated lag coefficients with 95% t intervals and dots for true values.")
       }
     }))
 
@@ -318,18 +375,25 @@ mod_tendencia_fdl_server <- function(id, modo) {
       if (input$submodo == "tendencia") {
         aj <- res_tend()$aj
         tab <- rbind(aj$ingenuo, aj$tend, aj$completo)
+        rot_mod3 <- if (identical(aj$tipo_tend, "quadratica")) {
+          tr("3. Completo (Y ~ X + t + t² + trimestres)", "3. Full (Y ~ X + t + t² + quarters)")
+        } else if (identical(aj$tipo_tend, "exponencial")) {
+          tr("3. Completo (log(Y) ~ X + t + trimestres)", "3. Full (log(Y) ~ X + t + quarters)")
+        } else {
+          tr("3. Completo (Y ~ X + t + trimestres)", "3. Full (Y ~ X + t + quarters)")
+        }
         df_show <- data.frame(
           modelo = c(
             tr("1. Ingênuo (Y ~ X)", "1. Naive (Y ~ X)"),
-            tr("2. Com tendência (Y ~ X + t)", "2. With trend (Y ~ X + t)"),
-            tr("3. Completo (Y ~ X + t + trimestres)", "3. Full (Y ~ X + t + quarters)")
+            tr("2. Tendência linear (Y ~ X + t)", "2. Linear trend (Y ~ X + t)"),
+            rot_mod3
           ),
           beta = fmt_num(tab$beta_x, 4),
           ep = fmt_num(tab$ep_x, 4),
           t_val = fmt_num(tab$t_x, 2),
           p_val = fmt_p_app(tab$p_x),
           r2 = fmt_num(tab$r2, 4),
-          r2_liq = c("—", "—", fmt_num(tab$r2_detrend[3L], 4))
+          r2_liq = c("—", fmt_num(tab$r2_detrend[2L], 4), fmt_num(tab$r2_detrend[3L], 4))
         )
         names(df_show) <- c(
           tr("Especificação", "Specification"),
@@ -342,22 +406,26 @@ mod_tendencia_fdl_server <- function(id, modo) {
         )
         tabela_html(df_show, classes = c("", rep("num", 6L)))
       } else {
-        df_def <- res_fdl()$tabela_defasagens
+        r <- res_fdl()
+        df_def <- r$tabela_defasagens
         df_show <- data.frame(
-          lag = paste0("j = ", df_def$lag),
-          est = fmt_num(df_def$delta_est, 4),
-          ep = fmt_num(df_def$ep_est, 4),
-          verd = fmt_num(df_def$delta_verd, 4),
-          cum_est = fmt_num(df_def$cum_est, 4),
-          cum_verd = fmt_num(df_def$cum_verd, 4)
+          lag = c(paste0("j = ", df_def$lag), tr("LRP (soma)", "LRP (sum)")),
+          est = fmt_num(c(df_def$delta_est, r$lrp_est), 4),
+          ep = fmt_num(c(df_def$ep_est, r$lrp_ep), 4),
+          ic = c(
+            fmt_ic(df_def$ic_inf, df_def$ic_sup, 3),
+            fmt_ic(r$lrp_est - r$t_crit * r$lrp_ep, r$lrp_est + r$t_crit * r$lrp_ep, 3)
+          ),
+          verd = fmt_num(c(df_def$delta_verd, r$lrp_verd), 4),
+          cum_est = c(fmt_num(df_def$cum_est, 4), "—")
         )
         names(df_show) <- c(
           tr("Defasagem", "Lag"),
           tr("Estimado δ̂ⱼ", "Estimated δ̂ⱼ"),
           tr("EP", "SE"),
+          tr("IC 95%", "95% CI"),
           tr("Verdadeiro δⱼ", "True δⱼ"),
-          tr("Acumulado est.", "Est. cumulative"),
-          tr("Acumulado verd.", "True cumulative")
+          tr("Acumulado est.", "Est. cumulative")
         )
         tabela_html(df_show, classes = c("", rep("num", 5L)))
       }
