@@ -59,11 +59,23 @@ sprintf_p <- function(...) {
 
 # Formata probabilidade muito próxima de 0 ou 1 sem arredondar para 0,0000/1,0000
 fmt_prob_glm <- function(p, digitos = 4) {
+  limite <- 10^(-digitos)
   purrr::map_chr(p, \(val) {
     if (!is.finite(val)) return("—")
-    if (val > 0 && val < 10^(-digitos)) return(tr("< 0,0001", "< 0.0001"))
-    if (val < 1 && val > 1 - 10^(-digitos)) return(tr("> 0,9999", "> 0.9999"))
+    if (val > 0 && val < limite) return(paste0("< ", fmt_num(limite, digitos)))
+    if (val < 1 && val > 1 - limite) return(paste0("> ", fmt_num(1 - limite, digitos)))
     fmt_num(val, digitos)
+  })
+}
+
+# Número muito grande em notação a × 10ⁿ (ex.: média da lognormal com σ = 10)
+fmt_grande <- function(x, digitos = 2, limite = 1e6) {
+  purrr::map_chr(x, \(val) {
+    if (!is.finite(val)) return("—")
+    if (abs(val) < limite) return(fmt_num(val, digitos))
+    expoente <- floor(log10(abs(val)))
+    sobrescrito <- chartr("0123456789-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻", as.character(expoente))
+    paste0(fmt_num(val / 10^expoente, 1), " × 10", sobrescrito)
   })
 }
 
@@ -877,7 +889,9 @@ simular_prior_predictive <- function(familia = "logit", sigma_a = 1.5, sigma_b =
       return(list(familia = "logit", p0 = p0, diff_abs = abs(p1 - p0)))
     }
     lam <- exp(pmin(a, 50))
-    list(familia = "poisson", lam = lam, frac_gt_100 = mean(lam > 100), mediana = stats::median(lam))
+    # Média da lognormal: E(λ) = exp(0 + σ²/2), o número que McElreath usa contra Normal(0, 10)
+    list(familia = "poisson", lam = lam, frac_gt_100 = mean(lam > 100),
+         media_teorica = exp(sigma_a^2 / 2))
   })
 }
 
@@ -892,12 +906,18 @@ executar_irls_logit <- function(x, y, n_trials = NULL, b_init = c(0, 0), max_ite
     sum(y * log(p) + (n_trials - y) * log(1 - p))
   }
 
+  # Vetor escore U(b) = Xᵀ(y − n·p), avaliado no próprio iterado b⁽ᵗ⁾
+  escore_fn <- function(b) {
+    p <- pmin(pmax(stats::plogis(drop(X %*% b)), 1e-12), 1 - 1e-12)
+    drop(crossprod(X, y - n_trials * p))
+  }
+
   passo <- function(estado, t) {
     b <- estado$b
     eta <- drop(X %*% b)
     p <- pmin(pmax(stats::plogis(eta), 1e-12), 1 - 1e-12)
     w <- n_trials * p * (1 - p)
-    u <- drop(crossprod(X, y - n_trials * p))
+    u <- escore_fn(b)
     info <- crossprod(X, X * w)
     step <- tryCatch(solve(info, u), error = function(e) c(0, 0))
     b_novo <- b + step
@@ -905,9 +925,9 @@ executar_irls_logit <- function(x, y, n_trials = NULL, b_init = c(0, 0), max_ite
       b = b_novo,
       traj = c(estado$traj, list(data.frame(
         iter = t, alpha = b_novo[1], beta = b_novo[2],
-        ll = ll_fn(b_novo), grad_norm = sqrt(sum(u^2))
+        ll = ll_fn(b_novo), grad_norm = sqrt(sum(escore_fn(b_novo)^2))
       ))),
-      pesos = c(estado$pesos, list(data.frame(iter = t - 1L, x = x, p = p, w = w)))
+      pesos = c(estado$pesos, list(data.frame(iter = t - 1L, x = x, n = n_trials, p = p, w = w)))
     )
   }
 
@@ -915,7 +935,7 @@ executar_irls_logit <- function(x, y, n_trials = NULL, b_init = c(0, 0), max_ite
     b = b_init,
     traj = list(data.frame(
       iter = 0L, alpha = b_init[1], beta = b_init[2],
-      ll = ll_fn(b_init), grad_norm = NA_real_
+      ll = ll_fn(b_init), grad_norm = sqrt(sum(escore_fn(b_init)^2))
     )),
     pesos = list()
   )
@@ -924,7 +944,7 @@ executar_irls_logit <- function(x, y, n_trials = NULL, b_init = c(0, 0), max_ite
   # Pesos no último passo
   eta_f <- drop(X %*% final$b)
   p_f <- pmin(pmax(stats::plogis(eta_f), 1e-12), 1 - 1e-12)
-  pesos_all <- c(final$pesos, list(data.frame(iter = max_iter, x = x, p = p_f, w = n_trials * p_f * (1 - p_f))))
+  pesos_all <- c(final$pesos, list(data.frame(iter = max_iter, x = x, n = n_trials, p = p_f, w = n_trials * p_f * (1 - p_f))))
   pesos_df <- purrr::list_rbind(pesos_all)
 
   # Grade 2D para contornos da log-verossimilhança

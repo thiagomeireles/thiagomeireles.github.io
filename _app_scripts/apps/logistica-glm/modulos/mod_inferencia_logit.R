@@ -527,22 +527,16 @@ mod_inferencia_logit_server <- function(id, modo) {
         r <- res_roc()
         mc <- data.frame(
           previsto = c(tr("Previsto = 1", "Predicted = 1"), tr("Previsto = 0", "Predicted = 0")),
-          real1 = c(paste0(r$vp, " (VP)"), paste0(r$fn, " (FN)")),
-          real0 = c(paste0(r$fp, " (FP)"), paste0(r$vn, " (VN)")),
+          real1 = c(paste0(r$vp, tr(" (VP)", " (TP)")), paste0(r$fn, " (FN)")),
+          real0 = c(paste0(r$fp, " (FP)"), paste0(r$vn, tr(" (VN)", " (TN)"))),
           stringsAsFactors = FALSE
         )
         names(mc) <- c("", tr("Real = 1", "Actual = 1"), tr("Real = 0", "Actual = 0"))
-        if (identical(idioma, "en")) {
-          mc[[2]] <- c(paste0(r$vp, " (TP)"), paste0(r$fn, " (FN)"))
-          mc[[3]] <- c(paste0(r$fp, " (FP)"), paste0(r$vn, " (TN)"))
-        }
         return(tabela_html(mc, c("", "num", "num")))
       }
 
       r <- res_inf()
-      cf <- r$coefs
-      # Mostrar no máximo 8 linhas (em UCBadmit com departamentos, focar no intercepto + homem + resumo)
-      cf_show <- if (nrow(cf) > 8L) cf[c(1L, 2L, 3L, 7L), ] else cf
+      cf_show <- r$coefs
       df_cf <- data.frame(
         termo = cf_show$termo,
         b = fmt_num(cf_show$b, 3),

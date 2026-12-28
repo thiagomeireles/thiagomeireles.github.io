@@ -54,7 +54,7 @@ mod_binaria_logit_ui <- function(id) {
       shiny::sliderInput(ns("x0"), tr("Ponto de avaliação (x₀)", "Evaluation point (x₀)"),
                          min = 12, max = 65, value = 25, step = 0.2),
       shiny::sliderInput(ns("dx"), tr("Incremento (Δx)", "Increment (Δx)"),
-                         min = 0.5, max = 10, value = 1, step = 0.5),
+                         min = 1, max = 15, value = 1, step = 1),
       shiny::checkboxInput(ns("mostrar_tangente"), tr("Mostrar tangente local do Logit em x₀", "Show local Logit tangent at x₀"), value = TRUE)
     ),
     bslib::layout_columns(
@@ -123,8 +123,8 @@ mod_binaria_logit_ui <- function(id) {
               "McElreath (2020, sec. 11.1.2) warns that e^β̂ is an odds ratio rather than a risk ratio: when baseline probability is already high, doubling the odds shifts probability by very few percentage points."
             ),
             tr(
-              "Em pesquisas amostrais complexas com estratos, conglomerados e pesos, Lohr (1999, seção 11.5) e Lu e Lohr (2021, cap. 11) mostram que glm() subestima erros-padrão, devendo-se usar survey::svyglm(..., family = quasibinomial()) fora deste app. Já em desenhos caso-controle, Prentice e Pyke (1979) provam que a seleção em Y desloca o intercepto, mas preserva a consistência das inclinações logísticas.",
-              "In complex surveys with strata, clusters and weights, Lohr (1999, sec. 11.5) and Lu and Lohr (2021, ch. 11) show that glm() understates standard errors, so survey::svyglm(..., family = quasibinomial()) should be used outside this app. In case-control studies, Prentice and Pyke (1979) prove that outcome-dependent sampling shifts the intercept while preserving logistic slope estimates."
+              "Em pesquisas amostrais complexas, com estratos, conglomerados e pesos, Lohr (1999, seção 11.5) lembra que o desenho afeta os erros-padrão da logística tanto quanto os da regressão linear, de modo que os EPs de glm(), que supõem observações independentes, deixam de valer; Lu e Lohr (2021, cap. 11) estimam o modelo com survey::svyglm(..., family = quasibinomial()), fora do escopo deste app. Em desenhos caso-controle, Prentice e Pyke (1979), citados por Lohr (1999, seção 11.5), mostram que a seleção em Y altera só o intercepto e preserva as inclinações logísticas.",
+              "In complex surveys with strata, clusters and weights, Lohr (1999, sec. 11.5) notes that the design affects logistic standard errors just as it affects linear regression ones, so glm() standard errors, which assume independent observations, no longer hold; Lu and Lohr (2021, ch. 11) fit the model with survey::svyglm(..., family = quasibinomial()), outside this app's scope. In case-control designs, Prentice and Pyke (1979), cited by Lohr (1999, sec. 11.5), show that outcome-dependent sampling changes only the intercept and preserves the logistic slopes."
             )
           ),
           c(

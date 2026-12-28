@@ -23,7 +23,7 @@ c(list.files(pasta_comum, pattern = "\\.R$", full.names = TRUE), modulos) |>
 
 ui <- pagina_tema(
   titulo = tr("Regressão logística, Poisson e GLMs", "Logistic regression, Poisson and GLMs"),
-  versao = tr("0.2 (dezembro de 2026)", "0.2 (December 2026)"),
+  versao = tr("0.3 (dezembro de 2026)", "0.3 (December 2026)"),
   descricao = tr(
     paste(
       "Como especificar, estimar e interpretar modelos lineares generalizados (GLMs) para resposta binária e dados de contagem:",

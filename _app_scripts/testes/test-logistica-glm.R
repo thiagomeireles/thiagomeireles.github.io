@@ -160,6 +160,27 @@ testthat::test_that("Aba 4: Ligações, prior predictive, IRLS e separação/Hau
   testthat::expect_equal(unname(c(ir$traj$alpha[9L], ir$traj$beta[9L])),
                          unname(stats::coef(m_ref)), tolerance = 1e-6)
 
+  # v0.3: ‖escore‖ de cada linha é avaliado no próprio iterado (não no anterior)
+  escore_em <- function(a, b) {
+    p <- stats::plogis(a + b * dc$x)
+    sqrt(sum(c(sum(dc$s - dc$n * p), sum(dc$x * (dc$s - dc$n * p)))^2))
+  }
+  testthat::expect_equal(ir$traj$grad_norm[1L], escore_em(0, 0), tolerance = 1e-8)
+  testthat::expect_equal(ir$traj$grad_norm[3L], escore_em(ir$traj$alpha[3L], ir$traj$beta[3L]), tolerance = 1e-8)
+  testthat::expect_true(ir$traj$grad_norm[9L] < 1e-6)
+  testthat::expect_true(all(c("x", "n", "p", "w") %in% names(ir$pesos)))
+
+  # v0.3: card da priori de Poisson usa a média da lognormal, que cresce com σ_α
+  testthat::expect_equal(pr_p_lo$media_teorica, exp(1.5^2 / 2), tolerance = 1e-12)
+  testthat::expect_equal(pr_p_hi$media_teorica, exp(50), tolerance = 1e-6)
+  testthat::expect_match(fmt_grande(exp(50)), "× 10²¹", fixed = TRUE)
+  testthat::expect_equal(fmt_grande(exp(1.5^2 / 2)), fmt_num(exp(1.5^2 / 2), 2))
+
+  # v0.3: rótulo de probabilidade extrema acompanha o número de casas
+  testthat::expect_equal(fmt_prob_glm(0.9995, 3), paste0("> ", fmt_num(0.999, 3)))
+  testthat::expect_equal(fmt_prob_glm(0.00005, 4), paste0("< ", fmt_num(0.0001, 4)))
+  testthat::expect_equal(fmt_prob_glm(0.25, 3), fmt_num(0.25, 3))
+
   sp0 <- comparar_separacao_glm(simular_separacao_gelman(n = 400L, n_sucessos_black = 0L), prior_scale = 2.5)
   testthat::expect_equal(sp0$n_black_rep, 0L)
   testthat::expect_true(sp0$p_wald_black > 0.5)
@@ -262,9 +283,14 @@ testthat::test_that("Módulos Shiny carregam e renderizam sem erro em claro/escu
     testthat::expect_false(is.null(output$grafico_alem))
 
     modo_rv("dark")
+    session$setInputs(topico = "ligacoes_prior", fam_prior = "poisson", sigma_a = 10)
+    session$flushReact(); session$elapse(300); session$flushReact()
+    testthat::expect_match(output$vb1_v, "× 10", fixed = TRUE)
+
     session$setInputs(topico = "irls", iter_t = 6L)
     session$flushReact(); session$elapse(300); session$flushReact()
     testthat::expect_true(nzchar(output$vb2_v))
+    testthat::expect_match(output$nota_alem, "x = 25", fixed = TRUE)
     testthat::expect_false(is.null(output$grafico_alem))
   })
 })

@@ -65,7 +65,7 @@ mod_alem_glm_ui <- function(id) {
         condition = sprintf("input['%s'] == 'separacao'", ns("topico")),
         shiny::sliderInput(
           ns("n_suc_black"),
-          tr("Votos republicanos no grupo (0 = separação completa)", "Republican votes in group (0 = complete separation)"),
+          tr("Votos republicanos entre eleitores negros (0 = separação completa)", "Republican votes among Black voters (0 = complete separation)"),
           min = 0L, max = 6L, value = 0L, step = 1L
         ),
         shiny::sliderInput(
@@ -110,8 +110,8 @@ mod_alem_glm_ui <- function(id) {
             "When a combination of predictors perfectly separates the outcomes (as in the 1964 poll in Gelman et al., 2013, sec. 16.3, Table 16.1), the MLE diverges toward ±∞ and triggers the Hauck and Donner (1977) effect: the standard error inflates faster than |β̂|, collapsing the Wald statistic near zero while the LRT still strongly rejects H₀. To stabilize inference without dropping the predictor, Gelman et al. (2008) standardize inputs (SD = 0.5) and apply a Cauchy(0, 2.5) prior via EM/IWLS (Gelman et al., 2013, eqs. 16.7–16.11)."
           )),
           shiny::p(shiny::strong(tr("Experimente: ", "Try it: ")), tr(
-            "com 0 votos republicanos no grupo (separação completa), compare Wald e LRT na nota do gráfico; em seguida, suba para 3 votos para restaurar o máximo interior. No tópico de simulações a priori, eleve σ_α para 10 no logit e observe a massa empilhada em 0 e 1.",
-            "with 0 Republican votes in the group (complete separation), compare Wald and LRT in the plot note; next, raise it to 3 votes to restore an interior maximum. In prior predictive simulation, push σ_α to 10 in logit and watch probability mass pile up at 0 and 1."
+            "com 0 votos republicanos entre eleitores negros (separação completa), compare Wald e LRT na nota do gráfico; em seguida, suba para 3 votos para restaurar o máximo interior. No tópico de simulações a priori, eleve σ_α para 10 no logit e observe a massa empilhada em 0 e 1; na Poisson, veja a média a priori E(λ) explodir.",
+            "with 0 Republican votes among Black voters (complete separation), compare Wald and LRT in the plot note; next, raise it to 3 votes to restore an interior maximum. In prior predictive simulation, push σ_α to 10 in logit and watch probability mass pile up at 0 and 1; under Poisson, watch the prior mean E(λ) blow up."
           ))
         )
       ),
@@ -177,7 +177,7 @@ mod_alem_glm_server <- function(id, modo) {
     output$vb1_t <- shiny::renderText({
       if (identical(input$topico, "ligacoes_prior")) {
         if (identical(input$fam_prior, "links")) return(tr("Logit em η = 0", "Logit at η = 0"))
-        return(if (identical(input$fam_prior, "logit")) tr("% em [0,05; 0,95]", "% in [0.05, 0.95]") else tr("Mediana de λ = e^α", "Median λ = e^α"))
+        return(if (identical(input$fam_prior, "logit")) tr("% em [0,05; 0,95]", "% in [0.05, 0.95]") else tr("Média a priori E(λ) = e^(σ²/2)", "Prior mean E(λ) = e^(σ²/2)"))
       }
       if (identical(input$topico, "irls")) return(tr("α^(t) atual", "Current α^(t)"))
       tr("β̂ MLE (negro centrado)", "MLE β̂ (centered Black)")
@@ -188,7 +188,7 @@ mod_alem_glm_server <- function(id, modo) {
         r <- res_prior()
         if (identical(r$familia, "links")) return(fmt_num(stats::plogis(0), 3))
         if (identical(r$familia, "logit")) return(fmt_pct(mean(r$p0 >= 0.05 & r$p0 <= 0.95), 1))
-        return(fmt_num(r$mediana, 2))
+        return(fmt_grande(r$media_teorica, 2))
       }
       if (identical(input$topico, "irls")) {
         shiny::req(is.finite(input$iter_t))
@@ -455,10 +455,14 @@ mod_alem_glm_server <- function(id, modo) {
         shiny::req(is.finite(input$iter_t))
         r <- res_irls()
         w_sub <- r$pesos[r$pesos$iter == input$iter_t, ]
+        i_max <- which.max(w_sub$w)
+        i_min <- which.min(w_sub$w)
         return(sprintf(
-          tr("Na iteração t = %s: peso máximo w = %s (perto de p̂ = 0,5) e mínimo w = %s (extremos).",
-             "At iteration t = %s: max weight w = %s (near p̂ = 0.5) and min weight w = %s (extremes)."),
-          input$iter_t, fmt_num(max(w_sub$w), 2), fmt_num(min(w_sub$w), 3)
+          tr("Na iteração t = %s: maior peso wᵢ = nᵢp̂ᵢ(1 − p̂ᵢ) = %s em x = %s (nᵢ = %s, p̂ᵢ = %s) e menor peso = %s em x = %s (nᵢ = %s, p̂ᵢ = %s). Por ensaio, p̂(1 − p̂) é máximo em p̂ = 0,5; nos dados agrupados, o tamanho nᵢ do grupo também pesa.",
+             "At iteration t = %s: largest weight wᵢ = nᵢp̂ᵢ(1 − p̂ᵢ) = %s at x = %s (nᵢ = %s, p̂ᵢ = %s) and smallest weight = %s at x = %s (nᵢ = %s, p̂ᵢ = %s). Per trial, p̂(1 − p̂) peaks at p̂ = 0.5; with grouped data, the group size nᵢ also counts."),
+          input$iter_t,
+          fmt_num(w_sub$w[i_max], 2), fmt_num(w_sub$x[i_max], 0), w_sub$n[i_max], fmt_num(w_sub$p[i_max], 2),
+          fmt_num(w_sub$w[i_min], 3), fmt_num(w_sub$x[i_min], 0), w_sub$n[i_min], fmt_num(w_sub$p[i_min], 2)
         ))
       }
       r <- res_sep()
