@@ -148,8 +148,8 @@ mod_alem_series_ui <- function(id) {
           shiny::p(
             shiny::strong(tr("Experimente: ", "Try it: ")),
             tr(
-              "desmarque \"Séries cointegradas\" para ver a estatística de Engle-Granger ficar acima de −3,34 (o Passo 1 não rejeita ausência de cointegração, e nem o DOLS nem o Passo 2 têm leitura usual); depois mude para ARCH(1) e eleve α₁ até 0,85: a ACF de uₜ continua rasa, a de uₜ² ganha picos e o α̂₁ por MQO fica bem abaixo do valor verdadeiro. Por fim, passe à Previsão e compare a coluna MAE (s ≤ 4), onde o AR(1) recursivo e o direto costumam ganhar do TSLM, com o RMSE do horizonte inteiro, onde a vantagem se dilui.",
-              "uncheck \"Cointegrated series\" to watch the Engle-Granger statistic stay above −3.34 (Step 1 fails to reject no cointegration, so neither DOLS nor Step 2 has its usual reading); next switch to ARCH(1) and raise α₁ to 0.85: the ACF of uₜ stays flat, the ACF of uₜ² spikes and the OLS α̂₁ falls well below the true value. Finally, open the forecast and compare the MAE (s ≤ 4) column, where recursive and direct AR(1) usually beat TSLM, with the full-horizon RMSE, where the advantage fades."
+              "desmarque \"Séries cointegradas\" para ver a estatística de Engle-Granger ficar acima de −3,34 (o Passo 1 não rejeita ausência de cointegração, e nem o DOLS nem o Passo 2 têm leitura usual); depois mude para ARCH(1) e eleve α₁ até 0,85: a ACF de uₜ pode passar da banda tracejada, que supõe ruído i.i.d., mas fica dentro da banda robusta pontilhada, enquanto a de uₜ² ganha picos e o α̂₁ por MQO fica bem abaixo do valor verdadeiro. Por fim, passe à Previsão e compare a coluna MAE (s ≤ 4), onde o AR(1) recursivo e o direto costumam ganhar do TSLM, com o RMSE do horizonte inteiro, onde a vantagem se dilui.",
+              "uncheck \"Cointegrated series\" to watch the Engle-Granger statistic stay above −3.34 (Step 1 fails to reject no cointegration, so neither DOLS nor Step 2 has its usual reading); next switch to ARCH(1) and raise α₁ to 0.85: the ACF of uₜ may cross the dashed band, which assumes i.i.d. noise, but stays inside the dotted robust band, while the ACF of uₜ² spikes and the OLS α̂₁ falls well below the true value. Finally, open the forecast and compare the MAE (s ≤ 4) column, where recursive and direct AR(1) usually beat TSLM, with the full-horizon RMSE, where the advantage fades."
             )
           )
         )
@@ -167,8 +167,8 @@ mod_alem_series_ui <- function(id) {
               "Always test and address serial correlation before running heteroskedasticity tests such as Breusch-Pagan or White, since autocorrelation in uₜ invalidates those statistics (Wooldridge, 2013, sec. 12.6)."
             ),
             tr(
-              "A regressão de uₜ² em uₜ₋₁² (eq. 12.50) serve para testar ARCH, mas estima mal α₁: em amostras moderadas o α̂₁ por MQO fica abaixo do verdadeiro, e máxima verossimilhança ou MQP são mais eficientes (Wooldridge, 2013, seção 12.6). Com α₁ ≥ 1/√3 ≈ 0,58, uₜ⁴ deixa de ter esperança finita (Engle, 1982), uₜ² passa a ter caudas pesadas e a média amostral de uₜ² demora a chegar em α₀/(1 − α₁).",
-              "Regressing uₜ² on uₜ₋₁² (eq. 12.50) works as a test for ARCH but estimates α₁ poorly: in moderate samples the OLS α̂₁ falls below the true value, and maximum likelihood or WLS are more efficient (Wooldridge, 2013, sec. 12.6). With α₁ ≥ 1/√3 ≈ 0.58, uₜ⁴ no longer has a finite expectation (Engle, 1982), uₜ² becomes heavy-tailed and the sample mean of uₜ² is slow to reach α₀/(1 − α₁)."
+              "A regressão de uₜ² em uₜ₋₁² (eq. 12.50) serve para testar ARCH, mas estima mal α₁: em amostras moderadas o α̂₁ por MQO fica abaixo do verdadeiro, e máxima verossimilhança ou MQP são mais eficientes (Wooldridge, 2013, seção 12.6). Com α₁ ≥ 1/√3 ≈ 0,58, uₜ⁴ deixa de ter esperança finita (Engle, 1982), uₜ² passa a ter caudas pesadas e a média amostral de uₜ² demora a chegar em α₀/(1 − α₁). A banda ±1,96/√n e o Ljung-Box de uₜ supõem ausência de ARCH e rejeitam demais sob ele; a banda robusta usa Var(ρ̂ₕ) ≈ Σuₜ²uₜ₋ₕ²/(Σuₜ²)².",
+              "Regressing uₜ² on uₜ₋₁² (eq. 12.50) works as a test for ARCH but estimates α₁ poorly: in moderate samples the OLS α̂₁ falls below the true value, and maximum likelihood or WLS are more efficient (Wooldridge, 2013, sec. 12.6). With α₁ ≥ 1/√3 ≈ 0.58, uₜ⁴ no longer has a finite expectation (Engle, 1982), uₜ² becomes heavy-tailed and the sample mean of uₜ² is slow to reach α₀/(1 − α₁). The ±1.96/√n band and the Ljung-Box test on uₜ assume no ARCH and over-reject under it; the robust band uses Var(ρ̂ₕ) ≈ Σuₜ²uₜ₋ₕ²/(Σuₜ²)²."
             ),
             tr(
               "Causalidade de Granger (Granger, 1969; Wooldridge, 2013, eq. 18.51) avalia apenas se defasagens de X reduzem o erro de previsão de Y além do próprio passado de Y, ainda que não seja possível estabelecer efeito causal estrutural sem desenho de identificação.",
@@ -372,15 +372,23 @@ mod_alem_series_server <- function(id, modo) {
             labels = c(tr("Nível (u)", "Level (u)"), tr("Quadrado (u²)", "Squared (u²)"))
           )
         )
+        # Repete o último degrau para a banda cobrir também a barra do último lag
+        ic_rob <- c(r$df_acf$ic_rob, utils::tail(r$df_acf$ic_rob, 1L))
+        df_rob <- data.frame(lag = c(r$df_acf$lag, max(r$df_acf$lag) + 1L), sup = ic_rob, inf = -ic_rob)
         p2 <- ggplot2::ggplot(df_acf, ggplot2::aes(x = lag, y = acf, fill = tipo)) +
           ggplot2::geom_hline(yintercept = c(-r$df_acf$ic[1L], r$df_acf$ic[1L]), linetype = "dashed", colour = pal$referencia) +
           ggplot2::geom_hline(yintercept = 0, colour = pal$neutro) +
           ggplot2::geom_col(position = "dodge", width = 0.65) +
+          ggplot2::geom_step(data = df_rob, ggplot2::aes(x = lag - 0.5, y = sup), inherit.aes = FALSE,
+                             direction = "hv", colour = pal$texto, linetype = "dotted", linewidth = 0.8) +
+          ggplot2::geom_step(data = df_rob, ggplot2::aes(x = lag - 0.5, y = inf), inherit.aes = FALSE,
+                             direction = "hv", colour = pal$texto, linetype = "dotted", linewidth = 0.8) +
           ggplot2::scale_fill_manual(values = c(pal$apoio, pal$destaque)) +
           ggplot2::scale_x_continuous(breaks = seq(2L, 12L, by = 2L)) +
           ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
           ggplot2::labs(
             title = tr("ACF: nível vs. quadrado", "ACF: level vs. squared"),
+            subtitle = tr("Tracejada: banda i.i.d. | Pontilhada: robusta", "Dashed: i.i.d. band | Dotted: robust"),
             x = tr("Defasagem (h)", "Lag (h)"),
             y = "ACF",
             fill = NULL
@@ -426,15 +434,19 @@ mod_alem_series_server <- function(id, modo) {
           ggplot2::geom_vline(xintercept = n_tr + 0.5, linetype = "dotted", colour = pal$neutro, linewidth = 0.8) +
           ggplot2::geom_line(
             data = df_linhas,
-            ggplot2::aes(x = t, y = valor, colour = serie, linetype = serie),
-            linewidth = 0.88
+            ggplot2::aes(x = t, y = valor, colour = serie, linetype = serie, linewidth = serie)
           ) +
+          # TSLM mais grosso e em traço longo: o pontilhado fino sumia sob o AR(1), sobretudo no modo escuro
+          ggplot2::scale_linewidth_manual(values = stats::setNames(
+            c(0.88, 0.95, 0.95, 1.25),
+            c(lbl_tr, lbl_ob, lbl_ar, lbl_ts)
+          )) +
           ggplot2::scale_colour_manual(values = stats::setNames(
             c(pal$texto, pal$destaque, pal$referencia, pal$apoio),
             c(lbl_tr, lbl_ob, lbl_ar, lbl_ts)
           )) +
           ggplot2::scale_linetype_manual(values = stats::setNames(
-            c("solid", "solid", "dashed", "dotted"),
+            c("solid", "solid", "dashed", "longdash"),
             c(lbl_tr, lbl_ob, lbl_ar, lbl_ts)
           )) +
           ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
@@ -446,7 +458,8 @@ mod_alem_series_server <- function(id, modo) {
             x = tr("Tempo (t)", "Time (t)"),
             y = expression(y[t]),
             colour = NULL,
-            linetype = NULL
+            linetype = NULL,
+            linewidth = NULL
           ) +
           tema_grafico(modo()) +
           ggplot2::theme(legend.position = "top")

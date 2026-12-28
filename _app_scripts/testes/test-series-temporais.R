@@ -117,6 +117,18 @@ testthat::test_that("Aba 2: Estacionariedade em tendência vs. I(1), ACF/PACF, D
   testthat::expect_true(esp_sem_t$taxa_rejeicao_nivel > 0.50)
   testthat::expect_true(esp_com_t$taxa_rejeicao_nivel > 0.45)
   testthat::expect_true(esp_sem_t$taxa_rejeicao_dif < 0.12)
+
+  # v0.3: o ADF sem t no estacionário em tendência varia entre sementes (sem valor travado),
+  # nunca rejeita I(1) sem t e sempre rejeita com t
+  adf_sem <- purrr::map_dbl(2043:2048, \(s) {
+    testar_adf(simular_processo_ts(120L, "trend_stat", 0.40, 0.12, base_z = gerar_base_ts(250L, 1L, s))$y, 1L, FALSE)$t_stat
+  })
+  adf_com <- purrr::map_dbl(2043:2048, \(s) {
+    testar_adf(simular_processo_ts(120L, "trend_stat", 0.40, 0.12, base_z = gerar_base_ts(250L, 1L, s))$y, 1L, TRUE)$t_stat
+  })
+  testthat::expect_equal(length(unique(round(adf_sem, 6))), 6L)
+  testthat::expect_true(all(adf_sem > -2.86))
+  testthat::expect_true(all(adf_com < -3.41))
 })
 
 testthat::test_that("Aba 3: Três regimes de exogeneidade (estrita, feedback e y_{t-1}), FGLS, Newey-West e ARDL", {
@@ -204,6 +216,33 @@ testthat::test_that("Aba 4: Cointegração/DOLS/ECM, ARCH(1) estacionário e pre
   })
   testthat::expect_true(mean(erro_s1$ar) < mean(erro_s1$tslm))
 
+  # v0.3: sob ARCH a banda i.i.d. da ACF de uₜ rejeita demais; a robusta fica perto de 5%
+  fora <- purrr::map_dfr(1:150, \(s) {
+    a <- simular_arch1(120L, 0.25, 0.85, base_z = gerar_base_ts(280L, 2L, s))$df_acf
+    data.frame(iid = mean(abs(a$acf_u) > a$ic), rob = mean(abs(a$acf_u) > a$ic_rob))
+  })
+  testthat::expect_true(mean(fora$iid) > mean(fora$rob))
+  testthat::expect_true(abs(mean(fora$rob) - 0.05) < 0.015)
+
+  # v0.3: sob feedback o desvio do FGLS acompanha o sinal de ρ; o MQO fica em 1,50
+  fb <- function(ru) purrr::map_dfr(1:40, \(s) {
+    df <- simular_ar1_erros(200L, 1, 1.5, ru, 0.8, regime = "feedback", base_z = gerar_base_ts(250L, 2L, s))
+    mod <- stats::lm(y ~ x, data = df)
+    data.frame(ols = stats::coef(mod)[["x"]], pw = estimar_fgls_ar1(df$y, stats::model.matrix(mod), "pw")$tabela$estimativa[2L])
+  })
+  fb_neg <- fb(-0.8)
+  fb_pos <- fb(0.8)
+  testthat::expect_true(mean(fb_neg$pw) < 1.45)
+  testthat::expect_true(mean(fb_pos$pw) > 1.60)
+  testthat::expect_equal(mean(fb_neg$ols), 1.5, tolerance = 0.02)
+
+  # v0.3: intervalo de previsão com Ω AR(1) no TSLM e incerteza de ρ̂ cobre perto de 95% mesmo com ρ = 0,9
+  cobertura <- purrr::map_dbl(1:150, \(s) {
+    p <- simular_previsao_oos(n_treino = 120L, h = 12L, rho = 0.9, base_z = gerar_base_ts(280L, 1L, s))$teste
+    mean(p$y_obs >= p$ic_inf & p$y_obs <= p$ic_sup)
+  })
+  testthat::expect_true(mean(cobertura) > 0.91)
+
   # v0.3: Newey-West com g = 0 reduz-se ao sanduíche de White com correção n/(n − k)
   mod_w <- stats::lm(y ~ x, data = data.frame(x = bz4[1:80, 1L], y = bz4[1:80, 2L]))
   X_w <- stats::model.matrix(mod_w)
@@ -265,6 +304,8 @@ testthat::test_that("testServer dos 4 módulos cobre submodos, regimes, tabelas 
       testthat::expect_true(grepl("^data:image/png;base64,", output$grafico_residuos$src))
     })
     testthat::expect_true(grepl("ARDL", output$tabela_metodos$html, fixed = TRUE))
+    # v0.3: com yₜ₋₁, a linha da primeira diferença leva aviso de inconsistência
+    testthat::expect_true(grepl(tr("inconsistente", "inconsistent"), output$tabela_metodos$html, fixed = TRUE))
     # v0.3: DW marcado como inválido sempre que falta exogeneidade estrita
     marca_dw <- tr("(inválido)", "(invalid)")
     session$setInputs(regime_exog = "feedback")

@@ -788,11 +788,19 @@ simular_arch1 <- function(n = 200L, alpha0 = 0.25, alpha1 = 0.75, base_z = NULL)
   acf_u <- calcular_acf_pacf(u, lag_max = 12L)$df
   acf_u2 <- calcular_acf_pacf(u2, lag_max = 12L)$df
 
+  # Sob ARCH a banda ±1,96/√n subestima a variância de ρ̂ₕ(u); a banda robusta à
+  # heterocedasticidade usa Var(ρ̂ₕ) ≈ Σ ũₜ² ũₜ₋ₕ² / (Σ ũₜ²)², com ũ = u − ū
+  u_c <- u - mean(u)
+  ic_rob <- purrr::map_dbl(acf_u$lag, \(h) {
+    1.96 * sqrt(sum(u_c[(h + 1L):n]^2 * u_c[1L:(n - h)]^2)) / sum(u_c^2)
+  })
+
   df_acf <- data.frame(
     lag = acf_u$lag,
     acf_u = acf_u$acf,
     acf_u2 = acf_u2$acf,
-    ic = acf_u$ic
+    ic = acf_u$ic,
+    ic_rob = ic_rob
   )
 
   list(
@@ -845,9 +853,7 @@ simular_previsao_oos <- function(n_treino = 80L, h = 12L, rho = 0.75,
 
   # 3) Tendência + Sazonalidade (TSLM — Wooldridge, seção 18.5; Yuksel & Aydede, seção 28.6)
   mod_tslm <- stats::lm(y ~ t + q2 + q3 + q4, data = df_tr)
-  pred_obj <- stats::predict(mod_tslm, newdata = df_te, se.fit = TRUE)
-  prev_tslm <- as.numeric(pred_obj$fit)
-  se_tslm <- as.numeric(pred_obj$se.fit)
+  prev_tslm <- as.numeric(stats::predict(mod_tslm, newdata = df_te))
 
   # 4) TSLM + AR(1) recursivo (Wooldridge, eqs. 18.55–18.56)
   res_tr <- stats::resid(mod_tslm)
@@ -855,6 +861,15 @@ simular_previsao_oos <- function(n_treino = 80L, h = 12L, rho = 0.75,
   rho_hat <- max(-0.95, min(0.95, rho_hat))
   e_ar <- res_tr[-1L] - rho_hat * res_tr[-n_treino]
   s2_ar <- sum(e_ar^2) / max(1L, n_treino - 6L)
+
+  # EP da média prevista pelo TSLM sob erro AR(1): o se.fit de predict() supõe erros
+  # independentes e subestima a incerteza da tendência quando ρ é alto (Wooldridge, eq. 12.4)
+  X_tr <- stats::model.matrix(mod_tslm)
+  X_te <- stats::model.matrix(~ t + q2 + q3 + q4, data = df_te)
+  omega_ar <- (s2_ar / (1 - rho_hat^2)) * rho_hat^abs(outer(seq_len(n_treino), seq_len(n_treino), `-`))
+  pao <- solve(crossprod(X_tr))
+  vcov_tslm <- pao %*% crossprod(X_tr, omega_ar %*% X_tr) %*% pao
+  se_tslm <- sqrt(rowSums((X_te %*% vcov_tslm) * X_te))
 
   horizontes <- seq_len(h)
   prev_ar <- prev_tslm + (rho_hat ^ horizontes) * res_tr[n_treino]
@@ -872,8 +887,11 @@ simular_previsao_oos <- function(n_treino = 80L, h = 12L, rho = 0.75,
 
   # Variância aproximada do erro de previsão a h passos (eqs. 18.46 e 18.56):
   # incerteza da média condicional determinística + variância acumulada das inovações AR(1)
+  # mais a incerteza de ρ̂ pelo método delta: Var(ρ̂ʰ rₙ) ≈ (h ρ̂ʰ⁻¹ rₙ)² (1 − ρ̂²)/(n − 1)
+  var_rho <- (1 - rho_hat^2) / (n_treino - 1L)
   var_h <- purrr::map_dbl(horizontes, \(hh) {
-    se_tslm[hh]^2 + s2_ar * sum((rho_hat ^ (0:(hh - 1L)))^2)
+    se_tslm[hh]^2 + s2_ar * sum((rho_hat ^ (0:(hh - 1L)))^2) +
+      (hh * rho_hat^(hh - 1L) * res_tr[n_treino])^2 * var_rho
   })
   ic_inf <- prev_ar - 1.96 * sqrt(var_h)
   ic_sup <- prev_ar + 1.96 * sqrt(var_h)

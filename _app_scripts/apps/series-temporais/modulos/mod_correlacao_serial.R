@@ -131,8 +131,8 @@ mod_correlacao_serial_ui <- function(id) {
           shiny::p(
             shiny::strong(tr("Experimente: ", "Try it: ")),
             tr(
-              "sob \"Exogeneidade estrita\" com ρ = 0,80, compare o EP subestimado do MQO convencional com o do Newey-West e a eficiência do Prais-Winsten; mude para \"Retroalimentação futura\" para ver MQO permanecer perto de 1,50 enquanto Prais-Winsten e Cochrane-Orcutt desviam para cima; por fim, escolha \"Modelo dinâmico com yₜ₋₁\" para ver o MQO curto enviesar β̂₁ e a linha \"ARDL completo (eq. 12.9)\" corrigir o viés.",
-              "under \"Strict exogeneity\" with ρ = 0.80, compare the understated conventional OLS SE against Newey-West and efficient Prais-Winsten; switch to \"Future feedback\" to see OLS stay near 1.50 while Prais-Winsten and Cochrane-Orcutt drift upward; finally, pick \"Dynamic yₜ₋₁\" to watch short OLS bias β̂₁ while the \"Full ARDL (eq. 12.9)\" row removes the bias."
+              "sob \"Exogeneidade estrita\" com ρ = 0,80, compare o EP subestimado do MQO convencional com o do Newey-West e a eficiência do Prais-Winsten; mude para \"Retroalimentação futura\" para ver MQO permanecer perto de 1,50 enquanto Prais-Winsten e Cochrane-Orcutt desviam para cima (com ρ negativo, desviam para baixo; com ρ = 0, não há retroalimentação e todos ficam perto de 1,50); por fim, escolha \"Modelo dinâmico com yₜ₋₁\" para ver o MQO curto enviesar β̂₁ e a linha \"ARDL completo (eq. 12.9)\" corrigir o viés.",
+              "under \"Strict exogeneity\" with ρ = 0.80, compare the understated conventional OLS SE against Newey-West and efficient Prais-Winsten; switch to \"Future feedback\" to see OLS stay near 1.50 while Prais-Winsten and Cochrane-Orcutt drift upward (with negative ρ they drift downward; with ρ = 0 there is no feedback and all stay near 1.50); finally, pick \"Dynamic yₜ₋₁\" to watch short OLS bias β̂₁ while the \"Full ARDL (eq. 12.9)\" row removes the bias."
             )
           )
         )
@@ -315,7 +315,9 @@ mod_correlacao_serial_server <- function(id, modo) {
       eps <- c(s_ols[["Std. Error"]], s_nw$ep, s_pw$ep, s_co$ep, s_d[["Std. Error"]])
       ts <- c(s_ols[["t value"]], s_nw$t_val, s_pw$t_val, s_co$t_val, s_d[["t value"]])
       ps <- c(s_ols[["Pr(>|t|)"]], s_nw$p_val, s_pw$p_val, s_co$p_val, s_d[["Pr(>|t|)"]])
-      rhos <- c("—", paste0("g = ", a$g_nw), fmt_num(a$pw$rho, 3), fmt_num(a$co$rho, 3), "—")
+      # Com yₜ₋₁, Δyₜ₋₁ se correlaciona com Δuₜ = uₜ − uₜ₋₁ e a primeira diferença fica inconsistente
+      nota_d <- if (identical(a$regime, "ylag_ar1")) tr("inconsistente: Δyₜ₋₁ correlaciona com Δuₜ", "inconsistent: Δyₜ₋₁ correlates with Δuₜ") else "—"
+      rhos <- c("—", paste0("g = ", a$g_nw), fmt_num(a$pw$rho, 3), fmt_num(a$co$rho, 3), nota_d)
 
       if (!is.null(a$mod_ardl)) {
         s_ardl <- summary(a$mod_ardl)$coefficients["x", ]
@@ -341,7 +343,7 @@ mod_correlacao_serial_server <- function(id, modo) {
         tr("EP", "SE"),
         "t",
         tr("valor-p", "p-value"),
-        tr("ρ̂ / janela", "ρ̂ / lag")
+        tr("ρ̂ / janela / aviso", "ρ̂ / lag / warning")
       )
       tabela_html(df_tab, classes = c("", rep("num", 4L), "leitura"))
     })
