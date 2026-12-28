@@ -8,7 +8,7 @@
 #   - _app_scripts/apps/logistica-glm/modulos/dados.R
 #   - _app_scripts/apps/logistica-glm/modulos/mod_*.R
 # Saída:
-#   - aplicativo Shiny (em desenvolvimento local; ainda não publicado)
+#   - aplicativo Shiny (Space do Hugging Face; telas cheias em apps/logistica-glm/ e apps/en/logistic-glm/)
 # =============================================================================
 
 options(scipen = 999)

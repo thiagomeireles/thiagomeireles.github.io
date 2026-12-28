@@ -1,5 +1,5 @@
 # Temas do "Estatística na prática", na ordem de estudo, cada um com seus tópicos
-# Autor: Thiago Meireles | Atualizado: 2026-12-18
+# Autor: Thiago Meireles | Atualizado: 2026-12-28
 # Lido por aplicativos.md e en/apps.md (cartões dos temas), por _layouts/apps-tema.html
 # (páginas /aplicativos/<slug>/ e /en/apps/<slug_en>/) e por _includes/busca-apps.html.
 # Tópico com app: campo app com o slug de _data/apps.yml (o cartão leva à tela cheia).
@@ -158,6 +158,7 @@
       title: Logistic regression, Poisson and GLMs
       descricao: Modelos para resposta binária (Logit e Probit), razões de chances e contagens.
       description: Models for binary outcomes (Logit and Probit), odds ratios and count data.
+      app: logistica-glm
     - titulo: Modelos ordinais, multinomiais, Tobit e seleção
       title: Ordinal, multinomial, Tobit and selection models
       descricao: Logit ordenado (chances proporcionais), multinomial, soluções de canto (Tobit), censura e correção de seleção amostral (Heckit).

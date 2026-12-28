@@ -1,5 +1,5 @@
 # Apps do "Estatística na prática" (um app Shiny por tópico, no Space do Hugging Face)
-# Autor: Thiago Meireles | Atualizado: 2026-12-18
+# Autor: Thiago Meireles | Atualizado: 2026-12-28
 # Lido por _includes/busca-apps.html (busca e tags em /aplicativos/ e /en/apps/), por _layouts/apps-tema.html
 # (cartões dos tópicos com app, que levam à tela cheia), por _layouts/app-tela-cheia.html
 # (páginas apps/<slug>/ e apps/en/<slug_en ou slug>/) e por _app_scripts/hf-space/montar_apps.R,
@@ -205,6 +205,17 @@
   tags: [regressão linear múltipla, MQO, efeito parcial, ceteris paribus, Frisch-Waugh-Lovell, regressão parcial, viés de variável omitida, paradoxo de Simpson, relação mascarada, teste F, exclusão conjunta, R² ajustado, multicolinearidade, VIF, alavancagem, distância de Cook, DFBETAS, termo quadrático, interação, centragem, variáveis dummies, teste de Chow, heterocedasticidade, HC0, HC1, HC2, HC3, mau controle, colisor, seleção de variáveis, backward, Ridge]
   tags_en: [multiple linear regression, OLS, partial effect, ceteris paribus, Frisch-Waugh-Lovell, partial regression, omitted variable bias, "Simpson's paradox", masked relationship, F test, joint exclusion, adjusted R-squared, multicollinearity, VIF, leverage, "Cook's distance", DFBETAS, quadratic term, interaction, centering, dummy variables, Chow test, heteroscedasticity, HC0, HC1, HC2, HC3, bad control, collider, variable selection, backward, Ridge]
   publicado: "2026-12-18"
+
+- slug: logistica-glm
+  slug_en: logistic-glm
+  tema: regressao-series
+  titulo: Regressão logística, Poisson e GLMs
+  title: Logistic regression, Poisson and GLMs
+  descricao: Modelo de probabilidade linear (LPM com erros-padrão robustos HC₁), Logit e Probit; inclinação local βP(1 − P), regra β/4, razão de chances e^β, efeitos parciais na média (PEA) e médios (APE); logística múltipla, testes de Wald e da razão de verossimilhanças, deviance G², resíduos padronizados e paradoxo de Simpson (UCBadmit); matriz de confusão, curva ROC, AUC e índice J de Youden; regressão de Poisson com exposição (offset), quase-máxima verossimilhança, Binomial Negativa e excesso de zeros (ZIP); família exponencial e ligações logit, probit e cloglog, simulação preditiva a priori, Newton-Raphson/IRLS passo a passo, separação completa, efeito Hauck-Donner e priori Cauchy(0; 2,5).
+  description: The linear probability model (LPM with HC₁ robust standard errors), Logit and Probit; local slope βP(1 − P), the β/4 rule, odds ratios e^β, partial effects at the average (PEA) and average partial effects (APE); multiple logistic regression, Wald and likelihood-ratio tests, deviance G², standardized residuals and Simpson's paradox (UCBadmit); confusion matrix, ROC curve, AUC and Youden's J index; Poisson regression with exposure (offset), quasi-maximum likelihood, Negative Binomial and zero inflation (ZIP); the exponential family and logit, probit and cloglog links, prior predictive simulation, step-by-step Newton-Raphson/IRLS, complete separation, the Hauck-Donner effect and the Cauchy(0, 2.5) prior.
+  tags: [regressão logística, logit, probit, modelo de probabilidade linear, LPM, GLM, modelo linear generalizado, razão de chances, odds ratio, chances, efeito parcial médio, APE, PEA, máxima verossimilhança, teste de Wald, razão de verossimilhanças, deviance, pseudo-R² de McFadden, paradoxo de Simpson, curva ROC, AUC, índice de Youden, matriz de confusão, sensibilidade, especificidade, regressão de Poisson, offset, exposição, superdispersão, quase-Poisson, binomial negativa, gama-Poisson, inflação de zeros, ZIP, família exponencial, função de ligação, cloglog, priori preditiva, Newton-Raphson, IRLS, separação completa, Hauck-Donner, priori Cauchy]
+  tags_en: [logistic regression, logit, probit, linear probability model, LPM, GLM, generalized linear model, odds ratio, odds, average partial effect, APE, PEA, maximum likelihood, Wald test, likelihood ratio, deviance, "McFadden's pseudo-R²", "Simpson's paradox", ROC curve, AUC, "Youden's index", confusion matrix, sensitivity, specificity, Poisson regression, offset, exposure, overdispersion, quasi-Poisson, negative binomial, gamma-Poisson, zero inflation, ZIP, exponential family, link function, cloglog, prior predictive, Newton-Raphson, IRLS, complete separation, Hauck-Donner, Cauchy prior]
+  publicado: "2026-12-28"
 
 - slug: probabilidade
   tema: variaveis-aleatorias
