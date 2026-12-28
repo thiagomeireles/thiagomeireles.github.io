@@ -244,7 +244,8 @@ mod_correlacao_serial_server <- function(id, modo) {
     output$vb_dw <- shiny::renderText({
       a <- analise()
       txt <- fmt_num(a$diag$dw, 3)
-      if (identical(a$regime, "ylag_ar1")) paste0(txt, tr(" (inválido)", " (invalid)")) else txt
+      # DW exige exogeneidade estrita (Wooldridge, 2013, seção 12.2): falha sob retroalimentação e com yₜ₋₁
+      if (identical(a$regime, "estrita")) txt else paste0(txt, tr(" (inválido)", " (invalid)"))
     })
     output$vb_ar1 <- shiny::renderText(fmt_p_app(analise()$diag$p_gen))
     output$vb_bg <- shiny::renderText(fmt_p_app(analise()$diag$p_bg))

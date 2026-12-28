@@ -167,8 +167,8 @@ mod_tendencia_fdl_ui <- function(id) {
           shiny::p(
             shiny::strong(tr("Experimente: ", "Try it: ")),
             tr(
-              "com efeito verdadeiro em 0,0, alterne a forma da tendência para \"Quadrática (t e t²)\" e note como controlar apenas t linear (Especificação 2) ainda deixa viés em β̂ₓ, enquanto a Especificação 3 recupera zero e derruba o R² líquido; em seguida, mude para FDL e suba ρ_z até 0,90 para ver os intervalos individuais alargarem enquanto a LRP permanece precisa.",
-              "with the true effect at 0.0, switch trend shape to \"Quadratic (t and t²)\" and see how controlling only linear t (Specification 2) still leaves bias in β̂ₓ, whereas Specification 3 recovers zero and collapses detrended R²; next, switch to FDL and raise ρ_z to 0.90 to see individual intervals widen while the LRP remains well estimated."
+              "com efeito verdadeiro em 0,0 e amplitude sazonal em 0, alterne a forma da tendência para \"Quadrática (t e t²)\": como as duas séries agora só dividem a curvatura, controlar apenas t linear (Especificação 2) ainda deixa viés em β̂ₓ, enquanto a Especificação 3, com t², leva β̂ₓ para perto de zero e derruba o R² líquido. Volte a amplitude para 1,5 e veja que, mesmo na tendência linear, a Especificação 2 erra porque X e Y também dividem a sazonalidade. Em seguida, mude para FDL e suba ρ_z até 0,90: os intervalos individuais de δ̂ⱼ alargam, enquanto o EP da LRP diminui.",
+              "with the true effect at 0.0 and seasonal amplitude at 0, switch trend shape to \"Quadratic (t and t²)\": since the two series now share only the curvature, controlling for linear t alone (Specification 2) still leaves bias in β̂ₓ, whereas Specification 3, with t², brings β̂ₓ close to zero and collapses detrended R². Set the amplitude back to 1.5 and note that, even with a linear trend, Specification 2 misses because X and Y also share seasonality. Next, switch to FDL and raise ρ_z to 0.90: the individual δ̂ⱼ intervals widen while the SE of the LRP shrinks."
             )
           )
         )
@@ -382,12 +382,15 @@ mod_tendencia_fdl_server <- function(id, modo) {
         } else {
           tr("3. Completo (Y ~ X + t + trimestres)", "3. Full (Y ~ X + t + quarters)")
         }
+        rot_mod12 <- if (identical(aj$tipo_tend, "exponencial")) {
+          c(tr("1. Ingênuo (log(Y) ~ X)", "1. Naive (log(Y) ~ X)"),
+            tr("2. Tendência linear (log(Y) ~ X + t)", "2. Linear trend (log(Y) ~ X + t)"))
+        } else {
+          c(tr("1. Ingênuo (Y ~ X)", "1. Naive (Y ~ X)"),
+            tr("2. Tendência linear (Y ~ X + t)", "2. Linear trend (Y ~ X + t)"))
+        }
         df_show <- data.frame(
-          modelo = c(
-            tr("1. Ingênuo (Y ~ X)", "1. Naive (Y ~ X)"),
-            tr("2. Tendência linear (Y ~ X + t)", "2. Linear trend (Y ~ X + t)"),
-            rot_mod3
-          ),
+          modelo = c(rot_mod12, rot_mod3),
           beta = fmt_num(tab$beta_x, 4),
           ep = fmt_num(tab$ep_x, 4),
           t_val = fmt_num(tab$t_x, 2),

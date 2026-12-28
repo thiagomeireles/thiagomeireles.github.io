@@ -32,9 +32,13 @@ mod_alem_series_ui <- function(id) {
         condition = "input.submodo == 'coint'",
         ns = ns,
         shiny::checkboxInput(ns("cointegrada"), tr("Séries cointegradas (equilíbrio comum)", "Cointegrated series (common equilibrium)"), value = TRUE),
-        shiny::sliderInput(
-          ns("delta_ecm"), tr("Velocidade de ajuste (δ < 0)", "Adjustment speed (δ < 0)"),
-          min = -0.80, max = -0.05, value = -0.35, step = 0.05
+        shiny::conditionalPanel(
+          condition = "input.cointegrada",
+          ns = ns,
+          shiny::sliderInput(
+            ns("delta_ecm"), tr("Velocidade de ajuste (δ < 0)", "Adjustment speed (δ < 0)"),
+            min = -0.80, max = -0.05, value = -0.35, step = 0.05
+          )
         )
       ),
       shiny::conditionalPanel(
@@ -42,7 +46,7 @@ mod_alem_series_ui <- function(id) {
         ns = ns,
         shiny::sliderInput(
           ns("alpha1"), tr("Persistência da variância (α₁)", "Variance persistence (α₁)"),
-          min = 0.0, max = 0.90, value = 0.75, step = 0.05
+          min = 0.0, max = 0.90, value = 0.50, step = 0.05
         )
       ),
       shiny::conditionalPanel(
@@ -144,8 +148,8 @@ mod_alem_series_ui <- function(id) {
           shiny::p(
             shiny::strong(tr("Experimente: ", "Try it: ")),
             tr(
-              "desmarque \"Séries cointegradas\" para ver a estatística de Engle-Granger ficar acima de −3,34 (Passo 1 não rejeita ausência de cointegração, invalidando a leitura usual do Passo 2); depois mude para ARCH(1) e eleve α₁ até 0,85 para contrastar a ACF rasa de uₜ com os picos de uₜ², e passe à Previsão para comparar o ganho do AR(1) recursivo e direto sobre o TSLM nos passos iniciais.",
-              "uncheck \"Cointegrated series\" to watch the Engle-Granger statistic stay above −3.34 (Step 1 fails to reject no cointegration, invalidating standard Step-2 inference); next switch to ARCH(1) and raise α₁ to 0.85 to contrast the flat ACF of uₜ with spikes in uₜ², then open Out-of-sample forecast to compare recursive and direct AR(1) gains over TSLM at short horizons."
+              "desmarque \"Séries cointegradas\" para ver a estatística de Engle-Granger ficar acima de −3,34 (o Passo 1 não rejeita ausência de cointegração, e nem o DOLS nem o Passo 2 têm leitura usual); depois mude para ARCH(1) e eleve α₁ até 0,85: a ACF de uₜ continua rasa, a de uₜ² ganha picos e o α̂₁ por MQO fica bem abaixo do valor verdadeiro. Por fim, passe à Previsão e compare a coluna MAE (s ≤ 4), onde o AR(1) recursivo e o direto costumam ganhar do TSLM, com o RMSE do horizonte inteiro, onde a vantagem se dilui.",
+              "uncheck \"Cointegrated series\" to watch the Engle-Granger statistic stay above −3.34 (Step 1 fails to reject no cointegration, so neither DOLS nor Step 2 has its usual reading); next switch to ARCH(1) and raise α₁ to 0.85: the ACF of uₜ stays flat, the ACF of uₜ² spikes and the OLS α̂₁ falls well below the true value. Finally, open the forecast and compare the MAE (s ≤ 4) column, where recursive and direct AR(1) usually beat TSLM, with the full-horizon RMSE, where the advantage fades."
             )
           )
         )
@@ -163,6 +167,10 @@ mod_alem_series_ui <- function(id) {
               "Always test and address serial correlation before running heteroskedasticity tests such as Breusch-Pagan or White, since autocorrelation in uₜ invalidates those statistics (Wooldridge, 2013, sec. 12.6)."
             ),
             tr(
+              "A regressão de uₜ² em uₜ₋₁² (eq. 12.50) serve para testar ARCH, mas estima mal α₁: em amostras moderadas o α̂₁ por MQO fica abaixo do verdadeiro, e máxima verossimilhança ou MQP são mais eficientes (Wooldridge, 2013, seção 12.6). Com α₁ ≥ 1/√3 ≈ 0,58, uₜ⁴ deixa de ter esperança finita (Engle, 1982), uₜ² passa a ter caudas pesadas e a média amostral de uₜ² demora a chegar em α₀/(1 − α₁).",
+              "Regressing uₜ² on uₜ₋₁² (eq. 12.50) works as a test for ARCH but estimates α₁ poorly: in moderate samples the OLS α̂₁ falls below the true value, and maximum likelihood or WLS are more efficient (Wooldridge, 2013, sec. 12.6). With α₁ ≥ 1/√3 ≈ 0.58, uₜ⁴ no longer has a finite expectation (Engle, 1982), uₜ² becomes heavy-tailed and the sample mean of uₜ² is slow to reach α₀/(1 − α₁)."
+            ),
+            tr(
               "Causalidade de Granger (Granger, 1969; Wooldridge, 2013, eq. 18.51) avalia apenas se defasagens de X reduzem o erro de previsão de Y além do próprio passado de Y, ainda que não seja possível estabelecer efeito causal estrutural sem desenho de identificação.",
               "Granger causality (Granger, 1969; Wooldridge, 2013, eq. 18.51) tests only whether lags of X improve forecasts of Y beyond Y's own past, although structural causal effects cannot be established without an identification design."
             )
@@ -170,6 +178,7 @@ mod_alem_series_ui <- function(id) {
           c(
             tr("Passo 1 antes do ECM", "Step 1 before ECM"),
             tr("Ordem dos diagnósticos", "Diagnostic order"),
+            tr("Estimar α₁ por MQO", "Estimating α₁ by OLS"),
             tr("Causalidade de Granger", "Granger causality")
           )
         )
@@ -222,7 +231,7 @@ mod_alem_series_server <- function(id, modo) {
 
     output$tit_vb1 <- shiny::renderText({
       if (input$submodo == "coint") tr("ADF nos resíduos (EG)", "Residual ADF (EG)")
-      else if (input$submodo == "arch") tr("α̂₁ estimado (EP)", "Estimated α̂₁ (SE)")
+      else if (input$submodo == "arch") tr("α̂₁ por MQO (EP)", "OLS α̂₁ (SE)")
       else tr("RMSE — Média (MEAN)", "RMSE — Mean (MEAN)")
     })
     output$tit_vb2 <- shiny::renderText({
@@ -431,7 +440,7 @@ mod_alem_series_server <- function(id, modo) {
           ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
           ggplot2::labs(
             subtitle = sprintf(
-              tr("Corte treino/teste em t = %d | Faixa: intervalo de previsão de 95%% (TSLM + AR(1))", "Train/test split at t = %d | Band: 95%% forecast interval (TSLM + AR(1))"),
+              tr("Corte treino/teste em t = %d | Faixa: intervalo de previsão aproximado de 95%% (TSLM + AR(1))", "Train/test split at t = %d | Band: approximate 95%% forecast interval (TSLM + AR(1))"),
               n_tr
             ),
             x = tr("Tempo (t)", "Time (t)"),
@@ -460,6 +469,12 @@ mod_alem_series_server <- function(id, modo) {
         } else {
           tr("Não usar (Passo 1 não rejeita I(1) nos resíduos)", "Do not use (Step 1 fails to reject I(1) residuals)")
         }
+        # Sem cointegração não há β de longo prazo a estimar: o DOLS também vira regressão espúria
+        nota_dols <- if (r$rejeita_eg) {
+          sprintf(tr("Inferência assintótica válida sobre β (p = %s)", "Valid asymptotic inference on β (p = %s)"), fmt_p_app(r$p_dols_hac))
+        } else {
+          tr("Sem cointegração, β não existe e o valor-p não vale", "Without cointegration there is no β and the p-value is meaningless")
+        }
         df_show <- data.frame(
           etapa = c(
             tr("1. MQO estático em nível (Engle-Granger, eq. 18.31)", "1. Static OLS in levels (Engle-Granger, eq. 18.31)"),
@@ -471,7 +486,7 @@ mod_alem_series_server <- function(id, modo) {
           ep = fmt_num(c(r$ep_eg_ingenuo, r$ep_dols_hac, r$delta_ecm_ep, r$ep_dx_fd), 4),
           leitura = c(
             tr("EP convencional inválido sem exog. estrita", "Conventional SE invalid without strict exog."),
-            sprintf(tr("Inferência assintótica válida sobre β (p = %s)", "Valid asymptotic inference on β (p = %s)"), fmt_p_app(r$p_dols_hac)),
+            nota_dols,
             nota_ecm,
             tr("Especificação indicada quando não há cointegração", "Recommended specification when not cointegrated")
           )
@@ -523,15 +538,17 @@ mod_alem_series_server <- function(id, modo) {
           modelo = nomes_mod,
           rmse = fmt_num(m$rmse, 4),
           mae = fmt_num(m$mae, 4),
+          mae_curto = fmt_num(m$mae_curto, 4),
           nota = notas
         )
         names(df_show) <- c(
           tr("Estratégia de previsão", "Forecasting strategy"),
           "RMSE",
           "MAE",
+          sprintf("MAE (s ≤ %d)", rp$h_curto),
           tr("Destaque", "Note")
         )
-        tabela_html(df_show, classes = c("", "num", "num", "leitura"))
+        tabela_html(df_show, classes = c("", "num", "num", "num", "leitura"))
       }
     })
   })

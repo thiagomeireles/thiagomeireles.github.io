@@ -135,6 +135,10 @@ ajustar_tendencia_sazonal <- function(df, tipo_tend = NULL) {
     tipo_tend <- if ("tipo_tend" %in% names(df)) df$tipo_tend[1L] else "linear"
   }
 
+  # Na tendência exponencial os três modelos usam log(Y), para que β̂ₓ seja sempre
+  # a mesma semielasticidade e as linhas da tabela sejam comparáveis (eq. 10.26)
+  if (tipo_tend == "exponencial") df$y <- log(df$y)
+
   mod_ingenuo <- stats::lm(y ~ x, data = df)
   mod_tend <- stats::lm(y ~ x + t, data = df)
 
@@ -147,11 +151,6 @@ ajustar_tendencia_sazonal <- function(df, tipo_tend = NULL) {
     mod_base_saz <- stats::lm(y ~ x + t + t2, data = df)
     mod_comp <- stats::lm(y ~ x + t + t2 + q2 + q3 + q4, data = df)
     y_det_comp <- stats::resid(stats::lm(y ~ t + t2 + q2 + q3 + q4, data = df))
-  } else if (tipo_tend == "exponencial") {
-    df$ly <- log(df$y)
-    mod_base_saz <- stats::lm(ly ~ x + t, data = df)
-    mod_comp <- stats::lm(ly ~ x + t + q2 + q3 + q4, data = df)
-    y_det_comp <- stats::resid(stats::lm(ly ~ t + q2 + q3 + q4, data = df))
   } else {
     mod_base_saz <- mod_tend
     mod_comp <- stats::lm(y ~ x + t + q2 + q3 + q4, data = df)
@@ -608,7 +607,7 @@ estimar_newey_west <- function(mod, g = 4L) {
       A <- crossprod(Xu[(h + 1L):n, , drop = FALSE], Xu[1L:(n - h), , drop = FALSE])
       pesos[h] * (A + t(A))
     })
-    omega <- omega + Reduce(`+`, termos)
+    omega <- omega + purrr::reduce(termos, `+`)
   }
 
   bread <- solve(crossprod(X))
@@ -879,16 +878,16 @@ simular_previsao_oos <- function(n_treino = 80L, h = 12L, rho = 0.75,
   ic_inf <- prev_ar - 1.96 * sqrt(var_h)
   ic_sup <- prev_ar + 1.96 * sqrt(var_h)
 
+  # O ganho do AR(1) sobre o TSLM some à medida que ρ̂ˢ → 0; por isso a tabela
+  # traz também o MAE só nos primeiros passos (s ≤ 4)
+  h_curto <- min(4L, h)
   metricas <- function(obs, prev) {
     err <- obs - prev
-    c(rmse = sqrt(mean(err^2)), mae = mean(abs(err)))
+    c(rmse = sqrt(mean(err^2)), mae = mean(abs(err)), mae_curto = mean(abs(err[seq_len(h_curto)])))
   }
 
-  m_mean <- metricas(df_te$y, prev_mean)
-  m_naive <- metricas(df_te$y, prev_naive)
-  m_tslm <- metricas(df_te$y, prev_tslm)
-  m_ar <- metricas(df_te$y, prev_ar)
-  m_dir <- metricas(df_te$y, prev_direto)
+  previsoes <- list(prev_mean, prev_naive, prev_tslm, prev_ar, prev_direto)
+  m_todos <- purrr::map(previsoes, \(p) metricas(df_te$y, p))
 
   list(
     treino = df_tr,
@@ -905,9 +904,11 @@ simular_previsao_oos <- function(n_treino = 80L, h = 12L, rho = 0.75,
     ),
     metricas = data.frame(
       modelo = c("mean", "naive", "tslm", "ar_tslm", "dir_tslm"),
-      rmse = c(m_mean[["rmse"]], m_naive[["rmse"]], m_tslm[["rmse"]], m_ar[["rmse"]], m_dir[["rmse"]]),
-      mae = c(m_mean[["mae"]], m_naive[["mae"]], m_tslm[["mae"]], m_ar[["mae"]], m_dir[["mae"]])
+      rmse = purrr::map_dbl(m_todos, "rmse"),
+      mae = purrr::map_dbl(m_todos, "mae"),
+      mae_curto = purrr::map_dbl(m_todos, "mae_curto")
     ),
+    h_curto = h_curto,
     rho_hat = rho_hat
   )
 }

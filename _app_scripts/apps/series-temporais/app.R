@@ -23,7 +23,7 @@ c(list.files(pasta_comum, pattern = "\\.R$", full.names = TRUE), modulos) |>
 
 ui <- pagina_tema(
   titulo = tr("Séries temporais e autocorrelação", "Time series and autocorrelation"),
-  versao = tr("0.2 (dezembro de 2026)", "0.2 (December 2026)"),
+  versao = tr("0.3 (dezembro de 2026)", "0.3 (December 2026)"),
   descricao = tr(
     paste(
       "Em dados ordenados cronologicamente, observações sucessivas carregam memória temporal e raramente constituem realizações",
