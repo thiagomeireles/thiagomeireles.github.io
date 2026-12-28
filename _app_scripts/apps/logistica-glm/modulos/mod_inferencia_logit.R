@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  mod_inferencia_logit.R (Aba 2: Inferência, ajuste e classificação)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-18
+# Atualizado: 2026-12-28
 #
 # Entrada:
 #   - _app_scripts/apps/logistica-glm/modulos/dados.R
@@ -67,6 +67,21 @@ mod_inferencia_logit_ui <- function(id) {
           tr("Nível de confiança do IC", "CI confidence level"),
           choices = c("90%" = "0.90", "95%" = "0.95", "99%" = "0.99"),
           selected = "0.95"
+        ),
+        shiny::conditionalPanel(
+          condition = sprintf("input['%s'] != 'pena_morte'", ns("fonte_inf")),
+          shiny::radioButtons(
+            ns("visao_inf"),
+            tr("Gráfico exibido", "Displayed plot"),
+            choices = stats::setNames(
+              c("ajuste", "perfil"),
+              c(
+                tr("Taxas / probabilidades ajustadas", "Fitted rates / probabilities"),
+                tr("Perfil LRT vs. quadrática de Wald", "LRT profile vs. Wald quadratic")
+              )
+            ),
+            selected = "ajuste"
+          )
         )
       ),
       shiny::conditionalPanel(
@@ -87,7 +102,7 @@ mod_inferencia_logit_ui <- function(id) {
         shiny::sliderInput(
           ns("corte"),
           tr("Ponto de corte (c)", "Classification cutoff (c)"),
-          min = 0.05, max = 0.95, value = 0.50, step = 0.01
+          min = 0.01, max = 0.99, value = 0.50, step = 0.001
         ),
         shiny::actionButton(
           ns("aplicar_youden"),
@@ -120,20 +135,20 @@ mod_inferencia_logit_ui <- function(id) {
         bslib::card_header(rotulo_entenda()),
         bslib::card_body(
           shiny::p(tr(
-            "Para testar H₀: βⱼ = 0 na regressão logística, Wald usa z² = (β̂ⱼ/EP)² ≈ χ²₁ (aproximação quadrática da log-verossimilhança em torno do EMV), enquanto o teste da razão de verossimilhanças (LRT) compara −2 log(ℓ₀/ℓ₁). Em amostras pequenas ou perto da fronteira, o LRT é mais confiável que Wald (Agresti e Finlay, seção 15.3; Casella e Berger, seção 10.3.1).",
-            "To test H₀: βⱼ = 0 in logistic regression, Wald uses z² = (β̂ⱼ/SE)² ≈ χ²₁ (a quadratic approximation to the log-likelihood around the MLE), while the likelihood-ratio test (LRT) compares −2 log(ℓ₀/ℓ₁). In small samples or near the boundary, the LRT is more reliable than Wald (Agresti & Finlay, sec. 15.3; Casella & Berger, sec. 10.3.1)."
+            "Para testar H₀: βⱼ = 0 na regressão logística, Casella e Berger (2002, seções 10.3.1–10.3.2 e 12.3.2) definem duas rotas assintóticas equivalentes: a estatística de Wald z² = (β̂ⱼ/EP)² ≈ χ²₁ aproxima a log-verossimilhança por uma parábola no EMV, ao passo que o teste da razão de verossimilhanças (LRT) avalia diretamente a queda −2 log(ℓ₀/ℓ₁). Em amostras pequenas a moderadas ou sob efeitos extremos, Agresti e Finlay (2009, seção 15.3) e Hauck e Donner (1977) recomendam priorizar o LRT, uma vez que a curvatura quadrática de Wald pode perder poder.",
+            "To test H₀: βⱼ = 0 in logistic regression, Casella and Berger (2002, secs. 10.3.1–10.3.2 and 12.3.2) define two asymptotically equivalent routes: the Wald statistic z² = (β̂ⱼ/SE)² ≈ χ²₁ approximates the log-likelihood with a parabola at the MLE, whereas the likelihood-ratio test (LRT) directly evaluates −2 log(ℓ₀/ℓ₁). In small-to-moderate samples or under extreme effects, Agresti and Finlay (2009, sec. 15.3) and Hauck and Donner (1977) recommend preferring the LRT, since Wald's quadratic approximation can lose power."
           )),
           shiny::p(tr(
-            "No exemplo UCBadmit, a vantagem agregada dos homens (+14 p.p.) desaparece e muda ligeiramente de sinal ao controlar por departamento (paradoxo de Simpson; McElreath, seção 11.1.4). Mesmo sem termo de interação no logit, duas curvas paralelas na log-chance exibem interação implícita na escala de probabilidade por causa da compressão perto de 0 e 1 (McElreath, seção 10.2.2).",
-            "In UCBadmit, the aggregate male advantage (+14 pp) disappears and slightly reverses once department is controlled (Simpson's paradox; McElreath, sec. 11.1.4). Even without an interaction term in the logit, parallel curves on the log-odds scale produce implicit interaction on the probability scale because of compression near 0 and 1 (McElreath, sec. 10.2.2)."
+            "No conjunto UCBadmit, McElreath (2020, seção 11.1.4) mostra que a vantagem agregada masculina (+14,2 p.p.) desaparece e inverte ligeiramente de sinal dentro dos departamentos (paradoxo de Simpson), dado que as candidatas concentraram-se nos departamentos mais concorridos. Além disso, McElreath (2020, seção 10.2.2) destaca que retas paralelas na escala de log-chances produzem interação implícita na escala de probabilidade em decorrência da compressão perto de 0 e 1.",
+            "In UCBadmit, McElreath (2020, sec. 11.1.4) shows that the aggregate male advantage (+14.2 pp) vanishes and slightly reverses within departments (Simpson's paradox), given that women applied disproportionately to harder-to-enter departments. Moreover, McElreath (2020, sec. 10.2.2) stresses that parallel lines on the log-odds scale induce implicit interaction on the probability scale due to compression near 0 and 1."
           )),
           shiny::p(tr(
-            "Quando o foco é classificação, um corte fixo em 0,50 pode falhar sob classes desbalanceadas: a acurácia sozinha engana frente à classe majoritária. A curva ROC percorre todos os limiares (TPR × FPR), a AUC mede a discriminação global e o índice J = sensibilidade + especificidade − 1 indica o corte de equilíbrio (Youden, 1950; Yuksel e Aydede, cap. 10).",
-            "When classification is the goal, a fixed 0.50 cutoff can perform poorly under class imbalance: accuracy alone misleads relative to the majority class. The ROC curve sweeps all cutoffs (TPR × FPR), AUC summarizes overall discrimination, and Youden's J = sensitivity + specificity − 1 marks the balanced cutoff (Youden, 1950; Yuksel & Aydede, ch. 10)."
+            "Quando o objetivo passa a ser classificar observações, Yuksel e Aydede (s.d., cap. 10) mostram que o corte padrão 0,50 falha sob desbalanceamento de classes, pois a acurácia global esconde baixa sensibilidade frente à classe majoritária. A curva ROC percorre todos os cortes (TPR × FPR), a AUC resume a discriminação global e o índice J = sensibilidade + especificidade − 1 de Youden (1950) localiza o limiar de maior distância vertical até a diagonal aleatória.",
+            "When the goal shifts to classification, Yuksel and Aydede (n.d., ch. 10) show that the default 0.50 cutoff fails under class imbalance, because overall accuracy masks low sensitivity relative to the majority class. The ROC curve sweeps all cutoffs (TPR × FPR), AUC summarizes overall discrimination, and Youden's (1950) J = sensitivity + specificity − 1 locates the threshold maximizing vertical distance above the random diagonal."
           )),
           shiny::p(shiny::strong(tr("Experimente: ", "Try it: ")), tr(
-            "em UCBadmit, desmarque e remarque \"Controlar por departamento\" para ver a inversão do coeficiente de gênero; depois mude para \"Classificação, corte e curva ROC\" na base desbalanceada e clique em \"Usar limiar ótimo de Youden\".",
-            "in UCBadmit, toggle \"Control for department\" to watch the gender coefficient reverse; then switch to \"Classification, cutoff & ROC curve\" on the imbalanced dataset and click \"Use optimal Youden cutoff\"."
+            "em UCBadmit, desmarque e remarque \"Controlar por departamento\" para observar a reversão do coeficiente de gênero (e alterne para o gráfico do perfil LRT vs. Wald); depois mude para \"Classificação, corte e curva ROC\" na base desbalanceada e clique em \"Usar limiar ótimo de Youden\".",
+            "in UCBadmit, uncheck and recheck \"Control for department\" to watch the gender coefficient reverse (and toggle the LRT vs. Wald profile view); then switch to \"Classification, cutoff & ROC curve\" on the imbalanced dataset and click \"Use optimal Youden cutoff\"."
           ))
         )
       ),
@@ -142,16 +157,16 @@ mod_inferencia_logit_ui <- function(id) {
         stats::setNames(
           list(
             tr(
-              "G² e X² avaliam o ajuste global apenas em tabelas agrupadas com contagens esperadas não muito pequenas (Agresti e Finlay, seção 15.7); com preditor contínuo e dados 0/1, compare modelos encaixados pela diferença de deviances.",
-              "G² and X² assess global goodness of fit only in grouped tables with reasonably large expected counts (Agresti & Finlay, sec. 15.7); with continuous predictors and 0/1 data, compare nested models by deviance differences."
+              "Agresti e Finlay (2009, seção 15.7) mostram que G² e X² testam a qualidade global do ajuste apenas em tabelas de contingência agrupadas com frequências esperadas suficientemente altas; com preditores contínuos e dados 0/1 desagregados, avalie apenas diferenças de deviance entre modelos encaixados.",
+              "Agresti and Finlay (2009, sec. 15.7) show that G² and X² test global goodness of fit only in grouped contingency tables with sufficiently large expected counts; with continuous predictors and ungrouped 0/1 data, evaluate only deviance differences between nested models."
             ),
             tr(
-              "Em UCBadmit, controlar por departamento estima o efeito direto (mediação G → D → A); mas, se habilidade não observada U influenciar escolha de departamento e admissão, D vira colisor (G → D ← U → A) e condicionar em D abre viés (McElreath, seção 11.1.4).",
-              "In UCBadmit, controlling for department estimates the direct effect (mediation G → D → A); however, if unobserved ability U affects both department choice and admission, D becomes a collider (G → D ← U → A) and conditioning on D opens bias (McElreath, sec. 11.1.4)."
+              "Em UCBadmit, condicionar em departamento estima o caminho direto sob mediação (G → D → A); no entanto, McElreath (2020, seção 11.1.4) adverte que, se habilidade não observada U afetar tanto a escolha de departamento quanto a admissão, D torna-se colisor (G → D ← U → A) e o controle abre viés não causal.",
+              "In UCBadmit, conditioning on department estimates the direct path under mediation (G → D → A); however, McElreath (2020, sec. 11.1.4) warns that if unobserved ability U affects both department choice and admission, D becomes a collider (G → D ← U → A) and conditioning on D opens non-causal bias."
             ),
             tr(
-              "O índice de Youden trata falso positivo e falso negativo com peso igual. Em políticas ou diagnósticos com custos assimétricos, escolha o corte pelos custos reais (Yuksel e Aydede, seção 10.4.10).",
-              "Youden's index weights false positives and false negatives equally. In policy or diagnostic tasks with asymmetric costs, set the cutoff from actual error costs (Yuksel & Aydede, sec. 10.4.10)."
+              "Como o índice J de Youden atribui o mesmo peso a falsos positivos e falsos negativos, Yuksel e Aydede (s.d., seção 10.4.10) recomendam calibrar o ponto de corte pelos custos reais de erro sempre que houver assimetria substantiva.",
+              "Because Youden's J weights false positives and false negatives equally, Yuksel and Aydede (n.d., sec. 10.4.10) recommend calibrating the cutoff from actual error costs whenever false alarms and missed cases have asymmetric consequences."
             )
           ),
           c(
@@ -173,6 +188,10 @@ mod_inferencia_logit_server <- function(id, modo) {
       semente_rv(semente_rv() + 1L)
     })
 
+    base_inf <- shiny::reactive({
+      gerar_base_multipla_logit(n_max = 500L, semente = semente_rv())
+    })
+
     params_inf <- shiny::reactive({
       list(
         fonte = input$fonte_inf,
@@ -180,8 +199,7 @@ mod_inferencia_logit_server <- function(id, modo) {
         n = input$n_inf,
         b1 = input$b1_inf,
         b2 = input$b2_inf,
-        nivel = as.numeric(input$nivel_inf),
-        semente = semente_rv()
+        nivel = as.numeric(input$nivel_inf)
       )
     }) |> shiny::debounce(200)
 
@@ -195,7 +213,7 @@ mod_inferencia_logit_server <- function(id, modo) {
         b1 = if (is.finite(p$b1)) p$b1 else 1.4,
         b2 = if (is.finite(p$b2)) p$b2 else 1.6,
         controlar_dept = p$controlar_dept,
-        semente = p$semente
+        base_sim = base_inf()
       )
     })
 
@@ -212,7 +230,8 @@ mod_inferencia_logit_server <- function(id, modo) {
         m <- stats::glm(s ~ x, family = stats::binomial, data = d)
         return(list(y = d$s, p_hat = stats::fitted(m)))
       }
-      d <- simular_binaria(n = 400L, alpha = -2.2, beta = 1.8, sd_x = 1.0, semente = 1020L)
+      # Prevalência ≈ 15% (61 / 400 = 15,25%)
+      d <- simular_binaria(n = 400L, alpha = -2.55, beta = 1.8, sd_x = 1.0, semente = 1020L)
       m <- stats::glm(s ~ x, family = stats::binomial, data = d)
       list(y = d$s, p_hat = stats::fitted(m))
     })
@@ -228,7 +247,8 @@ mod_inferencia_logit_server <- function(id, modo) {
 
     shiny::observeEvent(input$aplicar_youden, {
       r <- res_roc()
-      shiny::updateSliderInput(session, "corte", value = round(min(max(r$corte_youden, 0.05), 0.95), 2))
+      c_novo <- round(min(max(r$corte_youden, 0.01), 0.99), 3)
+      shiny::updateSliderInput(session, "corte", value = c_novo)
     })
 
     output$vb1_tit <- shiny::renderText({
@@ -279,13 +299,14 @@ mod_inferencia_logit_server <- function(id, modo) {
         return(tr("Curva ROC e ponto de corte selecionado", "ROC curve and selected cutoff"))
       }
       r <- res_inf()
+      ver_perfil <- identical(r$fonte, "pena_morte") || identical(input$visao_inf, "perfil")
+      if (ver_perfil) {
+        return(tr("Perfil de log-verossimilhança: LRT exato vs. quadrática de Wald", "Log-likelihood profile: exact LRT vs. Wald quadratic"))
+      }
       if (identical(r$fonte, "ucbadmit")) {
-        return(tr("UCBadmit: taxa observada vs. ajustada e perfil LRT vs. Wald", "UCBadmit: observed vs. fitted rate and LRT vs. Wald profile"))
+        return(tr("UCBadmit: taxa de admissão observada vs. ajustada por departamento", "UCBadmit: observed vs. fitted admission rate by department"))
       }
-      if (identical(r$fonte, "simulacao")) {
-        return(tr("Interação implícita em probabilidade e perfil LRT vs. Wald", "Implicit interaction in probability and LRT vs. Wald profile"))
-      }
-      tr("Perfil de log-verossimilhança: LRT exato vs. quadrática de Wald", "Log-likelihood profile: exact LRT vs. Wald quadratic")
+      tr("Interação implícita na escala de probabilidade (sem produto cruzado no logit)", "Implicit interaction on the probability scale (no logit cross-product)")
     })
 
     output$tit_tab_inf <- shiny::renderText({
@@ -302,15 +323,16 @@ mod_inferencia_logit_server <- function(id, modo) {
       if (identical(input$submodo, "roc")) {
         r <- res_roc()
         pt_atual <- data.frame(fpr = r$fpr_c, tpr = r$tpr_c)
-        pt_y <- r$roc_df[which.min(abs(r$roc_df$corte - r$corte_youden)), , drop = FALSE]
+        idx_py <- which.max(r$roc_df$youden)
+        pt_y <- r$roc_df[idx_py, , drop = FALSE]
         return(
           ggplot2::ggplot(r$roc_df, ggplot2::aes(x = fpr, y = tpr)) +
             ggplot2::geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = pal$neutro, linewidth = 0.8) +
             ggplot2::geom_line(colour = pal$destaque, linewidth = 1.2) +
             ggplot2::geom_point(data = pt_y, ggplot2::aes(x = fpr, y = tpr),
-                                colour = pal$referencia, size = 3.6, shape = 17) +
+                                colour = pal$referencia, size = 5.0, shape = 17) +
             ggplot2::geom_point(data = pt_atual, ggplot2::aes(x = fpr, y = tpr),
-                                colour = pal$linha, fill = pal$destaque, shape = 21, size = 4.2, stroke = 1.2) +
+                                colour = pal$linha, fill = pal$destaque, shape = 21, size = 3.6, stroke = 1.1) +
             ggplot2::scale_x_continuous(limits = c(0, 1), labels = rotulos_eixo()) +
             ggplot2::scale_y_continuous(limits = c(0, 1), labels = rotulos_eixo()) +
             ggplot2::coord_fixed() +
@@ -319,7 +341,7 @@ mod_inferencia_logit_server <- function(id, modo) {
               subtitle = com_cores(sprintf(
                 tr("Círculo: corte c = %s | Triângulo {referencia}: Youden c* = %s",
                    "Circle: cutoff c = %s | {Referencia} triangle: Youden c* = %s"),
-                fmt_num(r$corte, 2), fmt_num(r$corte_youden, 2)
+                fmt_num(r$corte, 3), fmt_num(r$corte_youden, 3)
               ), m),
               x = tr("1 - especificidade (FPR)", "1 - specificity (FPR)"),
               y = tr("Sensibilidade (TPR)", "Sensitivity (TPR)"),
@@ -330,29 +352,32 @@ mod_inferencia_logit_server <- function(id, modo) {
       }
 
       r <- res_inf()
-      # Perfil de verossimilhança
-      pf <- r$perfil_df
-      pf_long <- rbind(
-        data.frame(beta = pf$beta, stat = pf$lrt_curva, tipo = tr("Perfil LRT (-2 log LR)", "LRT profile (-2 log LR)")),
-        data.frame(beta = pf$beta, stat = pf$wald_quad, tipo = tr("Quadrática de Wald", "Wald quadratic"))
-      )
-      cores_pf <- stats::setNames(c(pal$destaque, pal$referencia), unique(pf_long$tipo))
+      ver_perfil <- identical(r$fonte, "pena_morte") || identical(input$visao_inf, "perfil")
 
-      if (identical(r$fonte, "ucbadmit")) {
+      if (!ver_perfil && identical(r$fonte, "ucbadmit")) {
         d <- r$tab_obs
         d$dept_g <- paste0(d$dept, " (", ifelse(d$homem == 1L, tr("H", "M"), tr("M", "F")), ")")
         d$dept_g <- factor(d$dept_g, levels = rev(d$dept_g))
+        rot_obs <- tr("Observado", "Observed")
+        rot_aj <- tr("Ajustado", "Fitted")
+        pts_ucb <- rbind(
+          data.frame(dept_g = d$dept_g, x = d$p_obs, tipo = rot_obs),
+          data.frame(dept_g = d$dept_g, x = d$p_hat, tipo = rot_aj)
+        )
+        pts_ucb$tipo <- factor(pts_ucb$tipo, levels = c(rot_obs, rot_aj))
         return(
           ggplot2::ggplot(d, ggplot2::aes(y = dept_g)) +
             ggplot2::geom_segment(
               ggplot2::aes(x = p_obs, xend = p_hat, yend = dept_g),
               colour = pal$neutro, linewidth = 0.9
             ) +
-            ggplot2::geom_point(ggplot2::aes(x = p_obs, shape = tr("Observado", "Observed")),
-                                colour = pal$destaque, size = 3.6) +
-            ggplot2::geom_point(ggplot2::aes(x = p_hat, shape = tr("Ajustado", "Fitted")),
-                                colour = pal$referencia, size = 3.6) +
-            ggplot2::scale_shape_manual(values = stats::setNames(c(16, 17), c(tr("Observado", "Observed"), tr("Ajustado", "Fitted")))) +
+            ggplot2::geom_point(
+              data = pts_ucb,
+              ggplot2::aes(x = x, y = dept_g, shape = tipo, colour = tipo),
+              size = 3.6
+            ) +
+            ggplot2::scale_shape_manual(values = stats::setNames(c(16, 17), c(rot_obs, rot_aj))) +
+            ggplot2::scale_colour_manual(values = stats::setNames(c(pal$destaque, pal$referencia), c(rot_obs, rot_aj))) +
             ggplot2::scale_x_continuous(limits = c(0, 1), labels = rotulos_eixo()) +
             ggplot2::labs(
               title = if (isTRUE(r$controlar_dept)) {
@@ -372,22 +397,22 @@ mod_inferencia_logit_server <- function(id, modo) {
               },
               x = tr("Taxa de admissão", "Admission rate"),
               y = NULL,
-              shape = NULL,
-              caption = tr("Fonte: McElreath (2020, Cap. 11.1.4)", "Source: McElreath (2020, Ch. 11.1.4)")
+              shape = NULL, colour = NULL,
+              caption = tr("Fonte: McElreath (2020, seção 11.1.4)", "Source: McElreath (2020, sec. 11.1.4)")
             ) +
             tema_grafico(m) +
             ggplot2::theme(legend.position = "bottom")
         )
       }
 
-      if (identical(r$fonte, "simulacao")) {
+      if (!ver_perfil && identical(r$fonte, "simulacao")) {
         cv <- r$curvas
-        cv$grp <- ifelse(cv$x2 == 1L, "X2 = 1", "X2 = 0")
+        cv$grp <- factor(ifelse(cv$x2 == 1L, "X2 = 1", "X2 = 0"), levels = c("X2 = 1", "X2 = 0"))
         return(
           ggplot2::ggplot(cv, ggplot2::aes(x = x1, y = p_hat, colour = grp, linetype = grp)) +
             ggplot2::geom_line(linewidth = 1.15) +
-            ggplot2::scale_colour_manual(values = c("X2 = 0" = pal$referencia, "X2 = 1" = pal$destaque)) +
-            ggplot2::scale_linetype_manual(values = c("X2 = 0" = "dashed", "X2 = 1" = "solid")) +
+            ggplot2::scale_colour_manual(values = c("X2 = 1" = pal$destaque, "X2 = 0" = pal$referencia)) +
+            ggplot2::scale_linetype_manual(values = c("X2 = 1" = "solid", "X2 = 0" = "dashed")) +
             ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
             ggplot2::scale_y_continuous(limits = c(0, 1), labels = rotulos_eixo()) +
             ggplot2::labs(
@@ -404,23 +429,52 @@ mod_inferencia_logit_server <- function(id, modo) {
         )
       }
 
-      # Pena de morte: perfil LRT vs. quadrática de Wald
+      # Perfil LRT vs. quadrática de Wald (Pena de morte ou quando selecionado em UCBadmit/Simulação)
+      pf <- r$perfil_df
+      niveis_pf <- c(tr("Perfil LRT (-2 log LR)", "LRT profile (-2 log LR)"), tr("Quadrática de Wald", "Wald quadratic"))
+      pf_long <- rbind(
+        data.frame(beta = pf$beta, stat = pf$lrt_curva, tipo = niveis_pf[1]),
+        data.frame(beta = pf$beta, stat = pf$wald_quad, tipo = niveis_pf[2])
+      )
+      pf_long$tipo <- factor(pf_long$tipo, levels = niveis_pf)
+      cores_pf <- stats::setNames(c(pal$destaque, pal$referencia), niveis_pf)
+      nivel_num <- as.numeric(input$nivel_inf)
+      if (!is.finite(nivel_num)) nivel_num <- 0.95
+      corte_q <- stats::qchisq(nivel_num, df = 1)
+      rot_x_pf <- if (identical(r$fonte, "pena_morte")) {
+        expression(beta[d])
+      } else if (identical(r$fonte, "ucbadmit")) {
+        expression(beta[g])
+      } else {
+        expression(beta[1])
+      }
+      cap_pf <- if (identical(r$fonte, "pena_morte")) {
+        tr("Fonte: Agresti e Finlay (2009, Tab. 15.3)", "Source: Agresti & Finlay (2009, Table 15.3)")
+      } else if (identical(r$fonte, "ucbadmit")) {
+        tr("Fonte: UCBadmit (McElreath, 2020, seção 11.1.4)", "Source: UCBadmit (McElreath, 2020, sec. 11.1.4)")
+      } else {
+        tr("Fonte: simulação logística múltipla do app", "Source: app multiple logistic simulation")
+      }
+
       ggplot2::ggplot(pf_long, ggplot2::aes(x = beta, y = stat, colour = tipo, linetype = tipo)) +
-        ggplot2::geom_hline(yintercept = stats::qchisq(0.95, 1), colour = pal$neutro, linetype = "dotted", linewidth = 0.8) +
+        ggplot2::geom_hline(yintercept = corte_q, colour = pal$neutro, linetype = "dotted", linewidth = 0.8) +
         ggplot2::geom_vline(xintercept = 0, colour = pal$neutro, linetype = "dotted", linewidth = 0.8) +
         ggplot2::geom_line(linewidth = 1.15) +
         ggplot2::scale_colour_manual(values = cores_pf) +
-        ggplot2::scale_linetype_manual(values = stats::setNames(c("solid", "dashed"), names(cores_pf))) +
+        ggplot2::scale_linetype_manual(values = stats::setNames(c("solid", "dashed"), niveis_pf)) +
         ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = tr("Perfil LRT vs. aproximação de Wald para o coeficiente", "LRT profile vs. Wald approximation for the coefficient"),
-          subtitle = tr("Linha pontilhada horizontal: corte qui-quadrado (95%, gl = 1)",
-                        "Dotted horizontal line: chi-squared cutoff (95%, df = 1)"),
-          x = expression(beta[d]),
+          subtitle = sprintf(
+            tr("Linha pontilhada horizontal: corte qui-quadrado (%s%%, gl = 1)",
+               "Dotted horizontal line: chi-squared cutoff (%s%%, df = 1)"),
+            round(100 * nivel_num)
+          ),
+          x = rot_x_pf,
           y = tr("Estatística de teste", "Test statistic"),
           colour = NULL, linetype = NULL,
-          caption = tr("Fonte: Agresti e Finlay (2009, Tab. 15.3)", "Source: Agresti & Finlay (2009, Table 15.3)")
+          caption = cap_pf
         ) +
         tema_grafico(m) +
         ggplot2::theme(legend.position = "bottom")
@@ -428,8 +482,18 @@ mod_inferencia_logit_server <- function(id, modo) {
       if (identical(input$submodo, "roc")) {
         sprintf(tr("Curva ROC com AUC igual a %s.", "ROC curve with AUC equal to %s."), fmt_num(res_roc()$auc, 3))
       } else {
-        tr("Gráfico de inferência e ajuste da regressão logística múltipla.",
-           "Inference and fit plot for multiple logistic regression.")
+        r <- res_inf()
+        ver_perfil <- identical(r$fonte, "pena_morte") || identical(input$visao_inf, "perfil")
+        if (ver_perfil) {
+          tr("Curva do perfil da razão de verossimilhanças comparada à aproximação quadrática de Wald.",
+             "Likelihood-ratio profile curve compared with the quadratic Wald approximation.")
+        } else if (identical(r$fonte, "ucbadmit")) {
+          tr("Taxas de admissão observadas e ajustadas por departamento e gênero em UC Berkeley.",
+             "Observed and fitted admission rates by department and gender at UC Berkeley.")
+        } else {
+          tr("Curvas logísticas paralelas no link ilustrando interação implícita na escala de probabilidade.",
+             "Parallel logistic curves on the link scale illustrating implicit interaction in probability.")
+        }
       }
     })
 
@@ -441,7 +505,7 @@ mod_inferencia_logit_server <- function(id, modo) {
             "No corte c = %s: precisão = %s, acurácia balanceada = %s (base: %s positivos e %s negativos).",
             "At cutoff c = %s: precision = %s, balanced accuracy = %s (data: %s positive and %s negative)."
           ),
-          fmt_num(r$corte, 2),
+          fmt_num(r$corte, 3),
           if (is.finite(r$prec)) fmt_pct(r$prec, 1) else "—",
           fmt_pct(r$acuracia_bal, 1), r$n_pos, r$n_neg
         ))
@@ -453,7 +517,7 @@ mod_inferencia_logit_server <- function(id, modo) {
           "Global LRT = %s (df = %s, p = %s) | Focal term (%s): Wald = %s (p = %s) vs. LRT = %s (p = %s)."
         ),
         fmt_num(r$lrt_global, 2), r$gl_global, fmt_p_app(r$p_lrt_global),
-        r$termo_foco, fmt_num(r$wald_foco, 2), fmt_p_app(r$p_wald_foco),
+        r$rotulo_foco, fmt_num(r$wald_foco, 2), fmt_p_app(r$p_wald_foco),
         fmt_num(r$lrt_foco, 2), fmt_p_app(r$p_lrt_foco)
       )
     })
@@ -490,13 +554,18 @@ mod_inferencia_logit_server <- function(id, modo) {
         ic = purrr::map2_chr(cf_show$ic_inf, cf_show$ic_sup, \(a, b) fmt_ic(a, b, 2)),
         stringsAsFactors = FALSE
       )
-        df_cf$termo <- ifelse(df_cf$termo == "(Intercept)", tr("Intercepto", "Intercept"), df_cf$termo)
-        df_cf$termo <- ifelse(df_cf$termo == "homem", tr("Homem (1 vs. 0)", "Male (1 vs. 0)"), df_cf$termo)
-        df_cf$termo <- ifelse(df_cf$termo == "d", tr("Réu branco (d = 1)", "White defendant (d = 1)"), df_cf$termo)
-        df_cf$termo <- ifelse(df_cf$termo == "v", tr("Vítima branca (v = 1)", "White victim (v = 1)"), df_cf$termo)
+      df_cf$termo <- ifelse(df_cf$termo == "(Intercept)", tr("Intercepto", "Intercept"), df_cf$termo)
+      df_cf$termo <- ifelse(df_cf$termo == "homem", tr("Homem (1 vs. 0)", "Male (1 vs. 0)"), df_cf$termo)
+      df_cf$termo <- ifelse(df_cf$termo == "d", tr("Réu branco (d = 1)", "White defendant (d = 1)"), df_cf$termo)
+      df_cf$termo <- ifelse(df_cf$termo == "v", tr("Vítima branca (v = 1)", "White victim (v = 1)"), df_cf$termo)
+      df_cf$termo <- ifelse(df_cf$termo == "x1", "X₁", df_cf$termo)
+      df_cf$termo <- ifelse(df_cf$termo == "x2", "X₂ (1 vs. 0)", df_cf$termo)
+      df_cf$termo <- gsub("^dept([B-F])$", tr("Depto. \\1 (vs. A)", "Dept. \\1 (vs. A)"), df_cf$termo)
+      nivel_pct <- round(100 * as.numeric(input$nivel_inf))
+      if (!is.finite(nivel_pct)) nivel_pct <- 95
       names(df_cf) <- c(
         tr("Termo", "Term"), "B", tr("EP", "SE"), "z", "Wald", "p",
-        "Exp(B)", tr("IC Exp(B)", "Exp(B) CI")
+        "Exp(B)", sprintf(tr("IC %d%% Exp(B)", "%d%% CI Exp(B)"), nivel_pct)
       )
 
       extras <- NULL
@@ -521,6 +590,15 @@ mod_inferencia_logit_server <- function(id, modo) {
                              r$gl_g2, fmt_num(r$g2, 3), fmt_p_app(r$p_g2),
                              fmt_num(r$x2, 3), fmt_p_app(r$p_x2))),
           tabela_html(df_aj, c("", "num", "num", "num", "num", "num", "num"))
+        )
+      } else if (identical(r$fonte, "ucbadmit")) {
+        extras <- shiny::p(
+          class = "text-muted small mt-2 mb-0",
+          sprintf_p(
+            tr("Ajuste da tabela agrupada (gl = %s): G² = %s (p = %s), X² = %s (p = %s).",
+               "Grouped table fit (df = %s): G² = %s (p = %s), X² = %s (p = %s)."),
+            r$gl_g2, fmt_num(r$g2, 2), fmt_p_app(r$p_g2), fmt_num(r$x2, 2), fmt_p_app(r$p_x2)
+          )
         )
       }
       shiny::tagList(

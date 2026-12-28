@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  mod_binaria_logit.R (Aba 1: Resposta binária — LPM, Logit e Probit)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-18
+# Atualizado: 2026-12-28
 #
 # Entrada:
 #   - _app_scripts/apps/logistica-glm/modulos/dados.R
@@ -52,7 +52,7 @@ mod_binaria_logit_ui <- function(id) {
         shiny::actionButton(ns("sortear"), tr("Nova amostra", "New sample"), class = "btn-outline-primary w-100 mb-2")
       ),
       shiny::sliderInput(ns("x0"), tr("Ponto de avaliação (x₀)", "Evaluation point (x₀)"),
-                         min = 12, max = 65, value = 25, step = 1),
+                         min = 12, max = 65, value = 25, step = 0.2),
       shiny::sliderInput(ns("dx"), tr("Incremento (Δx)", "Increment (Δx)"),
                          min = 0.5, max = 10, value = 1, step = 0.5),
       shiny::checkboxInput(ns("mostrar_tangente"), tr("Mostrar tangente local do Logit em x₀", "Show local Logit tangent at x₀"), value = TRUE)
@@ -97,20 +97,20 @@ mod_binaria_logit_ui <- function(id) {
         bslib::card_header(rotulo_entenda()),
         bslib::card_body(
           shiny::p(tr(
-            "Quando Y é binária (0 ou 1), o modelo de probabilidade linear (LPM) estima P(Y = 1 | X) = α + βX por mínimos quadrados, mas gera previsões fora de [0, 1] nos extremos de X e tem heterocedasticidade inerente p(X)[1 − p(X)], o que exige erros-padrão robustos (Wooldridge, seções 7.5 e 8.5; Angrist e Pischke, seção 3.4.2).",
-            "When Y is binary (0 or 1), the linear probability model (LPM) estimates P(Y = 1 | X) = α + βX by least squares, yet it predicts outside [0, 1] in the tails of X and has built-in heteroscedasticity p(X)[1 − p(X)], requiring robust standard errors (Wooldridge, secs. 7.5 and 8.5; Angrist & Pischke, sec. 3.4.2)."
+            "Quando o desfecho Y é binário (0 ou 1), a média condicional coincide com a probabilidade de ocorrência P(Y = 1 | X). Wooldridge (2013, seções 7.5 e 8.5) e Angrist e Pischke (2009, seção 3.4.2) mostram que o modelo de probabilidade linear (LPM) estima P(Y = 1 | X) = α + βX diretamente por mínimos quadrados, mas produz previsões fora de [0, 1] nos extremos de X e impõe variância heterocedástica p(X)[1 − p(X)], razão pela qual se adotam erros-padrão robustos HC₁ (White, 1980).",
+            "When the outcome Y is binary (0 or 1), its conditional mean equals the response probability P(Y = 1 | X). Wooldridge (2013, secs. 7.5 and 8.5) and Angrist and Pischke (2009, sec. 3.4.2) show that the linear probability model (LPM) estimates P(Y = 1 | X) = α + βX directly by least squares, yet it predicts outside [0, 1] in the tails of X and induces heteroscedastic variance p(X)[1 − p(X)], which is why HC₁ robust standard errors are used (White, 1980)."
           )),
           shiny::p(tr(
-            "O Logit aplica a ligação canônica log[P/(1 − P)] = α + βX e o Probit usa Φ⁻¹(P) = α + βX, ambos estimados por máxima verossimilhança (Agresti e Finlay, seção 15.1; Casella e Berger, seção 12.3.1; Wooldridge, seção 17.1). O coeficiente β̂ não é constante na probabilidade: a inclinação da tangente em x₀ é β̂P̂(1 − P̂), com máximo β̂/4 em P̂ = 0,50.",
-            "Logit uses the canonical link log[P/(1 − P)] = α + βX and Probit uses Φ⁻¹(P) = α + βX, both estimated by maximum likelihood (Agresti & Finlay, sec. 15.1; Casella & Berger, sec. 12.3.1; Wooldridge, sec. 17.1). The coefficient β̂ is not constant in probability: the tangent slope at x₀ is β̂P̂(1 − P̂), peaking at β̂/4 when P̂ = 0.50."
+            "Para manter as previsões estritamente em (0, 1), Agresti e Finlay (2009, seções 8.4 e 15.1) e Casella e Berger (2002, seção 12.3.1) aplicam a ligação canônica logit log[P/(1 − P)] = α + βX, enquanto o modelo Probit adota a inversa normal Φ⁻¹(P) = α + βX, ambos estimados por máxima verossimilhança (Wooldridge, 2013, seção 17.1). Nesses modelos, o impacto de X sobre a probabilidade deixa de ser constante: a inclinação da reta tangente em x₀ vale β̂P̂(1 − P̂) e atinge o teto β̂/4 exatamente em P̂ = 0,50 (onde x₅₀ = −α̂/β̂).",
+            "To keep predictions strictly inside (0, 1), Agresti and Finlay (2009, secs. 8.4 and 15.1) and Casella and Berger (2002, sec. 12.3.1) apply the canonical logit link log[P/(1 − P)] = α + βX, whereas Probit uses the normal inverse Φ⁻¹(P) = α + βX, both fitted by maximum likelihood (Wooldridge, 2013, sec. 17.1). Under either curve, the effect of X on probability is no longer constant: the tangent slope at x₀ equals β̂P̂(1 − P̂) and peaks at β̂/4 where P̂ = 0.50 (at x₅₀ = −α̂/β̂)."
           )),
           shiny::p(tr(
-            "Como os parâmetros de LPM, Logit e Probit vivem em escalas distintas (em geral β̂_logit ≈ 1,6·β̂_probit e β̂_LPM ≈ β̂_logit/4), compare os modelos pelo efeito parcial na média (PEA) ou pelo efeito parcial médio (APE, preferível; Wooldridge, eqs. 17.14–17.15). No Logit, e^β̂ multiplica as chances (odds) por unidade de X.",
-            "Because LPM, Logit and Probit parameters live on different scales (typically β̂_logit ≈ 1.6·β̂_probit and β̂_LPM ≈ β̂_logit/4), compare models using the partial effect at the average (PEA) or the average partial effect (APE, preferred; Wooldridge, eqs. 17.14–17.15). In Logit, e^β̂ multiplies the odds per unit of X."
+            "Uma vez que os coeficientes brutos operam em escalas distintas (em geral β̂_logit ≈ 1,6·β̂_probit e β̂_LPM ≈ β̂_logit/4), Wooldridge (2013, eqs. 17.14–17.15) recomenda comparar as três especificações pelo efeito parcial na média (PEA) ou, preferencialmente, pelo efeito parcial médio na amostra (APE), avaliando o ajuste pelo pseudo-R² de McFadden (1974). Na escala das chances, e^β̂ multiplica as chances (odds) a cada unidade adicional de X, ainda que nos exemplos observacionais essa associação condicional não estabeleça efeito causal.",
+            "Since raw coefficients live on different scales (typically β̂_logit ≈ 1.6·β̂_probit and β̂_LPM ≈ β̂_logit/4), Wooldridge (2013, eqs. 17.14–17.15) recommends comparing specifications through the partial effect at the average (PEA) or, preferably, the average partial effect across the sample (APE), alongside McFadden's (1974) pseudo-R². On the odds scale, e^β̂ multiplies the odds per unit increase in X, although in observational data this conditional association does not establish a causal effect."
           )),
           shiny::p(shiny::strong(tr("Experimente: ", "Try it: ")), tr(
-            "no exemplo do cartão de crédito, mova x₀ de 15 para 33,4 mil euros (onde P̂ = 0,50) e depois para 60 mil euros; compare a inclinação da tangente com a regra β̂/4 = 0,026. Depois troque para Challenger e observe a extrapolação a 31 °F.",
-            "in the credit card example, move x₀ from 15 to 33.4 thousand euros (where P̂ = 0.50) and then to 60 thousand euros; compare the tangent slope with the β̂/4 = 0.026 rule. Then switch to Challenger and inspect the extrapolation to 31 °F."
+            "no conjunto do cartão de crédito, mova x₀ de 15 para 33,4 mil euros (onde P̂ ≈ 0,50) e depois para 60 mil euros; compare a inclinação local da tangente com o teto β̂/4 = 0,0264. Em seguida, troque para Challenger e deslize x₀ até 31 °F para inspecionar a extrapolação fora do intervalo observado.",
+            "in the credit card dataset, move x₀ from 15 to 33.4 thousand euros (where P̂ ≈ 0.50) and then to 60 thousand euros; compare the local tangent slope against the β̂/4 = 0.0264 ceiling. Next, switch to Challenger and slide x₀ down to 31 °F to inspect extrapolation far below observed launches."
           ))
         )
       ),
@@ -119,12 +119,12 @@ mod_binaria_logit_ui <- function(id) {
         stats::setNames(
           list(
             tr(
-              "No Logit, e^β̂ é razão de chances (odds ratio), não risco relativo: quando a probabilidade basal é alta, multiplicar as chances por 2 aumenta muito menos a probabilidade em pontos percentuais (McElreath, seção 11.1.2).",
-              "In Logit, e^β̂ is an odds ratio, not a risk ratio: when baseline probability is high, doubling the odds moves probability by far fewer percentage points (McElreath, sec. 11.1.2)."
+              "McElreath (2020, seção 11.1.2) alerta que e^β̂ mede uma razão de chances (odds ratio), e não um risco relativo: quando a probabilidade basal já é alta, dobrar as chances desloca a probabilidade em poucos pontos percentuais.",
+              "McElreath (2020, sec. 11.1.2) warns that e^β̂ is an odds ratio rather than a risk ratio: when baseline probability is already high, doubling the odds shifts probability by very few percentage points."
             ),
             tr(
-              "Em pesquisas eleitorais ou amostras complexas (estratos, conglomerados e pesos), glm() subestima erros-padrão; use survey::svyglm(..., family = quasibinomial()) fora deste app (Lohr, seção 11.5; Lu e Lohr, cap. 11). Em estudos caso-controle, o intercepto se distorce, mas as inclinações permanecem válidas (Prentice e Pyke, 1979).",
-              "In complex surveys (strata, clusters and weights), glm() understates standard errors; use survey::svyglm(..., family = quasibinomial()) outside this app (Lohr, sec. 11.5; Lu & Lohr, ch. 11). In case-control designs, the intercept shifts while slopes remain valid (Prentice & Pyke, 1979)."
+              "Em pesquisas amostrais complexas com estratos, conglomerados e pesos, Lohr (1999, seção 11.5) e Lu e Lohr (2021, cap. 11) mostram que glm() subestima erros-padrão, devendo-se usar survey::svyglm(..., family = quasibinomial()) fora deste app. Já em desenhos caso-controle, Prentice e Pyke (1979) provam que a seleção em Y desloca o intercepto, mas preserva a consistência das inclinações logísticas.",
+              "In complex surveys with strata, clusters and weights, Lohr (1999, sec. 11.5) and Lu and Lohr (2021, ch. 11) show that glm() understates standard errors, so survey::svyglm(..., family = quasibinomial()) should be used outside this app. In case-control studies, Prentice and Pyke (1979) prove that outcome-dependent sampling shifts the intercept while preserving logistic slope estimates."
             )
           ),
           c(
@@ -145,10 +145,14 @@ mod_binaria_logit_server <- function(id, modo) {
       semente_rv(semente_rv() + 1L)
     })
 
-    # Atualiza limites de x₀ e Δx ao trocar de conjunto de dados
+    base_sim <- shiny::reactive({
+      gerar_base_binaria(n_max = 500L, semente = semente_rv())
+    })
+
+    # Atualiza limites de x₀ e Δx ao trocar de conjunto de dados (sem freezeReactiveValue para evitar bloqueio quando dx = 1 se mantém)
     shiny::observeEvent(input$fonte, {
       if (identical(input$fonte, "cartao")) {
-        shiny::updateSliderInput(session, "x0", min = 12, max = 65, value = 25, step = 1)
+        shiny::updateSliderInput(session, "x0", min = 12, max = 65, value = 25, step = 0.2)
         shiny::updateSliderInput(session, "dx", min = 1, max = 15, value = 1, step = 1)
       } else if (identical(input$fonte, "challenger")) {
         shiny::updateSliderInput(session, "x0", min = 31, max = 81, value = 65, step = 1)
@@ -157,8 +161,6 @@ mod_binaria_logit_server <- function(id, modo) {
         shiny::updateSliderInput(session, "x0", min = -3, max = 3, value = 0, step = 0.2)
         shiny::updateSliderInput(session, "dx", min = 0.2, max = 2, value = 1, step = 0.2)
       }
-      shiny::freezeReactiveValue(input, "x0")
-      shiny::freezeReactiveValue(input, "dx")
     }, ignoreInit = TRUE)
 
     params_deb <- shiny::reactive({
@@ -168,8 +170,7 @@ mod_binaria_logit_server <- function(id, modo) {
         alpha_sim = input$alpha_sim,
         beta_sim = input$beta_sim,
         x0 = input$x0,
-        dx = input$dx,
-        semente = semente_rv()
+        dx = input$dx
       )
     }) |> shiny::debounce(200)
 
@@ -182,12 +183,13 @@ mod_binaria_logit_server <- function(id, modo) {
         dados_challenger_cb()
       } else {
         shiny::req(is.finite(p$n_sim), is.finite(p$alpha_sim), is.finite(p$beta_sim))
-        simular_binaria(n = p$n_sim, alpha = p$alpha_sim, beta = p$beta_sim, semente = p$semente)
+        simular_binaria(n = p$n_sim, alpha = p$alpha_sim, beta = p$beta_sim, base = base_sim())
       }
-      # Garante x0 dentro da faixa do dataset mesmo em transições rápidas
+      # Garante x0 e dx dentro da faixa do dataset mesmo em transições rápidas
       rx <- range(df$x)
       x0_uso <- if (identical(p$fonte, "challenger")) min(max(p$x0, 31), 85) else min(max(p$x0, rx[1] - 5), rx[2] + 5)
-      ajustar_binaria_comp(df, x0 = x0_uso, dx = p$dx)
+      dx_uso <- min(max(p$dx, 0.2), 15)
+      ajustar_binaria_comp(df, x0 = x0_uso, dx = dx_uso)
     })
 
     output$vb_or <- shiny::renderText({
@@ -230,17 +232,19 @@ mod_binaria_logit_server <- function(id, modo) {
       }
 
       if (identical(input$escala, "logit")) {
+        niveis_lin <- c(tr("Logit (log-odds)", "Logit (log-odds)"), tr("Probit (z)", "Probit (z)"))
         df_lin <- rbind(
-          data.frame(x = g$x, y = g$eta_logit, modelo = tr("Logit (log-odds)", "Logit (log-odds)")),
-          data.frame(x = g$x, y = g$eta_probit, modelo = tr("Probit (z)", "Probit (z)"))
+          data.frame(x = g$x, y = g$eta_logit, modelo = niveis_lin[1]),
+          data.frame(x = g$x, y = g$eta_probit, modelo = niveis_lin[2])
         )
-        cores <- stats::setNames(c(pal$destaque, pal$referencia), unique(df_lin$modelo))
+        df_lin$modelo <- factor(df_lin$modelo, levels = niveis_lin)
+        cores <- stats::setNames(c(pal$destaque, pal$referencia), niveis_lin)
         return(
           ggplot2::ggplot(df_lin, ggplot2::aes(x = x, y = y, colour = modelo, linetype = modelo)) +
             ggplot2::geom_hline(yintercept = 0, colour = pal$neutro, linetype = "dotted", linewidth = 0.7) +
             ggplot2::geom_line(linewidth = 1.15) +
             ggplot2::scale_colour_manual(values = cores) +
-            ggplot2::scale_linetype_manual(values = stats::setNames(c("solid", "dashed"), names(cores))) +
+            ggplot2::scale_linetype_manual(values = stats::setNames(c("solid", "dashed"), niveis_lin)) +
             ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
             ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
             ggplot2::labs(
@@ -250,7 +254,7 @@ mod_binaria_logit_server <- function(id, modo) {
                 "On the link scale, both relations are linear; Logit's slope is about 1.6× Probit's"
               ), m),
               x = rot_x,
-              y = tr("Preditor linear (eta)", "Linear predictor (eta)"),
+              y = expression(eta),
               colour = NULL, linetype = NULL,
               caption = tr("Fonte: cálculos do app | Paleta viridis", "Source: app calculations | Viridis palette")
             ) +
@@ -301,7 +305,7 @@ mod_binaria_logit_server <- function(id, modo) {
                               colour = pal$linha, fill = pal$destaque, shape = 21, size = 3.8, stroke = 1.1)
       }
 
-      sub_txt <- sprintf(
+      sub_txt <- sprintf_p(
         tr(
           "Em x0 = %s: P(x0) = %s, tangente = %s por unidade (regra b/4 = %s)",
           "At x0 = %s: P(x0) = %s, tangent = %s per unit (b/4 rule = %s)"
@@ -345,6 +349,13 @@ mod_binaria_logit_server <- function(id, modo) {
         fmt_prob_glm(r$p_x0_logit, 3), fmt_prob_glm(r$p_x0_dx_logit, 3),
         fmt_num(100 * r$delta_p_exato, 1), fmt_num(r$or_dx, 3)
       )
+      if (identical(input$fonte, "cartao")) {
+        return(paste0(
+          base_nota, " ",
+          tr("(Agresti e Finlay, Ex. 15.1: x₅₀ = 33,4 mil euros exato; o livro imprime 33,5 usando −3,518/0,105 arredondados.)",
+             "(Agresti & Finlay, Ex. 15.1: exact x₅₀ = 33.4 thousand euros; the book prints 33.5 from rounded −3.518/0.105.)")
+        ))
+      }
       if (identical(input$fonte, "challenger")) {
         p31 <- stats::plogis(r$b_logit[[1]] + r$b_logit[[2]] * 31)
         return(paste0(

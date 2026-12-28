@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  dados.R (cálculos puros, presets e simulações de Logística e GLMs)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-18
+# Atualizado: 2026-12-28
 #
 # Entrada:
 #   - Parâmetros e escolhas fornecidos pelos módulos de interface
@@ -25,6 +25,17 @@ cartao_cuidados <- function(titulo, itens) {
   )
 }
 
+referencia_capitulo <- function(autores, ano, titulo_cap, editores, titulo_livro, paginas, editora, plural_ed = TRUE) {
+  esc <- htmltools::htmlEscape
+  em_txt <- tr("Em ", "In ")
+  eds_txt <- if (plural_ed) tr("(Orgs.)", "(Eds.)") else tr("(Org.)", "(Ed.)")
+  shiny::tags$li(shiny::HTML(paste0(
+    esc(autores), " (", ano, "). ", esc(titulo_cap), ". ",
+    em_txt, esc(editores), " ", eds_txt, ", <em>", esc(titulo_livro), "</em> (pp. ",
+    esc(paginas), "). ", esc(editora), "."
+  )))
+}
+
 limpar_zero <- function(x, tol = 1e-12) {
   ifelse(abs(x) < tol, 0, x)
 }
@@ -41,9 +52,9 @@ fmt_p_app <- function(p) {
   })
 }
 
-# Formata número em texto de saída evitando "= <"
+# Formata número em texto de saída evitando "= <" e "= >"
 sprintf_p <- function(...) {
-  gsub("= <", "<", sprintf(...), fixed = TRUE)
+  gsub("= ([<>])", "\\1", sprintf(...))
 }
 
 # Formata probabilidade muito próxima de 0 ou 1 sem arredondar para 0,0000/1,0000
@@ -85,14 +96,25 @@ dados_challenger_cb <- function() {
   )
 }
 
-# Simulação de resposta binária com modelo logístico verdadeiro
-simular_binaria <- function(n = 250L, alpha = -0.5, beta = 1.8, sd_x = 1.5, semente = 2026L) {
+# Base latente reutilizável para simulação binária (preserva indivíduos ao variar n, α ou β)
+gerar_base_binaria <- function(n_max = 500L, semente = 2026L) {
   withr::with_seed(semente, {
-    x <- stats::rnorm(n, mean = 0, sd = sd_x)
-    p_verd <- stats::plogis(alpha + beta * x)
-    y <- stats::rbinom(n, size = 1L, prob = p_verd)
-    data.frame(x = x, s = y, n = rep(1L, n), p_verd = p_verd)
+    list(
+      z = stats::rnorm(n_max),
+      u = stats::runif(n_max)
+    )
   })
+}
+
+# Simulação de resposta binária com modelo logístico verdadeiro (representação latente)
+simular_binaria <- function(n = 250L, alpha = -0.5, beta = 1.8, sd_x = 1.5,
+                            semente = 2026L, base = NULL) {
+  if (is.null(base)) base <- gerar_base_binaria(n_max = max(500L, as.integer(n)), semente = semente)
+  idx <- seq_len(as.integer(n))
+  x <- sd_x * base$z[idx]
+  p_verd <- stats::plogis(alpha + beta * x)
+  y <- as.integer(base$u[idx] < p_verd)
+  data.frame(x = x, s = y, n = rep(1L, as.integer(n)), p_verd = p_verd)
 }
 
 # Expande tabela agrupada (x, s, n) em observações individuais (x, y)
@@ -165,11 +187,13 @@ ajustar_binaria_comp <- function(df, x0 = NULL, dx = 1, nivel = 0.95) {
   p_hat_lpm <- stats::fitted(mod_lpm)
   n_fora_lpm <- sum(p_hat_lpm < 0 | p_hat_lpm > 1)
 
-  # Grade suave para curvas
+  # Grade suave para curvas (estende até x0 quando há extrapolação, ex.: Challenger a 31 °F)
   rx <- range(df_ind$x)
   margem <- 0.12 * diff(rx)
   if (!is.finite(margem) || margem == 0) margem <- 1
-  grade_x <- seq(rx[1] - margem, rx[2] + margem, length.out = 250L)
+  x_inf_g <- min(rx[1] - margem, x0 - 0.03 * diff(rx))
+  x_sup_g <- max(rx[2] + margem, x0 + 0.03 * diff(rx))
+  grade_x <- seq(x_inf_g, x_sup_g, length.out = 250L)
   grade <- data.frame(
     x = grade_x,
     p_lpm = b_lpm[[1]] + b_lpm[[2]] * grade_x,
@@ -255,15 +279,27 @@ dados_ucbadmit <- function() {
   )
 }
 
-# Simulação de regressão logística múltipla com 1 preditor contínuo e 1 binário
-simular_logistica_multipla <- function(n = 300L, b0 = -0.8, b1 = 1.4, b2 = 1.6, semente = 2026L) {
+# Base latente reutilizável para logística múltipla
+gerar_base_multipla_logit <- function(n_max = 500L, semente = 2026L) {
   withr::with_seed(semente, {
-    x1 <- stats::rnorm(n, mean = 0, sd = 1.2)
-    x2 <- stats::rbinom(n, size = 1L, prob = 0.5)
-    p <- stats::plogis(b0 + b1 * x1 + b2 * x2)
-    y <- stats::rbinom(n, size = 1L, prob = p)
-    data.frame(y = y, x1 = x1, x2 = x2, p_verd = p)
+    list(
+      z1 = stats::rnorm(n_max),
+      u2 = stats::runif(n_max),
+      uy = stats::runif(n_max)
+    )
   })
+}
+
+# Simulação de regressão logística múltipla com 1 preditor contínuo e 1 binário
+simular_logistica_multipla <- function(n = 300L, b0 = -0.8, b1 = 1.4, b2 = 1.6,
+                                       semente = 2026L, base = NULL) {
+  if (is.null(base)) base <- gerar_base_multipla_logit(n_max = max(500L, as.integer(n)), semente = semente)
+  idx <- seq_len(as.integer(n))
+  x1 <- 1.2 * base$z1[idx]
+  x2 <- as.integer(base$u2[idx] < 0.5)
+  p <- stats::plogis(b0 + b1 * x1 + b2 * x2)
+  y <- as.integer(base$uy[idx] < p)
+  data.frame(y = y, x1 = x1, x2 = x2, p_verd = p)
 }
 
 # Tabela de coeficientes no formato Agresti & Finlay (B, S.E., z, Wald, p, Exp(B), IC)
@@ -304,7 +340,7 @@ perfil_ll_1d <- function(formula_red, data_df, termo_vals, offset_var = NULL) {
 # Ajuste completo para Submodo A da Aba 2
 ajustar_aba2_inferencia <- function(fonte = "pena_morte", nivel = 0.95,
                                     n_sim = 300L, b0 = -0.8, b1 = 1.4, b2 = 1.6,
-                                    controlar_dept = TRUE, semente = 2026L) {
+                                    controlar_dept = TRUE, semente = 2026L, base_sim = NULL) {
   if (identical(fonte, "pena_morte")) {
     d <- dados_pena_morte_af()
     mod_null <- stats::glm(cbind(sim, nao) ~ 1, family = stats::binomial, data = d)
@@ -352,6 +388,7 @@ ajustar_aba2_inferencia <- function(fonte = "pena_morte", nivel = 0.95,
       gl_global = gl_global,
       p_lrt_global = stats::pchisq(lrt_global, df = gl_global, lower.tail = FALSE),
       termo_foco = "d",
+      rotulo_foco = tr("réu branco, d", "white defendant, d"),
       lrt_foco = lrt_d,
       wald_foco = (b_d / se_d)^2,
       p_lrt_foco = stats::pchisq(lrt_d, df = 1, lower.tail = FALSE),
@@ -410,6 +447,7 @@ ajustar_aba2_inferencia <- function(fonte = "pena_morte", nivel = 0.95,
                                    df = mod_null$df.residual - mod_full$df.residual,
                                    lower.tail = FALSE),
       termo_foco = "homem",
+      rotulo_foco = tr("homem", "male"),
       lrt_foco = lrt_h,
       wald_foco = (b_h / se_h)^2,
       p_lrt_foco = stats::pchisq(lrt_h, df = 1, lower.tail = FALSE),
@@ -434,7 +472,7 @@ ajustar_aba2_inferencia <- function(fonte = "pena_morte", nivel = 0.95,
   }
 
   # Simulação múltipla (x1 contínuo + x2 binário)
-  d <- simular_logistica_multipla(n = n_sim, b0 = b0, b1 = b1, b2 = b2, semente = semente)
+  d <- simular_logistica_multipla(n = n_sim, b0 = b0, b1 = b1, b2 = b2, semente = semente, base = base_sim)
   mod_null <- stats::glm(y ~ 1, family = stats::binomial, data = d)
   mod_full <- stats::glm(y ~ x1 + x2, family = stats::binomial, data = d)
   mod_red <- stats::glm(y ~ x2, family = stats::binomial, data = d)
@@ -466,6 +504,7 @@ ajustar_aba2_inferencia <- function(fonte = "pena_morte", nivel = 0.95,
                                  df = mod_null$df.residual - mod_full$df.residual,
                                  lower.tail = FALSE),
     termo_foco = "x1",
+    rotulo_foco = "X₁",
     lrt_foco = lrt_1,
     wald_foco = (b_1 / se_1)^2,
     p_lrt_foco = stats::pchisq(lrt_1, df = 1, lower.tail = FALSE),
@@ -494,9 +533,9 @@ calcular_roc_classificacao <- function(y, p_hat, corte = 0.5) {
   n_pos <- sum(y == 1L)
   n_neg <- sum(y == 0L)
 
-  # Grade de limiares únicos com extremos para fechar (0,0) e (1,1)
+  # Grade de limiares únicos com extremos para fechar (0,0) e (1,1) sem depender de dplyr
   limiares <- sort(unique(c(0, p_hat, 1)), decreasing = TRUE)
-  taxas <- purrr::map_dfr(limiares, \(c_val) {
+  taxas <- purrr::map(limiares, \(c_val) {
     prev <- as.integer(p_hat >= c_val)
     tp <- sum(prev == 1L & y == 1L)
     fp <- sum(prev == 1L & y == 0L)
@@ -504,15 +543,17 @@ calcular_roc_classificacao <- function(y, p_hat, corte = 0.5) {
     fpr <- if (n_neg > 0L) fp / n_neg else 0
     espec <- 1 - fpr
     data.frame(corte = c_val, tpr = tpr, fpr = fpr, espec = espec, youden = tpr + espec - 1)
-  })
+  }) |> purrr::list_rbind()
   # Garantir pontos (0, 0) e (1, 1) ordenados por fpr crescente
   roc_df <- rbind(data.frame(corte = Inf, tpr = 0, fpr = 0, espec = 1, youden = 0), taxas)
   roc_df <- roc_df[order(roc_df$fpr, roc_df$tpr), ]
   auc <- sum(diff(roc_df$fpr) * (roc_df$tpr[-1L] + roc_df$tpr[-nrow(roc_df)]) / 2)
 
-  # Limiar ótimo de Youden (Youden, 1950)
+  # Limiar ótimo de Youden (Youden, 1950): ponto médio no degrau ótimo para estabilidade de arredondamento
   idx_y <- which.max(taxas$youden)
-  corte_youden <- taxas$corte[idx_y]
+  c_hi <- taxas$corte[idx_y]
+  abaixo <- p_hat[p_hat < c_hi]
+  corte_youden <- if (length(abaixo) > 0L) 0.5 * (max(abaixo) + c_hi) else c_hi
   youden_max <- taxas$youden[idx_y]
 
   # Matriz de confusão no corte escolhido (linhas = previsto, colunas = real)
@@ -579,23 +620,35 @@ simular_mosteiros <- function(semente = 2020L) {
   })
 }
 
+# Base latente reutilizável para contagens (inversa da FDA preserva unidades ao mover n, β₁, φ ou π)
+gerar_base_contagens <- function(n_max = 500L, semente = 2026L) {
+  withr::with_seed(semente, {
+    list(
+      z = stats::rnorm(n_max),
+      uy = stats::runif(n_max, min = 1e-12, max = 1 - 1e-12),
+      uz = stats::runif(n_max)
+    )
+  })
+}
+
 # Simulação de contagens sob 3 regimes: Poisson pura, Gama-Poisson (NB) e ZIP
 simular_contagens <- function(regime = "poisson", n = 250L,
                               beta0 = 0.4, beta1 = 0.8,
-                              phi = 1.5, pi_zero = 0.30, semente = 2026L) {
-  withr::with_seed(semente, {
-    x <- stats::rnorm(n, mean = 0, sd = 0.8)
-    mu <- exp(beta0 + beta1 * x)
-    if (identical(regime, "poisson")) {
-      y <- stats::rpois(n, lambda = mu)
-    } else if (identical(regime, "nb")) {
-      y <- stats::rnbinom(n, size = phi, mu = mu)
-    } else {
-      estrutural <- stats::rbinom(n, size = 1L, prob = pi_zero)
-      y <- ifelse(estrutural == 1L, 0L, stats::rpois(n, lambda = mu))
-    }
-    data.frame(x = x, y = as.integer(y), mu_verd = mu)
-  })
+                              phi = 1.5, pi_zero = 0.30, semente = 2026L, base = NULL) {
+  if (is.null(base)) base <- gerar_base_contagens(n_max = max(500L, as.integer(n)), semente = semente)
+  idx <- seq_len(as.integer(n))
+  x <- 0.8 * base$z[idx]
+  mu <- exp(beta0 + beta1 * x)
+  uy <- base$uy[idx]
+  if (identical(regime, "poisson")) {
+    y <- stats::qpois(uy, lambda = mu)
+  } else if (identical(regime, "nb")) {
+    y <- stats::qnbinom(uy, size = phi, mu = mu)
+  } else {
+    estrutural <- as.integer(base$uz[idx] < pi_zero)
+    y <- ifelse(estrutural == 1L, 0L, stats::qpois(uy, lambda = mu))
+  }
+  data.frame(x = x, y = as.integer(y), mu_verd = mu)
 }
 
 # Estimação da Binomial Negativa (Gama-Poisson) por máxima verossimilhança em R puro
@@ -659,13 +712,14 @@ ajustar_zip_mle <- function(y, x) {
 ajustar_aba3_poisson <- function(fonte = "simulacao", regime = "poisson",
                                  usar_offset = TRUE, n = 250L,
                                  beta0 = 0.4, beta1 = 0.8,
-                                 phi = 1.5, pi_zero = 0.30, semente = 2026L) {
+                                 phi = 1.5, pi_zero = 0.30, semente = 2026L, base_sim = NULL) {
   if (identical(fonte, "kline")) {
     d <- dados_kline()
     d$x <- as.numeric(scale(log(d$pop)))
     d$log_offset <- 0
-    mod_p <- stats::glm(y ~ x + contato_alto, family = stats::poisson, data = d)
-    mod_p_no_hawaii <- stats::glm(y ~ x + contato_alto, family = stats::poisson,
+    # Especificação com interação (McElreath, seção 11.2.1, m11.10: intercepto e inclinação por nível de contato)
+    mod_p <- stats::glm(y ~ x * contato_alto, family = stats::poisson, data = d)
+    mod_p_no_hawaii <- stats::glm(y ~ x * contato_alto, family = stats::poisson,
                                   data = d[d$cultura != "Hawaii", ])
     mu <- stats::fitted(mod_p)
     df_res <- mod_p$df.residual
@@ -731,7 +785,7 @@ ajustar_aba3_poisson <- function(fonte = "simulacao", regime = "poisson",
 
   # Simulação (Poisson, NB ou ZIP)
   d <- simular_contagens(regime = regime, n = n, beta0 = beta0, beta1 = beta1,
-                         phi = phi, pi_zero = pi_zero, semente = semente)
+                         phi = phi, pi_zero = pi_zero, semente = semente, base = base_sim)
   mod_p <- stats::glm(y ~ x, family = stats::poisson, data = d)
   mu_p <- stats::fitted(mod_p)
   sigma2_hat <- sum((d$y - mu_p)^2 / mu_p) / mod_p$df.residual
@@ -747,24 +801,32 @@ ajustar_aba3_poisson <- function(fonte = "simulacao", regime = "poisson",
   mu_zip <- exp(zip_fit$b0 + zip_fit$b1 * d$x)
   zeros_esp_zip <- sum(zip_fit$p_zero + (1 - zip_fit$p_zero) * exp(-mu_zip))
 
-  # Distribuição de contagens observada vs. esperada
-  k_max <- min(max(d$y), 15L)
+  # Distribuição de contagens observada vs. esperada (última classe k_max+ acumula a cauda k >= k_max)
+  k_max <- min(max(d$y) + 1L, 15L)
   ks <- 0:k_max
-  obs_k <- purrr::map_int(ks, \(k) sum(d$y == k))
-  esp_pois_k <- purrr::map_dbl(ks, \(k) sum(stats::dpois(k, lambda = mu_p)))
-  esp_nb_k <- purrr::map_dbl(ks, \(k) sum(stats::dnbinom(k, size = nb_fit$phi, mu = mu_nb)))
+  obs_k <- purrr::map_int(ks, \(k) if (k == k_max) sum(d$y >= k) else sum(d$y == k))
+  esp_pois_k <- purrr::map_dbl(ks, \(k) {
+    if (k == k_max) sum(stats::ppois(k - 1L, lambda = mu_p, lower.tail = FALSE))
+    else sum(stats::dpois(k, lambda = mu_p))
+  })
+  esp_nb_k <- purrr::map_dbl(ks, \(k) {
+    if (k == k_max) sum(stats::pnbinom(k - 1L, size = nb_fit$phi, mu = mu_nb, lower.tail = FALSE))
+    else sum(stats::dnbinom(k, size = nb_fit$phi, mu = mu_nb))
+  })
   esp_zip_k <- purrr::map_dbl(ks, \(k) {
     if (k == 0L) sum(zip_fit$p_zero + (1 - zip_fit$p_zero) * exp(-mu_zip))
+    else if (k == k_max) sum((1 - zip_fit$p_zero) * stats::ppois(k - 1L, lambda = mu_zip, lower.tail = FALSE))
     else sum((1 - zip_fit$p_zero) * stats::dpois(k, lambda = mu_zip))
   })
 
-  # Agrupar cauda k >= k_max apenas se houver valores acima
   dist_df <- data.frame(
     k = ks,
+    rotulo_k = ifelse(ks == k_max, paste0(k_max, "+"), as.character(ks)),
     obs = obs_k,
     poisson = esp_pois_k,
     nb = esp_nb_k,
-    zip = esp_zip_k
+    zip = esp_zip_k,
+    stringsAsFactors = FALSE
   )
 
   list(
@@ -819,7 +881,7 @@ simular_prior_predictive <- function(familia = "logit", sigma_a = 1.5, sigma_b =
   })
 }
 
-# Newton-Raphson / IRLS passo a passo para logística (Casella & Berger 12.6.4; Causal ML 32.3)
+# Newton-Raphson / IRLS passo a passo para logística (Casella & Berger 12.3.2 e Misc. 12.6.4; Causal ML 32.3)
 executar_irls_logit <- function(x, y, n_trials = NULL, b_init = c(0, 0), max_iter = 8L) {
   if (is.null(n_trials)) n_trials <- rep(1, length(y))
   X <- cbind(1, x)
@@ -858,12 +920,12 @@ executar_irls_logit <- function(x, y, n_trials = NULL, b_init = c(0, 0), max_ite
     pesos = list()
   )
   final <- purrr::reduce(seq_len(max_iter), passo, .init = init_estado)
-  traj_df <- do.call(rbind, final$traj)
+  traj_df <- purrr::list_rbind(final$traj)
   # Pesos no último passo
   eta_f <- drop(X %*% final$b)
   p_f <- pmin(pmax(stats::plogis(eta_f), 1e-12), 1 - 1e-12)
   pesos_all <- c(final$pesos, list(data.frame(iter = max_iter, x = x, p = p_f, w = n_trials * p_f * (1 - p_f))))
-  pesos_df <- do.call(rbind, pesos_all)
+  pesos_df <- purrr::list_rbind(pesos_all)
 
   # Grade 2D para contornos da log-verossimilhança
   a_vals <- traj_df$alpha
@@ -979,8 +1041,15 @@ comparar_separacao_glm <- function(df, prior_scale = 2.5) {
   b_black_bayes <- bayes$beta[["c_black"]]
   se_black_bayes <- bayes$se[["c_black"]]
 
+  rotulos_sep <- c(
+    "(Intercept)" = tr("Intercepto", "Intercept"),
+    "c_female" = tr("Mulher (centrada)", "Female (centered)"),
+    "c_black" = tr("Negro (centrado)", "Black (centered)"),
+    "z_income" = tr("Renda (DP = 0,5)", "Income (SD = 0.5)")
+  )
   tabela <- data.frame(
     termo = colnames(X),
+    rotulo = unname(rotulos_sep[colnames(X)]),
     mle_b = unname(tab_mle[, "Estimate"]),
     mle_se = unname(tab_mle[, "Std. Error"]),
     bayes_b = unname(bayes$beta),

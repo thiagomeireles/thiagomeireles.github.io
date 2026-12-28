@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  mod_poisson_contagens.R (Aba 3: Poisson, offset e superdispersão)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-18
+# Atualizado: 2026-12-28
 #
 # Entrada:
 #   - _app_scripts/apps/logistica-glm/modulos/dados.R
@@ -109,20 +109,20 @@ mod_poisson_contagens_ui <- function(id) {
         bslib::card_header(rotulo_entenda()),
         bslib::card_body(
           shiny::p(tr(
-            "Na regressão de Poisson com ligação canônica log(μ) = β₀ + β₁X, cada unidade de X multiplica a contagem esperada por e^β₁ (variação percentual exata de 100[e^β₁ − 1]%; Wooldridge, seção 17.3). Quando as observações acumulam eventos em janelas ou exposições diferentes τᵢ, entra log(τᵢ) como offset com coeficiente fixo 1 (Gelman et al., seção 16.2; McElreath, seção 11.2.3).",
-            "In Poisson regression with canonical link log(μ) = β₀ + β₁X, a unit increase in X multiplies the expected count by e^β₁ (exact percent change 100[e^β₁ − 1]%; Wooldridge, sec. 17.3). When observations accumulate events over differing exposure windows τᵢ, log(τᵢ) enters as an offset with fixed slope 1 (Gelman et al., sec. 16.2; McElreath, sec. 11.2.3)."
+            "Na regressão de Poisson com ligação canônica log(μ) = β₀ + β₁X, Wooldridge (2013, seção 17.3) mostra que cada unidade adicional de X multiplica a contagem esperada por e^β₁, correspondendo a uma variação percentual exata de 100[e^β₁ − 1]%. Quando as observações acumulam eventos em janelas ou exposições distintas τᵢ, Gelman et al. (2013, seção 16.2) e McElreath (2020, seção 11.2.3) incluem log(τᵢ) como offset de inclinação fixa igual a 1 para comparar taxas na mesma base.",
+            "In Poisson regression with canonical link log(μ) = β₀ + β₁X, Wooldridge (2013, sec. 17.3) shows that a unit increase in X multiplies the expected count by e^β₁, yielding an exact percent change of 100[e^β₁ − 1]%. When observations accumulate events over differing exposure windows τᵢ, Gelman et al. (2013, sec. 16.2) and McElreath (2020, sec. 11.2.3) include log(τᵢ) as an offset with fixed slope 1 so rates remain comparable."
           )),
           shiny::p(tr(
-            "Mesmo se a equidispersão Var(Y | X) = E(Y | X) falhar, o estimador de Poisson continua consistente para a média condicional (QMLE). Porém, sob superdispersão (σ̂² = Σ ûᵢ² / [ŷᵢ(n − k − 1)] > 1), os erros-padrão MLE ficam pequenos demais e devem ser multiplicados por σ̂ (Wooldridge, eq. 17.35).",
-            "Even if equidispersion Var(Y | X) = E(Y | X) fails, the Poisson estimator remains consistent for the conditional mean (QMLE). Yet under overdispersion (σ̂² = Σ ûᵢ² / [ŷᵢ(n − k − 1)] > 1), standard MLE standard errors are too small and must be scaled by σ̂ (Wooldridge, eq. 17.35)."
+            "Ainda que a hipótese de equidispersão Var(Y | X) = E(Y | X) falhe, Wooldridge (2013, seção 17.3, eq. 17.35) demonstra que o estimador de Poisson permanece consistente para a média condicional por quase-máxima verossimilhança (QMLE). No entanto, sob superdispersão (σ̂² = Σ ûᵢ² / [ŷᵢ(n − k − 1)] > 1), os erros-padrão MLE subestimam a incerteza e precisam ser multiplicados por σ̂.",
+            "Even when equidispersion Var(Y | X) = E(Y | X) fails, Wooldridge (2013, sec. 17.3, eq. 17.35) shows that the Poisson estimator remains consistent for the conditional mean via quasi-maximum likelihood (QMLE). Under overdispersion (σ̂² = Σ ûᵢ² / [ŷᵢ(n − k − 1)] > 1), however, standard MLE standard errors understate uncertainty and must be scaled by σ̂."
           )),
           shiny::p(tr(
-            "A Binomial Negativa (Gama-Poisson) modela a heterogeneidade latente com Var(Y) = λ + λ²/φ (McElreath, seção 12.1.2). Já o modelo inflacionado de zeros (ZIP) combina uma probabilidade π de zero estrutural com uma Poisson de taxa λ (McElreath, seção 12.2).",
-            "The Negative Binomial (Gamma-Poisson) models latent heterogeneity with Var(Y) = λ + λ²/φ (McElreath, sec. 12.1.2). The zero-inflated Poisson (ZIP) mixes a structural-zero probability π with a Poisson count process of rate λ (McElreath, sec. 12.2)."
+            "Quando o objetivo é modelar a distribuição completa de contagens, McElreath (2020, seções 12.1.2 e 12.2) distingue dois mecanismos: a Binomial Negativa (mistura Gama-Poisson) acomoda heterogeneidade latente de taxas com Var(Y) = λ + λ²/φ, ao passo que o modelo inflacionado de zeros (ZIP) combina uma probabilidade π de zero estrutural com um processo de contagem Poisson(λ).",
+            "When modeling the full count distribution matters, McElreath (2020, secs. 12.1.2 and 12.2) separates two mechanisms: the Negative Binomial (Gamma-Poisson mixture) accommodates latent rate heterogeneity with Var(Y) = λ + λ²/φ, whereas the zero-inflated Poisson (ZIP) mixes a structural-zero probability π with a Poisson(λ) count process."
           )),
           shiny::p(shiny::strong(tr("Experimente: ", "Try it: ")), tr(
-            "troque para \"Mosteiros\" e desmarque o offset(log τ) para ver a taxa diária do mosteiro novo ficar artificialmente 7× maior; depois volte à simulação em ZIP e compare os zeros observados com os previstos pela Poisson.",
-            "switch to \"Monasteries\" and uncheck offset(log τ) to see the new monastery's daily rate artificially jump 7× higher; then return to the ZIP simulation and compare observed zeros with Poisson predictions."
+            "troque para \"Mosteiros\" e desmarque o offset(log τ) para ver a estimativa do mosteiro novo saltar 7× (misturando contagens semanais com diárias); em \"Kline\", compare a curva de baixo contato com e sem o Havaí; depois volte à simulação em ZIP e contraste os zeros observados com os previstos pela Poisson.",
+            "switch to \"Monasteries\" and uncheck offset(log τ) to see the new monastery's estimate jump 7× (mixing weekly and daily counts); in \"Kline\", compare the low-contact curve with and without Hawaii; then return to the ZIP simulation and contrast observed zeros against Poisson predictions."
           ))
         )
       ),
@@ -131,12 +131,12 @@ mod_poisson_contagens_ui <- function(id) {
         stats::setNames(
           list(
             tr(
-              "Não diagnostique superdispersão apenas pela razão Var(Y)/Média(Y) marginal: antes de condicionar em X, a mistura de grupos com taxas diferentes sempre infla a variância marginal (McElreath, seção 10.2.1). Olhe o fator σ̂ dos resíduos.",
-              "Do not diagnose overdispersion from the marginal Var(Y)/Mean(Y) alone: before conditioning on X, mixing groups with different rates always inflates marginal variance (McElreath, sec. 10.2.1). Check the residual scale factor σ̂."
+              "McElreath (2020, seção 10.2) alerta contra a \"histomancia\": não descarte a Poisson apenas porque Var(Y)/Média(Y) marginal excede 1, uma vez que misturar grupos com taxas distintas sempre infla a variância bruta antes de condicionar em X. Avalie a superdispersão nos resíduos via σ̂.",
+              "McElreath (2020, sec. 10.2) warns against \"histomancy\": do not discard Poisson merely because marginal Var(Y)/Mean(Y) exceeds 1, since mixing groups with different rates always inflates crude variance before conditioning on X. Diagnose overdispersion from residual σ̂."
             ),
             tr(
-              "Nunca compare AIC, deviance ou WAIC entre famílias de verossimilhança diferentes (ex.: Normal vs. Poisson ou Poisson vs. Binomial Negativa sem atenção à agregação), pois as constantes normalizadoras não se cancelam (McElreath, seções 10.2.5 e 12.1.3).",
-              "Never compare AIC, deviance or WAIC across different likelihood families (e.g., Normal vs. Poisson, or Poisson vs. Negative Binomial across aggregation levels), because normalizing constants do not cancel (McElreath, secs. 10.2.5 and 12.1.3)."
+              "McElreath (2020, seções 10.2.5 e 12.1.3) mostra que critérios como AIC, deviance e WAIC não podem comparar famílias de verossimilhança distintas (ex.: Normal vs. Poisson) nem modelos Gama-Poisson em níveis diferentes de agregação, dado que as constantes normalizadoras e os parâmetros latentes por linha não se cancelam.",
+              "McElreath (2020, secs. 10.2.5 and 12.1.3) shows that AIC, deviance and WAIC cannot compare distinct likelihood families (e.g., Normal vs. Poisson) or Gamma-Poisson models across aggregation levels, given that normalizing constants and row-level latent parameters do not cancel."
             )
           ),
           c(
@@ -157,6 +157,10 @@ mod_poisson_contagens_server <- function(id, modo) {
       semente_rv(semente_rv() + 1L)
     })
 
+    base_p <- shiny::reactive({
+      gerar_base_contagens(n_max = 500L, semente = semente_rv())
+    })
+
     params_p <- shiny::reactive({
       list(
         fonte = input$fonte,
@@ -165,8 +169,7 @@ mod_poisson_contagens_server <- function(id, modo) {
         n = input$n_p,
         beta1 = input$beta1_p,
         phi = input$phi,
-        pi_zero = input$pi_zero,
-        semente = semente_rv()
+        pi_zero = input$pi_zero
       )
     }) |> shiny::debounce(200)
 
@@ -175,13 +178,13 @@ mod_poisson_contagens_server <- function(id, modo) {
       shiny::req(p$fonte)
       ajustar_aba3_poisson(
         fonte = p$fonte,
-        regime = p$regime %||% "nb",
+        regime = if (is.null(p$regime)) "nb" else p$regime,
         usar_offset = p$usar_offset,
         n = if (is.finite(p$n)) p$n else 250L,
         beta1 = if (is.finite(p$beta1)) p$beta1 else 0.7,
         phi = if (is.finite(p$phi)) p$phi else 1.2,
         pi_zero = if (is.finite(p$pi_zero)) p$pi_zero else 0.35,
-        semente = p$semente
+        base_sim = base_p()
       )
     })
 
@@ -195,14 +198,18 @@ mod_poisson_contagens_server <- function(id, modo) {
     output$vb4_p_tit <- shiny::renderText({
       r <- ajuste_p()
       if (identical(r$fonte, "mosteiros")) return(tr("Taxa novo (verd. = 0,5/dia)", "New rate (true = 0.5/day)"))
-      if (identical(r$fonte, "kline")) return(tr("Razão de taxa (alto contato)", "Rate ratio (high contact)"))
+      if (identical(r$fonte, "kline")) return(tr("β̂₁ baixo (com / sem Havaí)", "Low-contact β̂₁ (w/ & w/o Hawaii)"))
       tr("φ̂ NB / π̂ zero (ZIP)", "NB φ̂ / ZIP π̂ zero")
     })
 
     output$vb4_p_val <- shiny::renderText({
       r <- ajuste_p()
       if (identical(r$fonte, "mosteiros")) return(fmt_num(r$taxa_novo, 2))
-      if (identical(r$fonte, "kline")) return(fmt_num(r$coefs_df$irr[3L], 2))
+      if (identical(r$fonte, "kline")) {
+        b_com <- stats::coef(r$mod_p)[["x"]]
+        b_sem <- stats::coef(r$mod_p_no_hawaii)[["x"]]
+        return(paste0(fmt_num(b_com, 2), " / ", fmt_num(b_sem, 2)))
+      }
       paste0(fmt_num(r$nb_fit$phi, 2), " / ", fmt_pct(r$zip_fit$p_zero, 0))
     })
 
@@ -227,37 +234,47 @@ mod_poisson_contagens_server <- function(id, modo) {
 
       if (identical(r$fonte, "kline")) {
         d <- r$df
-        gx <- seq(min(d$x) - 0.2, max(d$x) + 0.2, length.out = 100L)
+        gx_hi <- seq(min(d$x) - 0.15, max(d$x[d$contato_alto == 1L]) + 0.45, length.out = 80L)
+        gx_lo <- seq(min(d$x) - 0.15, max(d$x) + 0.15, length.out = 100L)
         b_full <- stats::coef(r$mod_p)
         b_nh <- stats::coef(r$mod_p_no_hawaii)
-        curvas <- rbind(
-          data.frame(x = gx, y = exp(b_full[[1]] + b_full[[2]] * gx),
-                     modelo = tr("Baixo contato (com Havaí)", "Low contact (with Hawaii)")),
-          data.frame(x = gx, y = exp(b_nh[[1]] + b_nh[[2]] * gx),
-                     modelo = tr("Baixo contato (sem Havaí)", "Low contact (no Hawaii)")),
-          data.frame(x = gx, y = exp(b_full[[1]] + b_full[[2]] * gx + b_full[[3]]),
-                     modelo = tr("Alto contato (com Havaí)", "High contact (with Hawaii)"))
+        niveis_kl <- c(
+          tr("Alto contato", "High contact"),
+          tr("Baixo contato (com Havaí)", "Low contact (with Hawaii)"),
+          tr("Baixo contato (sem Havaí)", "Low contact (no Hawaii)")
         )
-        cores <- stats::setNames(c(pal$referencia, pal$apoio, pal$destaque), unique(curvas$modelo))
+        curvas <- rbind(
+          data.frame(x = gx_hi, y = exp(b_full[[1]] + (b_full[[2]] + b_full[[4]]) * gx_hi + b_full[[3]]),
+                     modelo = niveis_kl[1]),
+          data.frame(x = gx_lo, y = exp(b_full[[1]] + b_full[[2]] * gx_lo),
+                     modelo = niveis_kl[2]),
+          data.frame(x = gx_lo, y = exp(b_nh[[1]] + b_nh[[2]] * gx_lo),
+                     modelo = niveis_kl[3])
+        )
+        curvas$modelo <- factor(curvas$modelo, levels = niveis_kl)
+        cores <- stats::setNames(c(pal$destaque, pal$referencia, pal$apoio), niveis_kl)
+        # Deslocamentos verticais dedicados por ilha para evitar qualquer colisão com linhas ou vizinhos
+        d$y_rot <- d$y + c(-4.2, 4.0, -4.2, 4.2, -4.2, -4.2, 4.2, -4.2, 4.2, 4.5)
         return(
           ggplot2::ggplot() +
             ggplot2::geom_line(data = curvas, ggplot2::aes(x = x, y = y, colour = modelo, linetype = modelo), linewidth = 1.1) +
-            ggplot2::geom_point(data = d, ggplot2::aes(x = x, y = y, shape = contato), colour = pal$texto, size = 3.5) +
-            ggplot2::geom_text(data = d, ggplot2::aes(x = x, y = y, label = cultura),
-                               vjust = -0.9, size = 3.5, colour = pal$secundario) +
+            ggplot2::geom_point(data = d, ggplot2::aes(x = x, y = y, shape = contato), colour = pal$texto, size = 3.5, stroke = 1.0) +
+            ggplot2::geom_text(data = d, ggplot2::aes(x = x, y = y_rot, label = cultura),
+                               size = 3.4, colour = pal$secundario) +
             ggplot2::scale_colour_manual(values = cores) +
-            ggplot2::scale_linetype_manual(values = stats::setNames(c("dashed", "dotted", "solid"), names(cores))) +
+            ggplot2::scale_linetype_manual(values = stats::setNames(c("solid", "dashed", "dotted"), niveis_kl)) +
             ggplot2::scale_shape_manual(values = c(low = 1, high = 16), guide = "none") +
-            ggplot2::scale_x_continuous(labels = rotulos_eixo()) +
-            ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
+            ggplot2::scale_x_continuous(labels = rotulos_eixo(), expand = ggplot2::expansion(mult = c(0.06, 0.08))) +
+            ggplot2::scale_y_continuous(labels = rotulos_eixo(), expand = ggplot2::expansion(mult = c(0.08, 0.12))) +
             ggplot2::labs(
               title = tr("Complexidade tecnológica e curva Poisson exponencial", "Technological complexity and exponential Poisson curve"),
-              subtitle = tr("O Havaí puxa a inclinação de baixo contato; sem ele, a curva achata",
-                            "Hawaii pulls the low-contact slope; without it, the curve flattens"),
+              subtitle = tr("Sem o Havaí, a inclinação de baixo contato cai de 0,40 para 0,33 e seu EP triplica",
+                            "Without Hawaii, the low-contact slope drops from 0.40 to 0.33 and its SE triples"),
               x = tr("log(população) padronizado", "Standardized log(population)"),
               y = tr("Total de ferramentas", "Total tools"),
               colour = NULL, linetype = NULL,
-              caption = tr("Fonte: Kline e Boyd (2010); McElreath (2020, Cap. 11.2.1)", "Source: Kline & Boyd (2010); McElreath (2020, Ch. 11.2.1)")
+              caption = tr("Círculo cheio: alto contato; aberto: baixo | Kline e Boyd (2010); McElreath (2020, seção 11.2.1)",
+                           "Filled circle: high contact; open: low | Kline & Boyd (2010); McElreath (2020, sec. 11.2.1)")
             ) +
             tema_grafico(m) +
             ggplot2::theme(legend.position = "bottom")
@@ -266,9 +283,11 @@ mod_poisson_contagens_server <- function(id, modo) {
 
       if (identical(r$fonte, "mosteiros")) {
         df_bar <- data.frame(
-          grupo = c(
-            tr("Antigo (verd. = 1,5/dia)", "Old (true = 1.5/day)"),
-            tr("Novo (verd. = 0,5/dia)", "New (true = 0.5/day)")
+          grupo = factor(
+            c(tr("Antigo (verd. = 1,5/dia)", "Old (true = 1.5/day)"),
+              tr("Novo (verd. = 0,5/dia)", "New (true = 0.5/day)")),
+            levels = c(tr("Antigo (verd. = 1,5/dia)", "Old (true = 1.5/day)"),
+                       tr("Novo (verd. = 0,5/dia)", "New (true = 0.5/day)"))
           ),
           estimado = c(r$taxa_antigo, r$taxa_novo),
           verdadeiro = c(1.5, 0.5)
@@ -286,14 +305,14 @@ mod_poisson_contagens_server <- function(id, modo) {
               title = if (isTRUE(r$usar_offset)) {
                 tr("Com offset(log τ): taxas comparáveis por dia", "With offset(log τ): comparable daily rates")
               } else {
-                tr("Sem offset(log τ): mistura de 1 dia e 7 dias!", "Without offset(log τ): 1-day and 7-day counts mixed!")
+                tr("Sem offset(log τ): mistura de 1 dia e 7 dias", "Without offset(log τ): 1-day and 7-day counts mixed")
               },
               subtitle = if (isTRUE(r$usar_offset)) {
                 tr("A exposição τ = 7 entra como log(7) fixo com inclinação 1",
                    "Exposure τ = 7 enters as fixed log(7) with slope 1")
               } else {
-                tr("Sem compensar τ, o mosteiro novo parece produzir cerca de 7× mais por dia",
-                   "Without offsetting τ, the new monastery appears ~7× more productive per day")
+                tr("Sem compensar τ = 7, a taxa estimada do mosteiro novo salta 7× (5,50/semana lidos como diários)",
+                   "Without offsetting τ = 7, the new monastery's estimate jumps 7× (5.50/week read as daily)")
               },
               x = NULL,
               y = tr("Manuscritos por unidade", "Manuscripts per unit"),
@@ -307,15 +326,14 @@ mod_poisson_contagens_server <- function(id, modo) {
 
       # Simulação: barras observadas + linhas esperadas Poisson, NB e ZIP
       df_d <- r$dist_df
+      niveis_m <- c("Poisson", tr("Bin. Negativa", "Neg. Binomial"), "ZIP")
       linhas <- rbind(
-        data.frame(k = df_d$k, esp = df_d$poisson, modelo = "Poisson"),
-        data.frame(k = df_d$k, esp = df_d$nb, modelo = tr("Bin. Negativa", "Neg. Binomial")),
-        data.frame(k = df_d$k, esp = df_d$zip, modelo = "ZIP")
+        data.frame(k = df_d$k, esp = df_d$poisson, modelo = niveis_m[1]),
+        data.frame(k = df_d$k, esp = df_d$nb, modelo = niveis_m[2]),
+        data.frame(k = df_d$k, esp = df_d$zip, modelo = niveis_m[3])
       )
-      cores_l <- stats::setNames(
-        c(pal$apoio, pal$referencia, pal$destaque),
-        c("Poisson", tr("Bin. Negativa", "Neg. Binomial"), "ZIP")
-      )
+      linhas$modelo <- factor(linhas$modelo, levels = niveis_m)
+      cores_l <- stats::setNames(c(pal$apoio, pal$referencia, pal$destaque), niveis_m)
       ggplot2::ggplot() +
         ggplot2::geom_col(data = df_d, ggplot2::aes(x = k, y = obs),
                           fill = pal$neutro, alpha = 0.65, width = 0.72) +
@@ -323,8 +341,8 @@ mod_poisson_contagens_server <- function(id, modo) {
                            linewidth = 1.05) +
         ggplot2::geom_point(data = linhas, ggplot2::aes(x = k, y = esp, colour = modelo), size = 2.0) +
         ggplot2::scale_colour_manual(values = cores_l) +
-        ggplot2::scale_linetype_manual(values = stats::setNames(c("dashed", "solid", "dotdash"), names(cores_l))) +
-        ggplot2::scale_x_continuous(breaks = df_d$k) +
+        ggplot2::scale_linetype_manual(values = stats::setNames(c("dashed", "solid", "dotdash"), niveis_m)) +
+        ggplot2::scale_x_continuous(breaks = df_d$k, labels = df_d$rotulo_k) +
         ggplot2::scale_y_continuous(labels = rotulos_eixo()) +
         ggplot2::labs(
           title = tr("Frequências observadas vs. ajustadas por modelo", "Observed vs. model-predicted count frequencies"),
@@ -366,13 +384,13 @@ mod_poisson_contagens_server <- function(id, modo) {
       }
       if (identical(r$fonte, "kline")) {
         return(sprintf(
-          tr("Sobredispersão nos resíduos: σ̂² = %s (σ̂ = %s). Os erros-padrão QMLE multiplicam os MLE por %s (Wooldridge, eq. 17.35).",
+          tr("Superdispersão nos resíduos: σ̂² = %s (σ̂ = %s). Os erros-padrão QMLE multiplicam os MLE por %s (Wooldridge, eq. 17.35).",
              "Residual overdispersion: σ̂² = %s (σ̂ = %s). QMLE standard errors scale MLE SEs by %s (Wooldridge, eq. 17.35)."),
           fmt_num(r$sigma2_hat, 2), fmt_num(r$sigma_hat, 2), fmt_num(r$sigma_hat, 2)
         ))
       }
       sprintf(
-        tr("Sobredispersão σ̂² = %s (σ̂ = %s): os β̂ de Poisson e QMLE são idênticos, mas os EPs de QMLE são %s× maiores.",
+        tr("Superdispersão σ̂² = %s (σ̂ = %s): os β̂ de Poisson e QMLE são idênticos, mas os EPs de QMLE são %s× maiores.",
            "Overdispersion σ̂² = %s (σ̂ = %s): Poisson and QMLE β̂ are identical, while QMLE SEs are %s× larger."),
         fmt_num(r$sigma2_hat, 2), fmt_num(r$sigma_hat, 2), fmt_num(r$sigma_hat, 2)
       )
@@ -383,11 +401,13 @@ mod_poisson_contagens_server <- function(id, modo) {
       if (identical(r$fonte, "kline")) {
         cf <- r$coefs_df
         pct_vec <- ifelse(cf$termo == "(Intercept)", "—", paste0(fmt_num(cf$pct_exato, 1), "%"))
-        rot_termo <- ifelse(
-          cf$termo == "(Intercept)", tr("Intercepto", "Intercept"),
-          ifelse(cf$termo == "x", tr("log(pop) pad.", "Std. log(pop)"),
-                 tr("Contato alto (1 vs. 0)", "High contact (1 vs. 0)"))
+        mapa_kline <- c(
+          "(Intercept)" = tr("Intercepto (baixo contato)", "Intercept (low contact)"),
+          "x" = tr("log(pop) pad. (baixo contato)", "Std. log(pop) (low contact)"),
+          "contato_alto" = tr("Contato alto (em x = 0)", "High contact (at x = 0)"),
+          "x:contato_alto" = tr("log(pop) pad. × contato alto", "Std. log(pop) × high contact")
         )
+        rot_termo <- unname(mapa_kline[cf$termo])
         df_t <- data.frame(
           termo = rot_termo,
           est = fmt_num(cf$est, 3),
@@ -454,6 +474,3 @@ mod_poisson_contagens_server <- function(id, modo) {
     })
   })
 }
-
-# Operador auxiliar local
-`%||%` <- function(a, b) if (!is.null(a)) a else b

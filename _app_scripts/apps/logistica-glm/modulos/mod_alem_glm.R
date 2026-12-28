@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  mod_alem_glm.R (Para ir além: Família exponencial, IRLS e separação)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-18
+# Atualizado: 2026-12-28
 #
 # Entrada:
 #   - _app_scripts/apps/logistica-glm/modulos/dados.R
@@ -98,20 +98,20 @@ mod_alem_glm_ui <- function(id) {
         bslib::card_header(rotulo_entenda()),
         bslib::card_body(
           shiny::p(tr(
-            "Todo GLM combina três peças (Nelder e Wedderburn, 1972; Casella e Berger, seção 12.3.1; Gelman et al., seção 16.1): componente aleatório da família exponencial, preditor linear η = Xβ e função de ligação g(μ) = η. Além de logit e probit, a ligação log-log complementar (cloglog) é assimétrica.",
-            "Every GLM combines three pieces (Nelder & Wedderburn, 1972; Casella & Berger, sec. 12.3.1; Gelman et al., sec. 16.1): an exponential-family random component, a linear predictor η = Xβ, and a link function g(μ) = η. Beyond logit and probit, the complementary log-log (cloglog) link is asymmetric."
+            "Nelder e Wedderburn (1972), Casella e Berger (2002, seções 3.4 e 12.3.1) e Gelman et al. (2013, seção 16.1) mostram que todo modelo linear generalizado combina três elementos: um componente aleatório da família exponencial (como Bernoulli, Binomial e Poisson; Morettin e Bussab, 2010, cap. 6), um preditor linear η = Xβ e uma função de ligação g(μ) = η estimada por máxima verossimilhança (Morettin e Bussab, 2010, seção 11.5). Ao lado das ligações simétricas logit e probit, a ligação log-log complementar cloglog(p) = log[−log(1 − p)] oferece curva assimétrica para eventos governados por taxas acumuladas de risco.",
+            "Nelder and Wedderburn (1972), Casella and Berger (2002, secs. 3.4 and 12.3.1) and Gelman et al. (2013, sec. 16.1) show that every generalized linear model combines three elements: an exponential-family random component (such as Bernoulli, Binomial and Poisson; Morettin & Bussab, 2010, ch. 6), a linear predictor η = Xβ and a link function g(μ) = η estimated by maximum likelihood (Morettin & Bussab, 2010, sec. 11.5). Alongside the symmetric logit and probit links, the complementary log-log link cloglog(p) = log[−log(1 − p)] provides an asymmetric curve suited to cumulative-hazard processes."
           )),
           shiny::p(tr(
-            "Na logística, a log-verossimilhança é estritamente côncava, e o algoritmo Newton-Raphson equivale a mínimos quadrados iterativamente reponderados (IRLS) com pesos wᵢ = nᵢpᵢ(1 − pᵢ) (Casella e Berger, seção 12.6.4; Yuksel e Aydede, seção 32.3). Pontos perto de p = 0,5 puxam mais o ajuste que extremos perto de 0 ou 1.",
-            "In logistic regression, the log-likelihood is strictly concave, and Newton-Raphson equals iteratively reweighted least squares (IRLS) with weights wᵢ = nᵢpᵢ(1 − pᵢ) (Casella & Berger, sec. 12.6.4; Yuksel & Aydede, sec. 32.3). Points near p = 0.5 carry more weight than extremes near 0 or 1."
+            "Na regressão logística, Casella e Berger (2002, seção 12.3.2 e Miscellanea 12.6.4) e Yuksel e Aydede (s.d., seção 32.3) demonstram que a log-verossimilhança é estritamente côncava e que o método de Newton-Raphson coincide com mínimos quadrados iterativamente reponderados (IRLS) de pesos wᵢ = nᵢpᵢ(1 − pᵢ). Dessa forma, observações com probabilidade próxima de 0,50 recebem maior peso informativo do que casos saturados perto de 0 ou 1.",
+            "In logistic regression, Casella and Berger (2002, sec. 12.3.2 and Miscellanea 12.6.4) and Yuksel and Aydede (n.d., sec. 32.3) prove that the log-likelihood is strictly concave and that Newton-Raphson coincides with iteratively reweighted least squares (IRLS) using weights wᵢ = nᵢpᵢ(1 − pᵢ). Consequently, observations near p = 0.50 carry greater Fisher information weight than saturated cases near 0 or 1."
           )),
           shiny::p(tr(
-            "Sob separação completa (como na pesquisa de 1964 em Gelman et al., seção 16.3, Tabela 16.1), o EMV vai para ±∞ e dispara o efeito Hauck-Donner: o erro-padrão explode mais rápido que β̂, fazendo a estatística de Wald cair para perto de zero enquanto o LRT continua rejeitando H₀ (Hauck e Donner, 1977). Padronizar entradas (DP = 0,5) e aplicar Cauchy(0, 2,5) estabiliza a estimativa sem apagar o preditor (Gelman et al., 2008).",
-            "Under complete separation (as in the 1964 poll in Gelman et al., sec. 16.3, Table 16.1), the MLE diverges to ±∞ and triggers the Hauck-Donner effect: the standard error blows up faster than β̂, shrinking the Wald statistic toward zero while the LRT still rejects H₀ (Hauck & Donner, 1977). Standardizing inputs (SD = 0.5) and applying Cauchy(0, 2.5) stabilizes the estimate without dropping the predictor (Gelman et al., 2008)."
+            "Quando uma combinação de preditores separa perfeitamente os desfechos (como na pesquisa eleitoral de 1964 em Gelman et al., 2013, seção 16.3, Tabela 16.1), o EMV diverge para ±∞ e dispara o efeito de Hauck e Donner (1977): o erro-padrão cresce mais rápido que |β̂|, derrubando a estatística de Wald para perto de zero enquanto o LRT continua rejeitando H₀. Para estabilizar a inferência sem descartar o preditor, Gelman et al. (2008) padronizam as entradas (DP = 0,5) e aplicam priori Cauchy(0, 2,5) via EM/IWLS (Gelman et al., 2013, eqs. 16.7–16.11).",
+            "When a combination of predictors perfectly separates the outcomes (as in the 1964 poll in Gelman et al., 2013, sec. 16.3, Table 16.1), the MLE diverges toward ±∞ and triggers the Hauck and Donner (1977) effect: the standard error inflates faster than |β̂|, collapsing the Wald statistic near zero while the LRT still strongly rejects H₀. To stabilize inference without dropping the predictor, Gelman et al. (2008) standardize inputs (SD = 0.5) and apply a Cauchy(0, 2.5) prior via EM/IWLS (Gelman et al., 2013, eqs. 16.7–16.11)."
           )),
           shiny::p(shiny::strong(tr("Experimente: ", "Try it: ")), tr(
-            "com 0 votos republicanos no grupo (separação completa), compare Wald e LRT na tabela abaixo; depois suba para 3 votos para ver a concavidade interior voltar. No tópico de simulações a priori, eleve σ_α para 10 no logit e observe a massa empilhada em 0 e 1.",
-            "with 0 Republican votes in the group (complete separation), compare Wald and LRT in the table below; then raise it to 3 votes to restore an interior maximum. In prior predictive simulation, push σ_α to 10 in logit and watch mass pile up at 0 and 1."
+            "com 0 votos republicanos no grupo (separação completa), compare Wald e LRT na nota do gráfico; em seguida, suba para 3 votos para restaurar o máximo interior. No tópico de simulações a priori, eleve σ_α para 10 no logit e observe a massa empilhada em 0 e 1.",
+            "with 0 Republican votes in the group (complete separation), compare Wald and LRT in the plot note; next, raise it to 3 votes to restore an interior maximum. In prior predictive simulation, push σ_α to 10 in logit and watch probability mass pile up at 0 and 1."
           ))
         )
       ),
@@ -120,12 +120,12 @@ mod_alem_glm_ui <- function(id) {
         stats::setNames(
           list(
             tr(
-              "Nunca remova um preditor porque o EMV divergiu sob separação: você estaria jogando fora justamente a variável mais preditiva (Gelman et al., seção 16.3).",
-              "Never drop a predictor because its MLE diverged under separation: you would be discarding the strongest predictor (Gelman et al., sec. 16.3)."
+              "Gelman et al. (2013, seção 16.3) enfatizam que não se deve excluir um preditor porque seu EMV divergiu sob separação, uma vez que isso eliminaria justamente a variável com maior capacidade preditiva sobre o desfecho.",
+              "Gelman et al. (2013, sec. 16.3) emphasize that a predictor should never be dropped merely because its MLE diverged under separation, since doing so discards the variable most predictive of the outcome."
             ),
             tr(
-              "Este app cobre GLMs binários e de contagem. Para respostas ordinais (chances proporcionais), multinomiais (softmax), soluções de canto (Tobit), censura e seleção amostral (Heckit), aguarde o próximo app do tema Regressão avançada e séries.",
-              "This app covers binary and count GLMs. For ordinal outcomes (proportional odds), multinomial (softmax), corner solutions (Tobit), censoring and Heckit sample selection, see the upcoming app in Advanced regression and time series."
+              "Este aplicativo concentra-se em GLMs binários e de contagem. Modelos para respostas ordinais (chances proporcionais), multinomiais (softmax), soluções de canto (Tobit), censura e seleção amostral (Heckit) compõem o próximo tópico do tema Regressão avançada e séries.",
+              "This app focuses on binary and count GLMs. Models for ordinal responses (proportional odds), multinomial outcomes (softmax), corner solutions (Tobit), censoring and Heckit sample selection are covered in the next topic of Advanced regression and time series."
             )
           ),
           c(
@@ -145,7 +145,7 @@ mod_alem_glm_server <- function(id, modo) {
     }) |> shiny::debounce(200)
 
     deb_irls <- shiny::reactive({
-      list(t = input$iter_t, a0 = input$a0_irls, b0 = input$b0_irls)
+      list(a0 = input$a0_irls, b0 = input$b0_irls)
     }) |> shiny::debounce(150)
 
     deb_prior <- shiny::reactive({
@@ -161,15 +161,16 @@ mod_alem_glm_server <- function(id, modo) {
 
     res_irls <- shiny::reactive({
       p <- deb_irls()
-      shiny::req(is.finite(p$t), is.finite(p$a0), is.finite(p$b0))
+      shiny::req(is.finite(p$a0), is.finite(p$b0))
       d <- dados_cartao_af()
       executar_irls_logit(d$x, d$s, n_trials = d$n, b_init = c(p$a0, p$b0), max_iter = 8L)
     })
 
     res_prior <- shiny::reactive({
       p <- deb_prior()
-      shiny::req(p$fam, is.finite(p$sa))
+      shiny::req(p$fam)
       if (identical(p$fam, "links")) return(list(familia = "links", df = curvas_ligacoes_bin(0, 1.5)))
+      shiny::req(is.finite(p$sa))
       simular_prior_predictive(familia = p$fam, sigma_a = p$sa, n_sim = 2000L, semente = 2026L)
     })
 
@@ -179,7 +180,7 @@ mod_alem_glm_server <- function(id, modo) {
         return(if (identical(input$fam_prior, "logit")) tr("% em [0,05; 0,95]", "% in [0.05, 0.95]") else tr("Mediana de λ = e^α", "Median λ = e^α"))
       }
       if (identical(input$topico, "irls")) return(tr("α^(t) atual", "Current α^(t)"))
-      tr("β̂_MLE (black)", "β̂_MLE (black)")
+      tr("β̂ MLE (negro centrado)", "MLE β̂ (centered Black)")
     })
 
     output$vb1_v <- shiny::renderText({
@@ -190,6 +191,7 @@ mod_alem_glm_server <- function(id, modo) {
         return(fmt_num(r$mediana, 2))
       }
       if (identical(input$topico, "irls")) {
+        shiny::req(is.finite(input$iter_t))
         lin <- res_irls()$traj[input$iter_t + 1L, ]
         return(fmt_num(lin$alpha, 3))
       }
@@ -202,7 +204,7 @@ mod_alem_glm_server <- function(id, modo) {
         return(if (identical(input$fam_prior, "logit")) tr("% extremos (<1% ou >99%)", "% extreme (<1% or >99%)") else tr("% com λ > 100", "% with λ > 100"))
       }
       if (identical(input$topico, "irls")) return(tr("β^(t) atual", "Current β^(t)"))
-      tr("Wald vs. LRT (p-valor)", "Wald vs. LRT (p-value)")
+      tr("Wald vs. LRT (valor-p)", "Wald vs. LRT (p-value)")
     })
 
     output$vb2_v <- shiny::renderText({
@@ -213,6 +215,7 @@ mod_alem_glm_server <- function(id, modo) {
         return(fmt_pct(r$frac_gt_100, 1))
       }
       if (identical(input$topico, "irls")) {
+        shiny::req(is.finite(input$iter_t))
         lin <- res_irls()$traj[input$iter_t + 1L, ]
         return(fmt_num(lin$beta, 4))
       }
@@ -232,9 +235,11 @@ mod_alem_glm_server <- function(id, modo) {
     output$vb3_v <- shiny::renderText({
       if (identical(input$topico, "ligacoes_prior")) {
         if (identical(input$fam_prior, "links")) return(fmt_num(1 - exp(-1), 3))
+        shiny::req(is.finite(input$sigma_a))
         return(fmt_num(input$sigma_a, 1))
       }
       if (identical(input$topico, "irls")) {
+        shiny::req(is.finite(input$iter_t))
         lin <- res_irls()$traj[input$iter_t + 1L, ]
         return(fmt_num(lin$ll, 2))
       }
@@ -270,11 +275,13 @@ mod_alem_glm_server <- function(id, modo) {
         r <- res_prior()
         if (identical(r$familia, "links")) {
           dl <- r$df
+          niveis_lk <- c("Logit", "Probit", "cloglog")
           df_l <- rbind(
             data.frame(eta = dl$eta, p = dl$logit, link = "Logit"),
             data.frame(eta = dl$eta, p = dl$probit, link = "Probit"),
             data.frame(eta = dl$eta, p = dl$cloglog, link = "cloglog")
           )
+          df_l$link <- factor(df_l$link, levels = niveis_lk)
           cores_lk <- c(Logit = pal$destaque, Probit = pal$referencia, cloglog = pal$apoio)
           return(
             ggplot2::ggplot(df_l, ggplot2::aes(x = eta, y = p, colour = link, linetype = link)) +
@@ -287,17 +294,18 @@ mod_alem_glm_server <- function(id, modo) {
               ggplot2::scale_y_continuous(limits = c(0, 1), labels = rotulos_eixo()) +
               ggplot2::labs(
                 title = tr("Ligações inversas: logit, probit e cloglog", "Inverse links: logit, probit and cloglog"),
-                subtitle = tr("Logit e probit são simétricas em 0,5; cloglog é assimétrica (0,632 em eta = 0)",
-                              "Logit and probit are symmetric at 0.5; cloglog is asymmetric (0.632 at eta = 0)"),
-                x = tr("Preditor linear (eta)", "Linear predictor (eta)"),
+                subtitle = tr("Logit e probit são simétricas em 0,5; cloglog é assimétrica (0,632 em η = 0)",
+                              "Logit and probit are symmetric at 0.5; cloglog is asymmetric (0.632 at η = 0)"),
+                x = expression(eta),
                 y = tr("Probabilidade P(Y = 1)", "Probability P(Y = 1)"),
                 colour = NULL, linetype = NULL,
-                caption = tr("Gelman et al. (2013, seção 16.1) | Paleta viridis", "Gelman et al. (2013, sec. 16.1) | Viridis palette")
+                caption = tr("Nelder e Wedderburn (1972); Gelman et al. (2013, seção 16.1)", "Nelder & Wedderburn (1972); Gelman et al. (2013, sec. 16.1)")
               ) +
               tema_grafico(m) +
               ggplot2::theme(legend.position = "bottom")
           )
         }
+        shiny::req(is.finite(input$sigma_a))
         if (identical(r$familia, "logit")) {
           df_h <- data.frame(val = r$p0)
           return(
@@ -329,7 +337,7 @@ mod_alem_glm_server <- function(id, modo) {
               subtitle = sprintf(tr("α ~ Normal(0, %s) — exibido até o percentil 95; %s acima de 100",
                                     "α ~ Normal(0, %s) — shown up to 95th percentile; %s above 100"),
                                  fmt_num(input$sigma_a, 1), fmt_pct(r$frac_gt_100, 1)),
-              x = tr("Taxa esperada (lambda)", "Expected rate (lambda)"),
+              x = expression(lambda),
               y = tr("Contagem", "Count"),
               caption = tr("McElreath (2020, seção 11.2.1)", "McElreath (2020, sec. 11.2.1)")
             ) +
@@ -340,6 +348,7 @@ mod_alem_glm_server <- function(id, modo) {
       if (identical(input$topico, "irls")) {
         r <- res_irls()
         t_sel <- input$iter_t
+        shiny::req(is.finite(t_sel))
         traj_sub <- r$traj[r$traj$iter <= t_sel, ]
         pt_atual <- traj_sub[nrow(traj_sub), ]
         ll_max_g <- max(r$contorno$ll)
@@ -371,7 +380,8 @@ mod_alem_glm_server <- function(id, modo) {
                             "Strictly concave surface ensures rapid convergence to the unique MLE"),
               x = expression(alpha),
               y = expression(beta),
-              caption = tr("Cartão de crédito (A&F, Tab. 15.1) | C&B (seção 12.6.4)", "Credit card (A&F, Table 15.1) | C&B (sec. 12.6.4)")
+              caption = tr("Cartão de crédito (A&F, Tab. 15.1) | C&B (seção 12.3.2 e Misc. 12.6.4)",
+                           "Credit card (A&F, Table 15.1) | C&B (sec. 12.3.2 & Misc. 12.6.4)")
             ) +
             tema_grafico(m)
         )
@@ -380,14 +390,16 @@ mod_alem_glm_server <- function(id, modo) {
       # Separação: gráfico de coeficientes ± 2 EP (MLE truncado se explodir)
       r <- res_sep()
       tb <- r$tabela
+      niveis_met <- c("MLE (glm)", "Cauchy (EM/IWLS)")
       plot_df <- rbind(
-        data.frame(termo = tb$termo, est = tb$mle_b, se = pmin(tb$mle_se, 8), metodo = "MLE (glm)"),
-        data.frame(termo = tb$termo, est = tb$bayes_b, se = tb$bayes_se, metodo = "Cauchy (EM/IWLS)")
+        data.frame(rotulo = tb$rotulo, est = tb$mle_b, se = pmin(tb$mle_se, 8), metodo = niveis_met[1]),
+        data.frame(rotulo = tb$rotulo, est = tb$bayes_b, se = tb$bayes_se, metodo = niveis_met[2])
       )
-      plot_df$termo <- factor(plot_df$termo, levels = rev(tb$termo))
+      plot_df$rotulo <- factor(plot_df$rotulo, levels = rev(tb$rotulo))
+      plot_df$metodo <- factor(plot_df$metodo, levels = niveis_met)
       plot_df$est_lim <- pmax(pmin(plot_df$est, 6), -12)
 
-      ggplot2::ggplot(plot_df, ggplot2::aes(x = est_lim, y = termo, colour = metodo)) +
+      ggplot2::ggplot(plot_df, ggplot2::aes(x = est_lim, y = rotulo, colour = metodo)) +
         ggplot2::geom_vline(xintercept = 0, linetype = "dotted", colour = pal$neutro, linewidth = 0.8) +
         ggplot2::geom_errorbar(
           ggplot2::aes(xmin = pmax(est_lim - 2 * se, -14), xmax = pmin(est_lim + 2 * se, 8)),
@@ -403,8 +415,8 @@ mod_alem_glm_server <- function(id, modo) {
         ggplot2::labs(
           title = tr("Estimativas (± 2 EP) sob separação ou quase-separação", "Estimates (± 2 SE) under separation or quasi-separation"),
           subtitle = sprintf(
-            tr("Grupo black: %s/%s sucessos (c_black e intercepto divergem; janela [-12, 6])",
-               "Black group: %s/%s successes (c_black & intercept diverge; [-12, 6] window)"),
+            tr("Grupo negro: %s/%s votos republicanos (janela truncada em [-14; 8])",
+               "Black group: %s/%s Republican votes (window truncated to [-14, 8])"),
             r$n_black_rep, r$n_black
           ),
           x = tr("Estimativa na escala logit", "Estimate on logit scale"),
@@ -415,6 +427,10 @@ mod_alem_glm_server <- function(id, modo) {
         ggplot2::theme(legend.position = "bottom")
     }, alt = function() {
       if (identical(input$topico, "ligacoes_prior")) {
+        if (identical(input$fam_prior, "links")) {
+          return(tr("Curvas das funções de ligação inversas logit, probit e log-log complementar.",
+                    "Curves of the inverse logit, probit and complementary log-log link functions."))
+        }
         tr("Histograma da distribuição preditiva a priori na escala do desfecho.",
            "Histogram of the prior predictive distribution on the outcome scale.")
       } else if (identical(input$topico, "irls")) {
@@ -429,13 +445,14 @@ mod_alem_glm_server <- function(id, modo) {
     output$nota_alem <- shiny::renderText({
       if (identical(input$topico, "ligacoes_prior")) {
         if (identical(input$fam_prior, "links")) {
-          return(tr("A ligação cloglog = log[−log(1 − p)] é assimétrica e útil quando eventos raros surgem em taxas acumuladas de risco.",
-                    "The cloglog link = log[−log(1 − p)] is asymmetric and useful when rare events arise from cumulative hazard rates."))
+          return(tr("A ligação cloglog = log[−log(1 − p)] é assimétrica e útil quando eventos decorrem de taxas acumuladas de risco (Nelder e Wedderburn, 1972; Gelman et al., 2013, seção 16.1 escrevem log(−log μ) para o complementar 1 − p).",
+                    "The cloglog link = log[−log(1 − p)] is asymmetric and useful when events arise from cumulative hazard rates (Nelder & Wedderburn, 1972; Gelman et al., 2013, sec. 16.1 write log(−log μ) for the complement 1 − p)."))
         }
         return(tr("Em ligações não lineares, prioris vagas na escala interna viram crenças extremas na escala dos dados.",
                   "Under nonlinear links, vague priors on the link scale imply extreme beliefs on the data scale."))
       }
       if (identical(input$topico, "irls")) {
+        shiny::req(is.finite(input$iter_t))
         r <- res_irls()
         w_sub <- r$pesos[r$pesos$iter == input$iter_t, ]
         return(sprintf(
@@ -446,8 +463,8 @@ mod_alem_glm_server <- function(id, modo) {
       }
       r <- res_sep()
       sprintf_p(
-        tr("Efeito Hauck-Donner em c_black: Wald = %s (p = %s) vs. LRT = %s (p = %s).",
-           "Hauck-Donner effect on c_black: Wald = %s (p = %s) vs. LRT = %s (p = %s)."),
+        tr("Efeito Hauck-Donner no preditor negro centrado: Wald = %s (p = %s) vs. LRT = %s (p = %s).",
+           "Hauck-Donner effect on centered Black predictor: Wald = %s (p = %s) vs. LRT = %s (p = %s)."),
         fmt_num(r$wald_black, 2), fmt_p_app(r$p_wald_black),
         fmt_num(r$lrt_black, 2), fmt_p_app(r$p_lrt_black)
       )
@@ -458,7 +475,8 @@ mod_alem_glm_server <- function(id, modo) {
         df_g <- data.frame(
           fam = c("Normal", "Bernoulli / Binomial", "Poisson", tr("Gama", "Gamma")),
           suporte = c("ℝ", "{0, 1} / {0,…,n}", "{0, 1, 2,…}", "(0, ∞)"),
-          can = c(tr("Identidade: μ", "Identity: μ"), "Logit: log[p/(1−p)]", "Log: log(λ)", tr("Recíproca: −1/μ", "Reciprocal: −1/μ")),
+          can = c(tr("Identidade: μ", "Identity: μ"), "Logit: log[p/(1−p)]", "Log: log(λ)",
+                  tr("Inversa (recíproca): −1/μ", "Inverse (reciprocal): −1/μ")),
           alt = c("Log", "Probit, cloglog", tr("Raiz quadrada", "Square root"), "Log"),
           stringsAsFactors = FALSE
         )
@@ -483,7 +501,7 @@ mod_alem_glm_server <- function(id, modo) {
 
       tb <- res_sep()$tabela
       df_s <- data.frame(
-        termo = tb$termo,
+        termo = tb$rotulo,
         mle_b = fmt_num(tb$mle_b, 3),
         mle_se = fmt_num(tb$mle_se, 3),
         b_b = fmt_num(tb$bayes_b, 3),
