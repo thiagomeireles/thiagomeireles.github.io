@@ -878,15 +878,12 @@ curvas_ligacoes_bin <- function(alpha = 0, beta = 1.5) {
 }
 
 # Simulação preditiva a priori na escala do desfecho (McElreath, Cap. 11)
-simular_prior_predictive <- function(familia = "logit", sigma_a = 1.5, sigma_b = 0.5,
+simular_prior_predictive <- function(familia = "logit", sigma_a = 1.5,
                                      n_sim = 2000L, semente = 2026L) {
   withr::with_seed(semente, {
     a <- stats::rnorm(n_sim, 0, sigma_a)
-    b <- stats::rnorm(n_sim, 0, sigma_b)
     if (identical(familia, "logit")) {
-      p0 <- stats::plogis(a)
-      p1 <- stats::plogis(a + b)
-      return(list(familia = "logit", p0 = p0, diff_abs = abs(p1 - p0)))
+      return(list(familia = "logit", p0 = stats::plogis(a)))
     }
     lam <- exp(pmin(a, 50))
     # Média da lognormal: E(λ) = exp(0 + σ²/2), o número que McElreath usa contra Normal(0, 10)
