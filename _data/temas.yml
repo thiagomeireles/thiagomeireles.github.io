@@ -1,5 +1,5 @@
 # Temas do "Estatística na prática", na ordem de estudo, cada um com seus tópicos
-# Autor: Thiago Meireles | Atualizado: 2026-12-28
+# Autor: Thiago Meireles | Atualizado: 2026-12-29
 # Lido por aplicativos.md e en/apps.md (cartões dos temas), por _layouts/apps-tema.html
 # (páginas /aplicativos/<slug>/ e /en/apps/<slug_en>/) e por _includes/busca-apps.html.
 # Tópico com app: campo app com o slug de _data/apps.yml (o cartão leva à tela cheia).
@@ -163,6 +163,7 @@
       title: Ordinal, multinomial, Tobit and selection models
       descricao: Logit ordenado (chances proporcionais), multinomial, soluções de canto (Tobit), censura e correção de seleção amostral (Heckit).
       description: Ordered logit (proportional odds), multinomial logit, corner solutions (Tobit), censoring and Heckit sample selection correction.
+      app: ordinais-selecao
     - titulo: Séries temporais e autocorrelação
       title: Time series and autocorrelation
       descricao: Tendência, sazonalidade, passeio aleatório, regressão espúria e correlação serial.

@@ -8,7 +8,7 @@
 #   - _app_scripts/apps/ordinais-selecao/modulos/dados.R
 #   - _app_scripts/apps/ordinais-selecao/modulos/mod_*.R
 # Saída:
-#   - aplicativo Shiny (construção local; fora do site até revisão final)
+#   - aplicativo Shiny (Space do Hugging Face; telas cheias em apps/ordinais-selecao/ e apps/en/ordinal-selection/)
 # =============================================================================
 
 options(scipen = 999)
