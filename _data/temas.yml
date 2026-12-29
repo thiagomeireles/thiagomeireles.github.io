@@ -167,6 +167,7 @@
       title: Time series and autocorrelation
       descricao: Tendência, sazonalidade, passeio aleatório, regressão espúria e correlação serial.
       description: Trend, seasonality, random walk, spurious regression and serial correlation.
+      app: series-temporais
 
 - slug: inferencia-causal
   slug_en: causal-inference

@@ -8,7 +8,7 @@
 #   - _app_scripts/apps/series-temporais/modulos/dados.R
 #   - _app_scripts/apps/series-temporais/modulos/mod_*.R
 # Saída:
-#   - aplicativo Shiny (em desenvolvimento local; ainda não publicado)
+#   - aplicativo Shiny (Space do Hugging Face; telas cheias em apps/series-temporais/ e apps/en/time-series/)
 # =============================================================================
 
 options(scipen = 999)
