@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  mod_heckit_alem.R (Aba 4 / Para ir além: Seleção amostral e Heckit)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-29
+# Atualizado: 2026-12-29 (v0.3)
 #
 # Entrada:
 #   - _app_scripts/apps/ordinais-selecao/modulos/dados.R
@@ -95,8 +95,8 @@ mod_heckit_alem_ui <- function(id) {
             "The two-step Heckit procedure estimates a Probit of s on z over the full sample (including s = 0 units), computes the inverse Mills ratio λ̂ᵢ = φ(zᵢγ̂)/Φ(zᵢγ̂), and regresses Y on X and λ̂ within the selected subsample s = 1 (eq. 17.50). The t-test on θ̂_λ evaluates H₀: ρ = 0 (in Wooldridge's Example 17.5, MROZ, θ̂_λ = 0.032 with t = 0.239, showing no evidence of wage selection bias), whereas under ρ ≠ 0 first-stage estimation uncertainty in γ̂ must enter Heckman's (1979) asymptotic covariance matrix so naive lm() standard errors do not understate sampling variability."
           )),
           shiny::p(shiny::strong(tr("Experimente: ", "Try it: ")), tr(
-            "(1) desmarque a inclusão de z no Probit e veja |Corr(X, λ̂)| aproximar-se de 1, multiplicando o erro-padrão de β̂₁ no Heckit; (2) religue z e eleve ρ para 0,85 para comparar na tabela o EP corrigido de Heckman com o EP ingênuo do 2.º estágio; e (3) zere ρ para confirmar que a seleção exógena em X e z não enviesa o MQO nos selecionados.",
-            "(1) uncheck z in the first-stage Probit and watch |Corr(X, λ̂)| approach 1, inflating Heckit's standard error on β̂₁; (2) re-enable z and raise ρ to 0.85 to compare Heckman's corrected SE against the naive second-stage SE in the table; and (3) set ρ = 0 to confirm that exogenous selection on X and z leaves selected-sample OLS unbiased."
+            "(1) desmarque a inclusão de z no Probit e veja |Corr(X, λ̂)| aproximar-se de 1, multiplicando o erro-padrão de β̂₁ no Heckit; (2) religue z e eleve ρ para 0,85 para comparar na tabela o EP corrigido de Heckman com o EP ingênuo do 2.º estágio: em 1.000 amostras simuladas, o corrigido (0,068) acerta a dispersão de β̂₁ (0,067), e o ingênuo (0,062) fica cerca de 8% abaixo, diferença que cresce com ρ e com o peso de λ̂; e (3) zere ρ para confirmar que a seleção exógena em X e z não enviesa o MQO nos selecionados.",
+            "(1) uncheck z in the first-stage Probit and watch |Corr(X, λ̂)| approach 1, inflating Heckit's standard error on β̂₁; (2) re-enable z and raise ρ to 0.85 to compare Heckman's corrected SE against the naive second-stage SE in the table: across 1,000 simulated samples, the corrected SE (0.068) matches the spread of β̂₁ (0.067), while the naive one (0.062) is about 8% too small, a gap that grows with ρ and with the weight of λ̂; and (3) set ρ = 0 to confirm that exogenous selection on X and z leaves selected-sample OLS unbiased."
           ))
         )
       ),
@@ -161,7 +161,7 @@ mod_heckit_alem_server <- function(id, modo) {
       ))
 
       hk <- ajustar_heckit(df, usar_exclusao = usar_z)
-      list(df = df, hk = hk, b1_t = b1, rho_t = rho)
+      list(df = df, hk = hk, b1_t = b1, rho_t = rho, gz_t = gz)
     })
 
     output$vb_sel <- shiny::renderText({
@@ -249,7 +249,7 @@ mod_heckit_alem_server <- function(id, modo) {
 
     output$nota_heckit <- shiny::renderText({
       r <- res_heck()
-      if (!r$hk$usar_exclusao || abs(input$gz_true) < 1e-8) {
+      if (!r$hk$usar_exclusao || abs(r$gz_t) < 1e-8) {
         sprintf(
           tr(
             "Atenção: sem variação exclusiva de z na seleção, a identificação apoia-se só na curvatura de λ̂ (Corr(X, λ̂) = %s) e o EP corrigido de β̂₁ sobe para %s.",

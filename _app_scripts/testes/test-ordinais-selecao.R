@@ -395,6 +395,15 @@ testthat::test_that("Módulos Shiny renderizam gráficos, notas e tabelas HTML s
     testthat::expect_true(nzchar(output$vb_corr))
     testthat::expect_match(as.character(output$tabela_heckit$html), "<table", fixed = TRUE)
     testthat::expect_false(is.null(output$grafico_heckit))
+    testthat::expect_match(output$nota_heckit, "Corr\\(X, λ̂\\)")
+
+    # Com z no Probit mas γ_z = 0, o aviso usa o valor com debounce guardado no resultado
+    session$setInputs(usar_exclusao = TRUE, gz_true = 0)
+    session$flushReact(); session$elapse(300); session$flushReact()
+    testthat::expect_match(output$nota_heckit, "Corr\\(X, λ̂\\)")
+    session$setInputs(gz_true = 1.1)
+    session$flushReact(); session$elapse(300); session$flushReact()
+    testthat::expect_false(grepl("Corr(X, λ̂)", output$nota_heckit, fixed = TRUE))
   })
 })
 
