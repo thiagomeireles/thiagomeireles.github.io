@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  mod_multinomial.R (Aba 2: Resposta multinomial e softmax)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-29
+# Atualizado: 2026-12-29 (v0.3)
 #
 # Entrada:
 #   - _app_scripts/apps/ordinais-selecao/modulos/dados.R
@@ -143,8 +143,8 @@ mod_multinomial_ui <- function(id) {
               "a positive β̂ⱼ only means the ratio P(Y = j)/P(Y = c) rises with X; if another option grows faster, the absolute probability P(Y = j | X) can actually decrease (McElreath, 2020, sec. 11.3.2)."
             ),
             tr(
-              "o logit multinomial/condicional padrão impõe Independência de Alternativas Irrelevantes (IIA, McFadden, 1974): a razão de chances entre duas opções não muda quando uma terceira alternativa substituta entra no conjunto.",
-              "standard multinomial/conditional logit imposes Independence of Irrelevant Alternatives (IIA, McFadden, 1974): the odds ratio between any two options ignores whether a close third substitute is available."
+              "o logit multinomial/condicional padrão impõe Independência de Alternativas Irrelevantes (IIA, McFadden, 1974): as chances de uma opção em relação a outra, P(Y = j)/P(Y = k), não mudam quando uma terceira alternativa substituta entra no conjunto.",
+              "standard multinomial/conditional logit imposes Independence of Irrelevant Alternatives (IIA, McFadden, 1974): the odds of one option versus another, P(Y = j)/P(Y = k), do not change when a close third substitute enters the choice set."
             ),
             tr(
               "em tabelas de contingência, a verossimilhança multinomial coincide com um GLM log-linear de Poisson condicionado aos totais de grupo (Agresti e Finlay, seções 15.6–15.7; Gelman et al., seção 16.6, eq. 16.14; McElreath, seção 11.3.3), propriedade verificada numericamente na nota abaixo.",

@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  dados.R (funções puras e estimadores — Ordinais, multinomiais, Tobit e seleção)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-29
+# Atualizado: 2026-12-29 (v0.3)
 #
 # Entrada:
 #   - utilitarios.R (tr, fmt_num, fmt_pct, paleta_modo, cores_viridis, rotulo_entenda)
@@ -95,8 +95,11 @@ ep_de_hessiana <- function(hess) {
   if (is.null(cov_mat)) {
     return(list(cov = NULL, ep = rep(NA_real_, nrow(hess))))
   }
+  # sqrt() só sobre variâncias válidas: ifelse() avaliaria sqrt() de negativos e emitiria "NaNs produced"
   diag_v <- diag(cov_mat)
-  ep <- ifelse(is.finite(diag_v) & diag_v >= 0, sqrt(diag_v), NA_real_)
+  valida <- is.finite(diag_v) & diag_v >= 0
+  ep <- rep(NA_real_, length(diag_v))
+  ep[valida] <- sqrt(diag_v[valida])
   list(cov = cov_mat, ep = ep)
 }
 

@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  mod_ordinal.R (Aba 1: Modelos ordinais e chances proporcionais)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-29
+# Atualizado: 2026-12-29 (v0.3)
 #
 # Entrada:
 #   - _app_scripts/apps/ordinais-selecao/modulos/dados.R
@@ -170,8 +170,8 @@ mod_ordinal_ui <- function(id) {
             "Under the latent continuous variable formulation y* = βX + ε with standard logistic error (Gelman et al., 2013, sec. 16.2), observing Y ≤ j corresponds to y* ≤ αⱼ, yielding P(Y ≤ j | X) = Λ(αⱼ − βX) and explaining the minus sign: when β > 0, higher X shifts mass toward upper categories and multiplies the odds of Y ≤ j by e^−β across every cutpoint (proportional odds). In Agresti and Finlay's Example 15.6 (Table 15.7, 2004 GSS, ages 18–30), β̂ = −2.241 for Democrats (x = 1) on the conservatism scale yields e^2.241 = 9.41 (printed 9.4) times the odds of responding in a more liberal direction, although the observational survey design does not establish causation."
           )),
           shiny::p(shiny::strong(tr("Experimente: ", "Try it: ")), tr(
-            "(1) nos dados de ideologia, marque o agrupamento em 3 categorias e verifique a invariância destacada por Agresti e Finlay (p. 500): β̂ vai de −2,241 para −2,258, enquanto a inclinação do MQO muda de escala; (2) na simulação, eleve Δβ acima de 0,8 e ative os logits livres para ver a rejeição no teste LRT contra o modelo acumulado irrestrito; e (3) no preditor ordinal em simplex, compare δ₃ = 0,25 (degraus iguais) com δ₃ = 0,80 para ver como o escore linear distorce saltos concentrados num único nível.",
-            "(1) on the ideology dataset, check the 3-category grouping to verify Agresti and Finlay's (p. 500) invariance property: β̂ moves only from −2.241 to −2.258 while the OLS slope changes scale; (2) in the simulation, raise Δβ above 0.8 and overlay unconstrained logits to watch the LRT against the unrestricted cumulative model reject proportional odds; and (3) in the simplex predictor mode, compare δ₃ = 0.25 (equal steps) against δ₃ = 0.80 to see how linear scores distort a sharp threshold jump."
+            "(1) nos dados de ideologia, marque o agrupamento em 3 categorias e verifique a invariância destacada por Agresti e Finlay (p. 500): β̂ vai de −2,241 para −2,258, enquanto a inclinação do MQO muda de escala (−1,35 para −0,85); o teste de chances proporcionais na nota não rejeita em nenhum dos dois agrupamentos (p = 0,15 com 5 categorias e 0,32 com 3); (2) na simulação, eleve Δβ para 0,4 ou mais e ative os logits livres: com n = 300, o teste contra o logit acumulado irrestrito já rejeita em cerca de 9 de cada 10 amostras, e com Δβ = 0 rejeita perto dos 5% nominais; e (3) no preditor ordinal em simplex, compare δ₃ = 0,25 (degraus iguais) com δ₃ = 0,80 para ver como o escore linear distorce saltos concentrados num único nível.",
+            "(1) on the ideology dataset, check the 3-category grouping to verify Agresti and Finlay's (p. 500) invariance property: β̂ moves only from −2.241 to −2.258 while the OLS slope changes scale (−1.35 to −0.85); the proportional-odds test in the note does not reject under either grouping (p = 0.15 with 5 categories and 0.32 with 3); (2) in the simulation, raise Δβ to 0.4 or more and overlay the unconstrained logits: with n = 300, the test against the unrestricted cumulative logit already rejects in about 9 of every 10 samples, and with Δβ = 0 it rejects close to the nominal 5%; and (3) in the simplex predictor mode, compare δ₃ = 0.25 (equal steps) against δ₃ = 0.80 to see how linear scores distort a sharp threshold jump."
           ))
         )
       ),
@@ -535,12 +535,13 @@ mod_ordinal_server <- function(id, modo) {
         b_mqo <- unname(stats::coef(r$mod$mqo)[2L])
         sprintf(
           tr(
-            "−2 log L: nulo = %s → modelo = %s (RV = %s, gl = 1, %s) | IC 95%% de Wald para e^−β: [%s; %s] | Qui-quadrado de Pearson (ignora ordem, gl = %d): %s (%s) | Gama ordinal γ̂ = %s | Inclinação MQO nos códigos 1..%d: %s.",
-            "−2 log L: null = %s → model = %s (LR = %s, df = 1, %s) | 95%% Wald CI for e^−β: [%s, %s] | Pearson chi-squared (ignores order, df = %d): %s (%s) | Ordinal gamma γ̂ = %s | OLS slope on codes 1..%d: %s."
+            "−2 log L: nulo = %s → modelo = %s (RV = %s, gl = 1, %s) | IC 95%% de Wald para e^−β: [%s; %s] | Teste de chances proporcionais (vs. logit acumulado irrestrito, aqui saturado, gl = %d): RV = %s (%s) | Qui-quadrado de Pearson (ignora ordem, gl = %d): %s (%s) | Gama ordinal γ̂ = %s | Inclinação MQO nos códigos 1..%d: %s.",
+            "−2 log L: null = %s → model = %s (LR = %s, df = 1, %s) | 95%% Wald CI for e^−β: [%s, %s] | Proportional-odds test (vs. unrestricted cumulative logit, here saturated, df = %d): LR = %s (%s) | Pearson chi-squared (ignores order, df = %d): %s (%s) | Ordinal gamma γ̂ = %s | OLS slope on codes 1..%d: %s."
           ),
           fmt_num(r$mod$m2ll_nulo, 1L), fmt_num(r$mod$m2ll_mod, 1L),
           fmt_num(r$mod$lrt, 2L), sprintf_p(r$mod$p_lrt),
           fmt_num(r$mod$or_ic[1L], 2L), fmt_num(r$mod$or_ic[2L], 2L),
+          r$livre$gl_po, fmt_num(r$livre$lrt_po, 2L), sprintf_p(r$livre$p_po),
           r$af$gl_chi2, fmt_num(r$af$chi2, 2L), sprintf_p(r$af$p_chi2),
           fmt_num(r$af$gamma_gk, 3L), r$mod$k, fmt_num(b_mqo, 3L)
         )

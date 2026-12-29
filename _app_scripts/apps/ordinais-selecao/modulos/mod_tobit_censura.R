@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  mod_tobit_censura.R (Aba 3: Tobit, censura à direita e truncamento)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-29
+# Atualizado: 2026-12-29 (v0.3)
 #
 # Entrada:
 #   - _app_scripts/apps/ordinais-selecao/modulos/dados.R
@@ -124,8 +124,8 @@ mod_tobit_censura_ui <- function(id) {
             "By contrast, under right censoring (w = min(y*, c), Wooldridge, sec. 17.4, such as the 893 of 1,445 censored durations to recidivism in Example 17.4 or time-to-adoption via CCDF in McElreath, 2020, sec. 11.4) and truncation (neither x nor y is observed when y* > c, as with the 1.5 poverty-line cutoff in Hausman and Wise, 1977), the true quantity of interest is y* itself. Under both incomplete-observability regimes, OLS suffers attenuation bias toward zero, whereas normal MLE directly recovers β₁."
           )),
           shiny::p(shiny::strong(tr("Experimente: ", "Try it: ")), tr(
-            "(1) na solução de canto, reduza β₀ para −1,0 e ative E(y | y > 0, x): note que o APE do Tobit acompanha o MQO global, ao passo que restringir o MQO a y > 0 (COP) atenua severamente a inclinação; (2) mova Δγ para −2,0 para inverter o sinal da participação em relação à intensidade positiva (Cragg, 1971; Wooldridge, p. 603) e veja o Tobit ser puxado para baixo até errar o sinal de β₁, enquanto β̂₁/σ̂ descola do Probit; e (3) mude para censura ou truncamento e baixe c para 1,0 para ver o MQO colapsar enquanto o MLE recupera β₁.",
-            "(1) under corner solution, lower β₀ to −1.0 and turn on E(y | y > 0, x): notice how Tobit's APE tracks full-sample OLS, whereas restricting OLS to y > 0 (COP) severely attenuates the slope; (2) move Δγ to −2.0 to flip the participation sign against positive intensity (Cragg, 1971; Wooldridge, p. 603) and watch single-index Tobit get pulled negative while β̂₁/σ̂ diverges from Probit; and (3) switch to censoring or truncation and lower c to 1.0 to see OLS collapse while MLE recovers β₁."
+            "(1) na solução de canto, reduza β₀ para −1,0 e ative E(y | y > 0, x): o APE do Tobit acompanha o MQO global (perto de 0,49), enquanto o MQO restrito a y > 0 (COP, perto de 0,66) não estima nenhuma das duas quantidades de interesse, nem β₁ = 1,5 nem o efeito médio sobre E(y | y > 0, x) (perto de 0,44), porque a subamostra positiva muda com x; (2) mova Δγ para −2,0 para inverter o sinal da participação em relação à intensidade positiva (Cragg, 1971; Wooldridge, p. 603) e veja o Tobit ser puxado para baixo até errar o sinal de β₁, enquanto β̂₁/σ̂ descola do Probit; e (3) mude para censura ou truncamento e baixe c para 1,0: o MQO cai para perto de 0,9 contra β₁ = 1,5, enquanto o MLE recupera β₁.",
+            "(1) under corner solution, lower β₀ to −1.0 and turn on E(y | y > 0, x): Tobit's APE tracks full-sample OLS (near 0.49), whereas OLS restricted to y > 0 (COP, near 0.66) estimates neither quantity of interest, neither β₁ = 1.5 nor the average effect on E(y | y > 0, x) (near 0.44), because the positive subsample changes with x; (2) move Δγ to −2.0 to flip the participation sign against positive intensity (Cragg, 1971; Wooldridge, p. 603) and watch single-index Tobit get pulled negative while β̂₁/σ̂ diverges from Probit; and (3) switch to censoring or truncation and lower c to 1.0: OLS drops to about 0.9 against β₁ = 1.5, while MLE recovers β₁."
           ))
         )
       ),
@@ -144,12 +144,17 @@ mod_tobit_censura_ui <- function(id) {
             tr(
               "descartar durações censuradas enviesa a taxa estimada (McElreath, 2020, seção 11.4), e os EMVs de Tobit, censura e truncamento exigem normalidade e homocedasticidade de u para consistência (Wooldridge, 2013, seção 17.4).",
               "dropping censored durations biases rate estimates (McElreath, 2020, sec. 11.4), and Tobit, censored and truncated normal MLEs all require normality and homoscedasticity of u for consistency (Wooldridge, 2013, sec. 17.4)."
+            ),
+            tr(
+              "os livros divergem sobre o Tobit de canto. Wooldridge (2013, seção 17.2) o usa como modelo de E(y | x) quando os zeros são escolhas reais; Angrist e Pischke (2009, seção 3.4.2) consideram y* um construto artificial nesse caso, reservam o Tobit para censura verdadeira (como o topcoding de renda) e, como os efeitos marginais da Tabela 3.4.2 quase coincidem com o MQO, preferem o MQO.",
+              "the books disagree on the corner-solution Tobit. Wooldridge (2013, sec. 17.2) uses it to model E(y | x) when zeros are actual choices; Angrist and Pischke (2009, sec. 3.4.2) regard y* as an artificial construct in that case, reserve Tobit for genuine censoring (such as income topcoding) and, since the marginal effects in Table 3.4.2 nearly match OLS, prefer OLS."
             )
           ),
           c(
             tr("Armadilha COP (y > 0)", "COP trap (y > 0)"),
             tr("Índice único vs. duas partes", "Single index vs. hurdle"),
-            tr("Censura e normalidade", "Censoring & normality")
+            tr("Censura e normalidade", "Censoring & normality"),
+            tr("Wooldridge × Angrist e Pischke", "Wooldridge vs. Angrist and Pischke")
           )
         )
       )
@@ -398,8 +403,8 @@ mod_tobit_censura_server <- function(id, modo) {
         b_obs <- if (!is.null(r$mod$mqo_obs)) fmt_num(unname(stats::coef(r$mod$mqo_obs)[2L]), 3L) else "—"
         sprintf(
           tr(
-            "MQO descartando censurados dá β̂₁ = %s (viés severo) | Log-verossimilhança censurada = %s.",
-            "OLS dropping censored points gives β̂₁ = %s (severe bias) | Censored log-likelihood = %s."
+            "MQO descartando censurados dá β̂₁ = %s (atenuado, como no truncamento) | Log-verossimilhança censurada = %s.",
+            "OLS dropping censored points gives β̂₁ = %s (attenuated, as under truncation) | Censored log-likelihood = %s."
           ),
           b_obs, fmt_num(r$mod$log_lik, 2L)
         )

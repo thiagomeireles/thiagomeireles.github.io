@@ -218,6 +218,69 @@ testthat::test_that("Aba 4: Heckit em 2 estágios, seleção exógena vs. endóg
   testthat::expect_identical(h300$s, h600$s[seq_len(300L)])
 })
 
+testthat::test_that("v0.3: teste PO nos dados reais, poder do LRT, Hessiana sem NaN e promessas do Tobit", {
+  # Teste de chances proporcionais na Tab. 15.7 (x binário: irrestrito = saturado)
+  af5 <- dados_ideologia_af(agrupar_3 = FALSE)
+  m5 <- ajustar_logit_ordinal(af5$df$x, af5$df$y, k = 5L)
+  l5 <- ajustar_logit_nao_proporcional(af5$df$x, af5$df$y, k = 5L, mod_po = m5)
+  tab <- af5$tabela_contingencia
+  g2_sat <- 2 * (sum(tab * log(tab / rowSums(tab))) - m5$log_lik)
+  testthat::expect_equal(l5$gl_po, 3L)
+  testthat::expect_equal(l5$lrt_po, g2_sat, tolerance = 1e-4)
+  testthat::expect_equal(round(l5$lrt_po, 2), 5.31)
+  testthat::expect_equal(round(l5$p_po, 2), 0.15)
+  af3 <- dados_ideologia_af(agrupar_3 = TRUE)
+  m3 <- ajustar_logit_ordinal(af3$df$x, af3$df$y, k = 3L)
+  l3 <- ajustar_logit_nao_proporcional(af3$df$x, af3$df$y, k = 3L, mod_po = m3)
+  testthat::expect_equal(l3$gl_po, 1L)
+  testthat::expect_equal(round(l3$p_po, 2), 0.32)
+  testthat::expect_equal(round(unname(stats::coef(m5$mqo)[2L]), 2), -1.35)
+  testthat::expect_equal(round(unname(stats::coef(m3$mqo)[2L]), 2), -0.85)
+
+  # "Experimente" (2): com Δβ = 0,4 e n = 300 o LRT de PO rejeita na grande maioria das amostras
+  p_po <- purrr::map_dbl(1:40, function(r) {
+    b <- gerar_base_ordinal(600L, semente = 1000L + r)
+    d <- construir_dados_ordinal(b, n = 300L, beta = 1.2, violacao_po = 0.4, k = 4L)
+    m <- ajustar_logit_ordinal(d$x, d$y, k = 4L)
+    ajustar_logit_nao_proporcional(d$x, d$y, k = 4L, mod_po = m)$p_po
+  })
+  testthat::expect_gt(mean(p_po < 0.05), 0.75)
+
+  # Hessiana não positiva definida: EP vira NA sem o aviso "NaNs produced"
+  h_ruim <- matrix(c(1, 0, 0, -4), 2L, 2L)
+  testthat::expect_no_warning(res_h <- ep_de_hessiana(h_ruim))
+  testthat::expect_equal(res_h$ep[1L], 1)
+  testthat::expect_true(is.na(res_h$ep[2L]))
+  testthat::expect_no_warning(purrr::walk(1:15, function(r) {
+    b <- gerar_base_ordinal(600L, semente = 2000L + r)
+    s <- construir_dados_preditor_ordinal(b, n = 350L, beta_e = 1.8, concentracao_salto = 0.8)
+    ajustar_preditor_ordinal_simplex(s$df$e_ord, s$df$y)
+  }))
+
+  # "Experimente" (1) da Aba 3: com β₀ = −1, APE ≈ MQO global e o COP não estima β₁ nem o APE condicional
+  med <- purrr::map(1:40, function(r) {
+    b <- gerar_base_tobit(600L, semente = 3000L + r)
+    d <- construir_dados_tobit(b, n = 300L, b0 = -1, b1 = 1.5, sigma = 1.5)
+    m <- ajustar_tobit(d$x, d$y)
+    c(ape = m$ape_b1, mqo = unname(stats::coef(m$mqo)[2L]), apec = m$ape_cond, cop = unname(stats::coef(m$mqo_pos)[2L]))
+  }) |>
+    purrr::reduce(`+`) / 40
+  testthat::expect_lt(abs(med[["ape"]] - med[["mqo"]]), 0.05)
+  testthat::expect_gt(med[["cop"]], med[["apec"]] + 0.1)
+  testthat::expect_lt(med[["cop"]], 1.5 - 0.5)
+
+  # "Experimente" (3): com c = 1 o MQO fica perto de 0,9 e o MLE perto de 1,5
+  med_c <- purrr::map(1:40, function(r) {
+    b <- gerar_base_tobit(600L, semente = 3000L + r)
+    d <- construir_dados_tobit(b, n = 300L, b0 = 0.5, b1 = 1.5, sigma = 1.5, limite_c = 1, tipo = "censura")
+    m <- ajustar_censurada_dir(d$x, d$y, d$cens)
+    c(mle = m$b1, mqo = unname(stats::coef(m$mqo_todos)[2L]))
+  }) |>
+    purrr::reduce(`+`) / 40
+  testthat::expect_lt(abs(med_c[["mle"]] - 1.5), 0.08)
+  testthat::expect_lt(abs(med_c[["mqo"]] - 0.9), 0.1)
+})
+
 testthat::test_that("sprintf_p formata tanto p < 0.0001 quanto p >= 0.0001 com prefixo completo", {
   testthat::expect_equal(sprintf_p(NA_real_), "p = —")
   testthat::expect_equal(sprintf_p(1e-6), if (identical(idioma_teste, "en")) "p < 0.0001" else "p < 0,0001")
@@ -242,6 +305,7 @@ testthat::test_that("Módulos Shiny renderizam gráficos, notas e tabelas HTML s
     testthat::expect_false(is.null(output$tabela_ord))
     testthat::expect_false(is.null(output$grafico_ord))
     testthat::expect_match(as.character(output$tabela_ord$html), "<table", fixed = TRUE)
+    testthat::expect_match(output$nota_ord, "5[.,]31")
 
     session$setInputs(agrupar_3 = TRUE, visao_af = "cum")
     session$flushReact(); session$elapse(300); session$flushReact()

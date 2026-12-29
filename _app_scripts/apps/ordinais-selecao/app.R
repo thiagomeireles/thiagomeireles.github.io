@@ -1,7 +1,7 @@
 # =============================================================================
 # Script:  app.R (tópico Modelos ordinais, multinomiais, Tobit e seleção)
 # Autor:  Thiago Meireles
-# Atualizado: 2026-12-29
+# Atualizado: 2026-12-29 (v0.3)
 #
 # Entrada:
 #   - _app_scripts/apps/comum/utilitarios.R
@@ -26,7 +26,7 @@ ui <- pagina_tema(
     "Modelos ordinais, multinomiais, Tobit e seleção",
     "Ordinal, multinomial, Tobit and selection models"
   ),
-  versao = tr("0.2 (dezembro de 2026)", "0.2 (December 2026)"),
+  versao = tr("0.3 (dezembro de 2026)", "0.3 (December 2026)"),
   descricao = tr(
     paste(
       "Extensões da regressão linear e dos GLMs para respostas categóricas com três ou mais níveis, soluções de canto,",
